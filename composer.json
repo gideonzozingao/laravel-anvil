@@ -58,7 +58,8 @@
         "mockery/mockery": "^1.6",
         "orchestra/testbench": "^9.0|^10.0|^11.0",
         "phpunit/phpunit": "^11.5.50|^12.5.8|^13.0",
-        "roave/security-advisories": "dev-latest"
+        "roave/security-advisories": "dev-latest",
+        "vimeo/psalm": "^7.28"
     },
     "suggest": {
         "livewire/livewire": "Required by anvil:forge-webapp --stack=livewire and anvil:forge-auth (^3.0)",
@@ -103,8 +104,14 @@
             "@lint-check",
             "@refactor-dry",
             "@deps-check",
-            "@test"
-        ]
+            "@test",
+             "@lint-check",
+            "@refactor-dry",
+            "@deps-check",
+            "@psalm"
+    
+        ],
+        "psalm": "vendor/bin/psalm --no-cache"
     },
     "config": {
         "optimize-autoloader": true,

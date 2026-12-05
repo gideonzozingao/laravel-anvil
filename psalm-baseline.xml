@@ -1,0 +1,1132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<files psalm-version="7.28.0@05dedb9718df8f48111ebe7b53d69451b3bb63b7">
+  <file src="src/Console/Concerns/ConfiguresGeneratedCache.php">
+    <RedundantCast>
+      <code><![CDATA[(array) config('anvil.cache.models', [])]]></code>
+      <code><![CDATA[(array) config('anvil.cache.ttl', [])]]></code>
+      <code><![CDATA[(bool) config('anvil.cache.enabled', false)]]></code>
+      <code><![CDATA[(bool) config('anvil.cache.enabled', false)]]></code>
+      <code><![CDATA[(int) config('anvil.cache.stale_while_revalidate', 30)]]></code>
+      <code><![CDATA[(string) $spec]]></code>
+      <code><![CDATA[(string) $spec]]></code>
+      <code><![CDATA[(string) $stale]]></code>
+      <code><![CDATA[(string) config('anvil.cache.scope', 'auth')]]></code>
+    </RedundantCast>
+  </file>
+  <file src="src/Console/Concerns/InstallsFrontendAssets.php">
+    <RedundantCast>
+      <code><![CDATA[(bool) $this->option('dry-run')]]></code>
+      <code><![CDATA[(bool) $this->option('dry-run')]]></code>
+      <code><![CDATA[(bool) $this->option('install-assets')]]></code>
+      <code><![CDATA[(bool) $this->option('no-interaction')]]></code>
+      <code><![CDATA[(bool) $this->option('no-package-manager')]]></code>
+      <code><![CDATA[(bool) $this->option('skip-asset-check')]]></code>
+    </RedundantCast>
+  </file>
+  <file src="src/Console/Concerns/ResolvesGeneratedModels.php">
+    <InvalidNullableReturnType>
+      <code><![CDATA[ModelRegistry]]></code>
+    </InvalidNullableReturnType>
+    <NoValue>
+      <code><![CDATA[$configured]]></code>
+      <code><![CDATA[$configured]]></code>
+    </NoValue>
+    <RedundantCast>
+      <code><![CDATA[(string) $path]]></code>
+    </RedundantCast>
+    <RedundantCondition>
+      <code><![CDATA[is_array($selection)]]></code>
+      <code><![CDATA[isset($this->inspector) && $this->inspector instanceof DatabaseInspector]]></code>
+      <code><![CDATA[isset($this->inspector) && $this->inspector instanceof DatabaseInspector]]></code>
+      <code><![CDATA[isset($this->orchestrator) && method_exists($this->orchestrator, 'setModelRegistry')]]></code>
+    </RedundantCondition>
+    <RedundantPropertyInitializationCheck>
+      <code><![CDATA[isset($this->inspector)]]></code>
+      <code><![CDATA[isset($this->orchestrator)]]></code>
+    </RedundantPropertyInitializationCheck>
+    <TypeDoesNotContainType>
+      <code><![CDATA[is_string($configured)]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="src/Console/Concerns/RunsGenerationPipeline.php">
+    <InvalidConsoleOptionName>
+      <code><![CDATA[$this->option('all')]]></code>
+      <code><![CDATA[$this->option('all')]]></code>
+      <code><![CDATA[$this->option('models')]]></code>
+      <code><![CDATA[$this->option('models')]]></code>
+    </InvalidConsoleOptionName>
+    <RedundantCast>
+      <code><![CDATA[(string) config('anvil.web.stack', WebStack::BLADE)]]></code>
+    </RedundantCast>
+    <RedundantCondition>
+      <code><![CDATA[is_string($value)]]></code>
+      <code><![CDATA[method_exists($options, 'hasDependentArtifacts')]]></code>
+      <code><![CDATA[property_exists($options, 'stack')]]></code>
+    </RedundantCondition>
+    <UndefinedPropertyAssignment>
+      <code><![CDATA[$meta->modelReference]]></code>
+    </UndefinedPropertyAssignment>
+  </file>
+  <file src="src/Console/DiffCommand.php">
+    <RedundantCast>
+      <code><![CDATA[(array) config('anvil.ignore_table_patterns', [])]]></code>
+      <code><![CDATA[(array) config('anvil.ignore_tables', [])]]></code>
+      <code><![CDATA[(string) $pattern]]></code>
+      <code><![CDATA[(string) ($this->option('connection') ?: config('database.default'))]]></code>
+    </RedundantCast>
+    <RedundantCondition>
+      <code><![CDATA[$this->option('ignore')]]></code>
+      <code><![CDATA[$this->option('tables')]]></code>
+    </RedundantCondition>
+    <TypeDoesNotContainNull>
+      <code><![CDATA[[]]]></code>
+      <code><![CDATA[[]]]></code>
+    </TypeDoesNotContainNull>
+  </file>
+  <file src="src/Console/DocsSyncCommand.php">
+    <RedundantCast>
+      <code><![CDATA[(array) $this->argument('model')]]></code>
+      <code><![CDATA[(bool) $this->option('adopt')]]></code>
+      <code><![CDATA[(bool) $this->option('breaking-only')]]></code>
+      <code><![CDATA[(bool) $this->option('check')]]></code>
+      <code><![CDATA[(bool) $this->option('diff')]]></code>
+      <code><![CDATA[(bool) $this->option('dry-run')]]></code>
+      <code><![CDATA[(bool) $this->option('no-prune')]]></code>
+    </RedundantCast>
+  </file>
+  <file src="src/Console/DoctorCommand.php">
+    <RedundantCast>
+      <code><![CDATA[(array) config('anvil.ignore_tables', [])]]></code>
+      <code><![CDATA[(string) ($this->option('connection') ?: config('database.default'))]]></code>
+    </RedundantCast>
+    <RedundantCondition>
+      <code><![CDATA[$this->option('ignore')]]></code>
+      <code><![CDATA[$this->option('tables')]]></code>
+    </RedundantCondition>
+    <TypeDoesNotContainNull>
+      <code><![CDATA[[]]]></code>
+      <code><![CDATA[[]]]></code>
+    </TypeDoesNotContainNull>
+  </file>
+  <file src="src/Console/ForgeAppScaffold.php">
+    <InvalidPropertyAssignmentValue>
+      <code><![CDATA['anvil:forge:app-scaffold
+                            {schemas?*                   : Extra schema names. Only used to recover an unquoted --schema list that the shell split on a space; prefer --schema="a,b,c"}
+                            {--all                       : Generate every artifact type}
+                            {--models                    : Phase 1 — Eloquent models into schema-namespaced classes; run this before any other artifact}
+                            {--refresh-models            : Rebuild the model manifest from the models already on disk, without generating anything}
+                            {--controllers               : Resource controllers}
+                            {--resources                 : API resource classes}
+                            {--observers                 : Model observers}
+                            {--policies                  : Authorization policies}
+                            {--form-requests             : StoreXxx / UpdateXxx form requests}
+                            {--services                  : Service classes with lifecycle hooks}
+                            {--repositories              : Repository interface + Eloquent implementation}
+                            {--gates                     : Gate definitions appended to AuthServiceProvider}
+                            {--api-routes                : Plain apiResource routes appended to routes/api.php (unversioned; see anvil:api for the versioned scaffold)}
+                            {--factories                 : Model factories with Faker-inferred definitions}
+                            {--seeders                   : Database seeders}
+                            {--migrations                : Reverse-engineered Schema::create() migrations}
+                            {--events                    : Created / Updated / Deleted event classes}
+                            {--listeners                 : Handlers for the generated events (implies --events)}
+                            {--listener-style=per-event  : One class per event, or one subscriber per model: per-event|subscriber}
+                            {--queued-listeners          : Generated listeners implement ShouldQueue (per-event style only)}
+                            {--tests                     : Feature test classes for all CRUD endpoints}
+                            {--namespace=App\\Models     : Namespace for generated models}
+                            {--connection=               : Database connection to introspect}
+                            {--schema=                   : Schema(s) to generate from: name, csv list, or "all" (default: connection default)}
+                            {--tables=*                  : Limit generation to specific tables}
+                            {--ignore=*                  : Exclude specific tables}
+                            {--only=*                    : Alias for --tables}
+                            {--path=app                  : Base path for generated models}
+                            {--force                     : Overwrite existing files without prompting}
+                            {--backup                    : Backup existing files before overwriting}
+                            {--dry-run                   : Preview without writing files}
+                            {--with-phpdoc               : Add PHPDoc blocks to models}
+                            {--with-inverse              : Generate inverse relationships}
+                            {--with-constraints          : Embed constraint metadata in model comments}
+                            {--validate-fk               : Validate all foreign key references}
+                            {--analyze-constraints       : Show constraint summary before generation}
+                            {--show-recommendations      : Show schema optimisation suggestions}
+                            {--api                       : [DEPRECATED] Use anvil:api}
+                            {--api-version=1             : [DEPRECATED] Use anvil:api --api-version}
+                            {--openapi                   : [DEPRECATED] Use anvil:openapi}
+                            {--openapi-format=yaml       : [DEPRECATED] Use anvil:openapi --format}
+                            {--openapi-single-file       : [DEPRECATED] Use anvil:openapi --single-file}
+                            {--openapi-ui                : [DEPRECATED] Use anvil:openapi --ui}']]></code>
+    </InvalidPropertyAssignmentValue>
+    <RedundantCast>
+      <code><![CDATA[(array) $this->argument('schemas')]]></code>
+      <code><![CDATA[(bool) $this->option('api')]]></code>
+      <code><![CDATA[(bool) $this->option('backup')]]></code>
+      <code><![CDATA[(bool) $this->option('dry-run')]]></code>
+      <code><![CDATA[(bool) $this->option('force')]]></code>
+      <code><![CDATA[(bool) $this->option('openapi')]]></code>
+      <code><![CDATA[(bool) $this->option('openapi-single-file')]]></code>
+      <code><![CDATA[(bool) $this->option('openapi-ui')]]></code>
+      <code><![CDATA[(bool) $this->option('queued-listeners')]]></code>
+      <code><![CDATA[(string) $connection]]></code>
+      <code><![CDATA[(string) $schema]]></code>
+    </RedundantCast>
+    <RedundantCondition>
+      <code><![CDATA[$options->events]]></code>
+      <code><![CDATA[$options->events]]></code>
+    </RedundantCondition>
+    <TypeDoesNotContainType>
+      <code><![CDATA[false]]></code>
+      <code><![CDATA[false]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="src/Console/ForgeAuth.php">
+    <InvalidArgument>
+      <code><![CDATA[$results]]></code>
+    </InvalidArgument>
+    <RedundantCast>
+      <code><![CDATA[(array) config('auth.guards', [])]]></code>
+      <code><![CDATA[(bool) $this->option('backup')]]></code>
+      <code><![CDATA[(bool) $this->option('dark')]]></code>
+      <code><![CDATA[(bool) $this->option('dry-run')]]></code>
+      <code><![CDATA[(bool) $this->option('dry-run')]]></code>
+      <code><![CDATA[(bool) $this->option('force')]]></code>
+      <code><![CDATA[(string) ($this->option('connection') ?: config('database.default'))]]></code>
+    </RedundantCast>
+    <RedundantCondition>
+      <code><![CDATA["\n   Configured guards: ".implode(', ', array_keys($guards))]]></code>
+    </RedundantCondition>
+    <TypeDoesNotContainType>
+      <code><![CDATA[$guards === []]]></code>
+      <code><![CDATA[$guards === []]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="src/Console/ForgeClient.php">
+    <RedundantCast>
+      <code><![CDATA[(array) config('anvil.ignore_tables', [])]]></code>
+      <code><![CDATA[(string) ($this->option('connection') ?: config('database.default'))]]></code>
+      <code><![CDATA[(string) ($this->option('output') ?: base_path('resources/js/api'))]]></code>
+    </RedundantCast>
+    <RedundantCondition>
+      <code><![CDATA[$this->option('ignore')]]></code>
+      <code><![CDATA[$this->option('tables')]]></code>
+    </RedundantCondition>
+    <TypeDoesNotContainNull>
+      <code><![CDATA[[]]]></code>
+      <code><![CDATA[[]]]></code>
+    </TypeDoesNotContainNull>
+  </file>
+  <file src="src/Console/ForgeGraphQL.php">
+    <RedundantCast>
+      <code><![CDATA[(array) config('anvil.ignore_tables', [])]]></code>
+      <code><![CDATA[(bool) $this->option('policies')]]></code>
+      <code><![CDATA[(string) ($this->option('connection') ?: config('database.default'))]]></code>
+    </RedundantCast>
+    <RedundantCondition>
+      <code><![CDATA[$this->option('ignore')]]></code>
+      <code><![CDATA[$this->option('tables')]]></code>
+    </RedundantCondition>
+    <TypeDoesNotContainNull>
+      <code><![CDATA[[]]]></code>
+      <code><![CDATA[[]]]></code>
+    </TypeDoesNotContainNull>
+  </file>
+  <file src="src/Console/ForgeOpenApi.php">
+    <InvalidPropertyAssignmentValue>
+      <code><![CDATA['anvil:forge:openapi']]></code>
+    </InvalidPropertyAssignmentValue>
+    <RedundantCast>
+      <code><![CDATA[(bool) $this->option('backup')]]></code>
+      <code><![CDATA[(bool) $this->option('dry-run')]]></code>
+      <code><![CDATA[(bool) $this->option('dry-run')]]></code>
+      <code><![CDATA[(bool) $this->option('force')]]></code>
+      <code><![CDATA[(bool) $this->option('force')]]></code>
+      <code><![CDATA[(bool) $this->option('single-file')]]></code>
+      <code><![CDATA[(bool) $this->option('ui')]]></code>
+      <code><![CDATA[(bool) $this->option('ui')]]></code>
+      <code><![CDATA[(string) ($this->option('security') ?: $defaultSecurity)]]></code>
+      <code><![CDATA[(string) ($this->option('security') ?: $defaultSecurity)]]></code>
+    </RedundantCast>
+    <RedundantCondition>
+      <code><![CDATA[$options->api]]></code>
+      <code><![CDATA[$options->apiVersion]]></code>
+      <code><![CDATA[$options->openApi]]></code>
+    </RedundantCondition>
+    <TypeDoesNotContainType>
+      <code><![CDATA['']]></code>
+      <code><![CDATA[false]]></code>
+      <code><![CDATA[false]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="src/Console/ForgeOpenApiDocs.php">
+    <RedundantCast>
+      <code><![CDATA[(bool) $this->option('dry-run')]]></code>
+      <code><![CDATA[(bool) config('anvil.openapi.docs.enabled', false)]]></code>
+      <code><![CDATA[(string) config('anvil.openapi.docs.route', 'docs')]]></code>
+    </RedundantCast>
+  </file>
+  <file src="src/Console/ForgeWebApp.php">
+    <RedundantCast>
+      <code><![CDATA[(array) config('anvil.web.middleware', ['web', 'auth'])]]></code>
+      <code><![CDATA[(bool) $this->option('backup')]]></code>
+      <code><![CDATA[(bool) $this->option('dry-run')]]></code>
+      <code><![CDATA[(bool) $this->option('force')]]></code>
+      <code><![CDATA[(bool) config('anvil.web.generate_layout', true)]]></code>
+      <code><![CDATA[(int) config('anvil.web.frontend.tailwind_version', 4)]]></code>
+      <code><![CDATA[(string) $raw]]></code>
+      <code><![CDATA[(string) $raw]]></code>
+      <code><![CDATA[(string) $raw]]></code>
+      <code><![CDATA[(string) $raw]]></code>
+      <code><![CDATA[(string) $raw]]></code>
+      <code><![CDATA[(string) ($this->option('layout') ?? '')]]></code>
+      <code><![CDATA[(string) config('anvil.web.controller_namespace', 'App\\Http\\Controllers\\Web')]]></code>
+      <code><![CDATA[(string) config('anvil.web.frontend.mode', 'cdn')]]></code>
+      <code><![CDATA[(string) config('anvil.web.layout', 'layouts.anvil')]]></code>
+      <code><![CDATA[(string) config('anvil.web.route_file', 'routes/web.php')]]></code>
+    </RedundantCast>
+    <RedundantCondition>
+      <code><![CDATA[$this->option('ignore')]]></code>
+      <code><![CDATA[$this->option('only')]]></code>
+      <code><![CDATA[$this->option('tables')]]></code>
+    </RedundantCondition>
+    <RedundantFunctionCall>
+      <code><![CDATA[array_values]]></code>
+    </RedundantFunctionCall>
+    <TypeDoesNotContainNull>
+      <code><![CDATA[[]]]></code>
+      <code><![CDATA[[]]]></code>
+      <code><![CDATA[[]]]></code>
+    </TypeDoesNotContainNull>
+  </file>
+  <file src="src/Console/FrontendCommand.php">
+    <RedundantCast>
+      <code><![CDATA[(bool) $this->option('check')]]></code>
+      <code><![CDATA[(bool) $this->option('dry-run')]]></code>
+      <code><![CDATA[(bool) $this->option('install')]]></code>
+      <code><![CDATA[(bool) $this->option('no-package-manager')]]></code>
+    </RedundantCast>
+  </file>
+  <file src="src/Console/InstallSwaggerUi.php">
+    <RedundantCast>
+      <code><![CDATA[(bool) $this->option('check')]]></code>
+      <code><![CDATA[(bool) $this->option('dry-run')]]></code>
+      <code><![CDATA[(bool) $this->option('force')]]></code>
+      <code><![CDATA[(string) ($this->option('ui-version') ?: config('anvil.openapi.docs.ui_version', '5.17.14'))]]></code>
+    </RedundantCast>
+  </file>
+  <file src="src/Console/PolishCommand.php">
+    <RedundantCast>
+      <code><![CDATA[(array) config('anvil.ignore_tables', [])]]></code>
+      <code><![CDATA[(int) config('anvil.quality.timeout', 300)]]></code>
+      <code><![CDATA[(string) ($this->option('connection') ?: config('database.default'))]]></code>
+      <code><![CDATA[(string) config('anvil.namespace', 'App\\Models')]]></code>
+      <code><![CDATA[(string) config('anvil.version', 'dev')]]></code>
+    </RedundantCast>
+  </file>
+  <file src="src/DocsSync/Codecs/JsonSpecCodec.php">
+    <MissingOverrideAttribute>
+      <code><![CDATA[public function decode(string $contents): array]]></code>
+      <code><![CDATA[public function encode(array $data): string]]></code>
+      <code><![CDATA[public function extension(): string]]></code>
+    </MissingOverrideAttribute>
+  </file>
+  <file src="src/DocsSync/Codecs/YamlSpecCodec.php">
+    <MissingOverrideAttribute>
+      <code><![CDATA[public function decode(string $contents): array]]></code>
+      <code><![CDATA[public function encode(array $data): string]]></code>
+      <code><![CDATA[public function extension(): string]]></code>
+    </MissingOverrideAttribute>
+  </file>
+  <file src="src/DocsSync/Mappers/ValidationRuleMapper.php">
+    <InvalidOperand>
+      <code><![CDATA[$first + 1]]></code>
+      <code><![CDATA[$first - 1]]></code>
+      <code><![CDATA[$numbers[0] + 0]]></code>
+      <code><![CDATA[$numbers[1] + 0]]></code>
+    </InvalidOperand>
+  </file>
+  <file src="src/DocsSync/Php/SourceTokens.php">
+    <InvalidArgument>
+      <code><![CDATA[token_get_all($source)]]></code>
+    </InvalidArgument>
+    <TypeDoesNotContainType>
+      <code><![CDATA[$tokens === false]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="src/DocsSync/Readers/FormRequestShapeReader.php">
+    <MissingOverrideAttribute>
+      <code><![CDATA[public function read(string $class, array $context = []): ?CodeShape]]></code>
+      <code><![CDATA[public function supports(string $class): bool]]></code>
+    </MissingOverrideAttribute>
+  </file>
+  <file src="src/DocsSync/Readers/ResourceShapeReader.php">
+    <MissingOverrideAttribute>
+      <code><![CDATA[public function read(string $class, array $context = []): ?CodeShape]]></code>
+      <code><![CDATA[public function supports(string $class): bool]]></code>
+    </MissingOverrideAttribute>
+  </file>
+  <file src="src/DocsSync/SchemaChange.php">
+    <MissingOverrideAttribute>
+      <code><![CDATA[public function __toString(): string]]></code>
+    </MissingOverrideAttribute>
+  </file>
+  <file src="src/DocsSync/SchemaDiff.php">
+    <NoValue>
+      <code><![CDATA[$name]]></code>
+      <code><![CDATA[$name]]></code>
+    </NoValue>
+  </file>
+  <file src="src/Generators/ApiServiceGenerator.php">
+    <RedundantCast>
+      <code><![CDATA[(bool) config('anvil.cache.enabled', false)]]></code>
+    </RedundantCast>
+  </file>
+  <file src="src/Generators/Concerns/WritesVersionedFiles.php">
+    <RedundantCast>
+      <code><![CDATA[(string) $path]]></code>
+    </RedundantCast>
+  </file>
+  <file src="src/Generators/ControllerGenerator.php">
+    <RedundantCondition>
+      <code><![CDATA[$options->controllers]]></code>
+    </RedundantCondition>
+    <TypeDoesNotContainType>
+      <code><![CDATA[false]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="src/Generators/EventGenerator.php">
+    <RedundantCondition>
+      <code><![CDATA[$options->events]]></code>
+    </RedundantCondition>
+    <TypeDoesNotContainType>
+      <code><![CDATA[false]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="src/Generators/FactoryGenerator.php">
+    <RedundantCondition>
+      <code><![CDATA[$options->factories]]></code>
+    </RedundantCondition>
+    <TypeDoesNotContainType>
+      <code><![CDATA[false]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="src/Generators/ForceJsonServiceProviderGenerator.php">
+    <RedundantCast>
+      <code><![CDATA[(array) config('anvil.api.middleware', config('anvil.api_middleware', ['auth:sanctum']))]]></code>
+      <code><![CDATA[(bool) config('anvil.api.force_json', true)]]></code>
+      <code><![CDATA[(string) $middleware]]></code>
+      <code><![CDATA[(string) config('anvil.api.prefix', 'api')]]></code>
+    </RedundantCast>
+  </file>
+  <file src="src/Generators/FormRequestGenerator.php">
+    <RedundantCondition>
+      <code><![CDATA[$options->formRequests]]></code>
+    </RedundantCondition>
+    <TypeDoesNotContainType>
+      <code><![CDATA[false]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="src/Generators/GateGenerator.php">
+    <RedundantCondition>
+      <code><![CDATA[$options->gates]]></code>
+    </RedundantCondition>
+    <TypeDoesNotContainType>
+      <code><![CDATA[false]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="src/Generators/ListenerGenerator.php">
+    <RedundantCast>
+      <code><![CDATA[(bool) ($options->listeners ?? config('anvil.events.listeners', false))]]></code>
+      <code><![CDATA[(bool) ($options->queuedListeners ?? config('anvil.events.queued_listeners', false))]]></code>
+    </RedundantCast>
+    <RedundantCondition>
+      <code><![CDATA[$options->listenerStyle]]></code>
+      <code><![CDATA[$options->listeners]]></code>
+      <code><![CDATA[$options->queuedListeners]]></code>
+    </RedundantCondition>
+    <TypeDoesNotContainType>
+      <code><![CDATA[config('anvil.events.listener_style', self::STYLE_PER_EVENT)]]></code>
+      <code><![CDATA[config('anvil.events.listeners', false)]]></code>
+      <code><![CDATA[config('anvil.events.queued_listeners', false)]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="src/Generators/LivewireComponentGenerator.php">
+    <MissingOverrideAttribute>
+      <code><![CDATA[public function generate(ModelMetadata $meta, GenerationOptions $options): array]]></code>
+      <code><![CDATA[public function getName(): string]]></code>
+      <code><![CDATA[public function supports(GenerationOptions $options): bool]]></code>
+    </MissingOverrideAttribute>
+    <RedundantCondition>
+      <code><![CDATA[$meta->compositePrimaryKey]]></code>
+      <code><![CDATA[$meta->compositePrimaryKey]]></code>
+      <code><![CDATA[$options->web]]></code>
+    </RedundantCondition>
+    <TypeDoesNotContainType>
+      <code><![CDATA[[]]]></code>
+      <code><![CDATA[[]]]></code>
+      <code><![CDATA[false]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="src/Generators/MigrationGenerator.php">
+    <RedundantCondition>
+      <code><![CDATA[$options->migrations]]></code>
+    </RedundantCondition>
+    <TypeDoesNotContainType>
+      <code><![CDATA[false]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="src/Generators/ObserverGenerator.php">
+    <RedundantCondition>
+      <code><![CDATA[$options->observers]]></code>
+    </RedundantCondition>
+    <TypeDoesNotContainType>
+      <code><![CDATA[false]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="src/Generators/OpenApi/Concerns/ResolvesSpecOptions.php">
+    <RedundantCast>
+      <code><![CDATA[(bool) config('anvil.openapi.split_files', true)]]></code>
+    </RedundantCast>
+    <RedundantCondition>
+      <code><![CDATA[$options->dryRun]]></code>
+      <code><![CDATA[$options->force]]></code>
+      <code><![CDATA[$options->openApi]]></code>
+      <code><![CDATA[$options->openApiUi]]></code>
+    </RedundantCondition>
+    <TypeDoesNotContainType>
+      <code><![CDATA[null]]></code>
+      <code><![CDATA[null]]></code>
+      <code><![CDATA[null]]></code>
+      <code><![CDATA[null]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="src/Generators/OpenApi/OpenApiPathGenerator.php">
+    <InvalidArgument>
+      <code><![CDATA[[
+                '200' => [
+                    'description' => "Paginated list of {$model} records",
+                    'content' => [
+                        'application/json' => [
+                            'schema' => ['$ref' => "#/components/schemas/{$model}Collection"],
+                        ],
+                    ],
+                ],
+            ]]]></code>
+      <code><![CDATA[[
+                '200' => [
+                    'description' => "{$model} found",
+                    'content' => [
+                        'application/json' => [
+                            'schema' => ['$ref' => "#/components/schemas/{$model}Resource"],
+                        ],
+                    ],
+                ],
+            ]]]></code>
+      <code><![CDATA[[
+                '200' => [
+                    'description' => "{$model} partially updated",
+                    'content' => [
+                        'application/json' => [
+                            'schema' => ['$ref' => "#/components/schemas/{$model}Resource"],
+                        ],
+                    ],
+                ],
+            ]]]></code>
+      <code><![CDATA[[
+                '200' => [
+                    'description' => "{$model} restored",
+                    'content' => [
+                        'application/json' => [
+                            'schema' => ['$ref' => "#/components/schemas/{$model}Resource"],
+                        ],
+                    ],
+                ],
+            ]]]></code>
+      <code><![CDATA[[
+                '200' => [
+                    'description' => "{$model} updated",
+                    'content' => [
+                        'application/json' => [
+                            'schema' => ['$ref' => "#/components/schemas/{$model}Resource"],
+                        ],
+                    ],
+                ],
+            ]]]></code>
+      <code><![CDATA[[
+                '201' => [
+                    'description' => "{$model} created successfully",
+                    'content' => [
+                        'application/json' => [
+                            'schema' => ['$ref' => "#/components/schemas/{$model}Resource"],
+                        ],
+                    ],
+                ],
+            ]]]></code>
+      <code><![CDATA[[
+                '204' => ['description' => 'No Content — deleted successfully'],
+            ]]]></code>
+      <code><![CDATA[[
+                '204' => ['description' => 'No Content — permanently deleted'],
+            ]]]></code>
+    </InvalidArgument>
+    <InvalidReturnStatement>
+      <code><![CDATA[$responses]]></code>
+    </InvalidReturnStatement>
+    <InvalidReturnType>
+      <code><![CDATA[array<string, array<string, mixed>>]]></code>
+    </InvalidReturnType>
+    <RedundantCast>
+      <code><![CDATA[(bool) config('anvil.openapi.document_authorization', true)]]></code>
+      <code><![CDATA[(bool) config('anvil.openapi.document_throttling', false)]]></code>
+      <code><![CDATA[(bool) config('anvil.openapi.document_trashed_filter', true)]]></code>
+      <code><![CDATA[(int) config('anvil.api.max_pagination', 100)]]></code>
+      <code><![CDATA[(int) config('anvil.api.pagination', 15)]]></code>
+      <code><![CDATA[(string) ($server['url'] ?? '')]]></code>
+      <code><![CDATA[(string) (parse_url($url, PHP_URL_PATH) ?: '')]]></code>
+      <code><![CDATA[(string) config('anvil.openapi.base_path_location', 'auto')]]></code>
+      <code><![CDATA[(string) config('anvil.openapi.operation_id_style', 'dot')]]></code>
+      <code><![CDATA[(string) config('anvil.openapi.patch_request_suffix', 'PatchRequest')]]></code>
+      <code><![CDATA[(string) config('anvil.openapi.security', 'sanctum')]]></code>
+      <code><![CDATA[(string) config('app.url', '')]]></code>
+    </RedundantCast>
+    <TypeDoesNotContainType>
+      <code><![CDATA[! is_array($servers)]]></code>
+      <code><![CDATA[! is_array($servers) || $servers === []]]></code>
+      <code><![CDATA[$servers === []]]></code>
+      <code><![CDATA[$servers === []]]></code>
+      <code><![CDATA[is_string($server)]]></code>
+      <code><![CDATA[is_string($server) => $server]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="src/Generators/OpenApi/OpenApiRootGenerator.php">
+    <InvalidCast>
+      <code><![CDATA[$url]]></code>
+    </InvalidCast>
+    <RedundantCast>
+      <code><![CDATA[(array) config('anvil.openapi.servers', [])]]></code>
+      <code><![CDATA[(string) config('anvil.openapi.docs.ui_version', '5.17.14')]]></code>
+      <code><![CDATA[(string) config('anvil.openapi.security', 'sanctum')]]></code>
+    </RedundantCast>
+    <RedundantCondition>
+      <code><![CDATA[$configured !== []]]></code>
+      <code><![CDATA[$configured !== []]]></code>
+    </RedundantCondition>
+    <RedundantFunctionCall>
+      <code><![CDATA[array_values]]></code>
+    </RedundantFunctionCall>
+    <TypeDoesNotContainType>
+      <code><![CDATA[config('anvil.openapi.description')]]></code>
+      <code><![CDATA[config('anvil.openapi.title')]]></code>
+      <code><![CDATA[config('anvil.openapi.title')]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="src/Generators/OpenApi/OpenApiSchemaGenerator.php">
+    <RedundantCast>
+      <code><![CDATA[(bool) config('anvil.openapi.include_entity_schema', false)]]></code>
+    </RedundantCast>
+  </file>
+  <file src="src/Generators/OpenApiGenerator.php">
+    <RedundantCondition>
+      <code><![CDATA[$options->openApi]]></code>
+    </RedundantCondition>
+    <TypeDoesNotContainType>
+      <code><![CDATA[false]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="src/Generators/PolicyGenerator.php">
+    <RedundantCondition>
+      <code><![CDATA[$options->policies]]></code>
+    </RedundantCondition>
+    <TypeDoesNotContainType>
+      <code><![CDATA[false]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="src/Generators/RepositoryGenerator.php">
+    <MissingOverrideAttribute>
+      <code><![CDATA[public function generate(ModelMetadata $meta, GenerationOptions $options): array]]></code>
+      <code><![CDATA[public function getName(): string]]></code>
+      <code><![CDATA[public function supports(GenerationOptions $options): bool]]></code>
+    </MissingOverrideAttribute>
+    <RedundantCondition>
+      <code><![CDATA[$options->repositories]]></code>
+    </RedundantCondition>
+    <TypeDoesNotContainType>
+      <code><![CDATA[false]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="src/Generators/ResourceGenerator.php">
+    <RedundantCondition>
+      <code><![CDATA[$options->resources]]></code>
+    </RedundantCondition>
+    <TypeDoesNotContainType>
+      <code><![CDATA[false]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="src/Generators/SeederGenerator.php">
+    <RedundantCondition>
+      <code><![CDATA[$options->seeders]]></code>
+    </RedundantCondition>
+    <TypeDoesNotContainType>
+      <code><![CDATA[false]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="src/Generators/ServiceGenerator.php">
+    <RedundantCondition>
+      <code><![CDATA[$options->services]]></code>
+    </RedundantCondition>
+    <TypeDoesNotContainType>
+      <code><![CDATA[false]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="src/Generators/TestGenerator.php">
+    <RedundantCondition>
+      <code><![CDATA[$options->tests]]></code>
+    </RedundantCondition>
+    <TypeDoesNotContainType>
+      <code><![CDATA[false]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="src/Generators/ViewGenerator.php">
+    <MissingOverrideAttribute>
+      <code><![CDATA[public function generate(ModelMetadata $meta, GenerationOptions $options): array]]></code>
+      <code><![CDATA[public function getName(): string]]></code>
+      <code><![CDATA[public function supports(GenerationOptions $options): bool]]></code>
+    </MissingOverrideAttribute>
+    <RedundantCast>
+      <code><![CDATA[(array) config('anvil.web.per_page_options', [10, 15, 25, 50, 100])]]></code>
+      <code><![CDATA[(string) config('anvil.web.controller_namespace', 'App\\Http\\Controllers\\Web')]]></code>
+      <code><![CDATA[(string) config('anvil.web.layout', 'layouts.anvil')]]></code>
+      <code><![CDATA[(string) config('anvil.web.layout', 'layouts.anvil')]]></code>
+      <code><![CDATA[(string) config('anvil.web.layout', 'layouts.anvil')]]></code>
+    </RedundantCast>
+    <RedundantCondition>
+      <code><![CDATA[$meta->compositePrimaryKey]]></code>
+      <code><![CDATA[$meta->compositePrimaryKey]]></code>
+      <code><![CDATA[$options->web]]></code>
+    </RedundantCondition>
+    <RedundantFunctionCall>
+      <code><![CDATA[array_values]]></code>
+    </RedundantFunctionCall>
+    <TypeDoesNotContainType>
+      <code><![CDATA[[]]]></code>
+      <code><![CDATA[[]]]></code>
+      <code><![CDATA[false]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="src/Generators/WebControllerGenerator.php">
+    <MissingOverrideAttribute>
+      <code><![CDATA[public function generate(ModelMetadata $meta, GenerationOptions $options): array]]></code>
+      <code><![CDATA[public function getName(): string]]></code>
+      <code><![CDATA[public function supports(GenerationOptions $options): bool]]></code>
+    </MissingOverrideAttribute>
+    <RedundantCast>
+      <code><![CDATA[(array) config('anvil.web.per_page_options', [10, 15, 25, 50, 100])]]></code>
+      <code><![CDATA[(int) config('anvil.web.per_page', 15)]]></code>
+    </RedundantCast>
+    <RedundantCondition>
+      <code><![CDATA[$options->web]]></code>
+    </RedundantCondition>
+    <TypeDoesNotContainType>
+      <code><![CDATA[false]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="src/Generators/WebRouteGenerator.php">
+    <MissingOverrideAttribute>
+      <code><![CDATA[public function generate(ModelMetadata $meta, GenerationOptions $options): array]]></code>
+      <code><![CDATA[public function getName(): string]]></code>
+      <code><![CDATA[public function supports(GenerationOptions $options): bool]]></code>
+    </MissingOverrideAttribute>
+    <RedundantCondition>
+      <code><![CDATA[$options->web]]></code>
+    </RedundantCondition>
+    <TypeDoesNotContainType>
+      <code><![CDATA[false]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="src/Http/DocsController.php">
+    <NoValue>
+      <code><![CDATA[$assetBase]]></code>
+    </NoValue>
+    <RedundantCast>
+      <code><![CDATA[(int) config('anvil.openapi.docs.remote_timeout', 5)]]></code>
+      <code><![CDATA[(string) config('anvil.openapi.docs.ui_version', '5.17.14')]]></code>
+    </RedundantCast>
+    <RedundantCondition>
+      <code><![CDATA[null]]></code>
+      <code><![CDATA[null]]></code>
+    </RedundantCondition>
+    <TaintedFile>
+      <code><![CDATA[file_get_contents($path)]]></code>
+    </TaintedFile>
+    <TaintedHtml>
+      <code><![CDATA[$body]]></code>
+    </TaintedHtml>
+    <TaintedSSRF>
+      <code><![CDATA[$url]]></code>
+    </TaintedSSRF>
+    <TaintedUrlComponent>
+      <code><![CDATA[file_get_contents($path)]]></code>
+    </TaintedUrlComponent>
+    <TypeDoesNotContainType>
+      <code><![CDATA[config('anvil.openapi.title')]]></code>
+      <code><![CDATA[is_string($assetBase)]]></code>
+      <code><![CDATA[is_string($base)]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="src/LaravelAnvilServiceProvider.php">
+    <InvalidConstantAssignmentValue>
+      <code><![CDATA[COMMANDS = [
+        // ── Generation ──────────────────────────────────────────────────────
+        ForgeAppScaffold::class,   // anvil:generate
+        ForgeOpenApi::class,       // anvil:generate-api  (alias anvil:generate-openapi)
+        ForgeOpenApiDocs::class,   // anvil:generate-apidocs
+        ForgeWebApp::class,           // anvil:generate-web
+        ForgeAuth::class,          // anvil:generate-auth
+        ForgeClient::class,        // anvil:generate-client
+
+        // ── Inspection ──────────────────────────────────────────────────────
+        DiffCommand::class,                  // anvil:diff
+        DoctorCommand::class,                // anvil:doctor
+        DocsSyncCommand::class,              // anvil:docs-sync
+
+        // ── Installation helpers ────────────────────────────────────────────
+        InstallSwaggerUi::class,
+
+        PolishCommand::class,
+        ForgeGraphQL::class,
+        FrontendCommand::class,
+    ]]]></code>
+    </InvalidConstantAssignmentValue>
+    <RedundantCast>
+      <code><![CDATA[(array) config('anvil.custom_generators', [])]]></code>
+      <code><![CDATA[(string) config('anvil.openapi.docs.route', 'docs')]]></code>
+    </RedundantCast>
+    <UndefinedDocblockClass>
+      <code><![CDATA[list<class-string<Command>>]]></code>
+    </UndefinedDocblockClass>
+  </file>
+  <file src="src/Runtime/Cache/CachePolicy.php">
+    <InvalidCast>
+      <code><![CDATA[$store]]></code>
+    </InvalidCast>
+    <InvalidFunctionCall>
+      <code><![CDATA[$resolver()]]></code>
+    </InvalidFunctionCall>
+    <InvalidOperand>
+      <code><![CDATA[$tenant]]></code>
+      <code><![CDATA[$ttl * min($jitter, 0.5)]]></code>
+    </InvalidOperand>
+    <RedundantCast>
+      <code><![CDATA[(array) ($models[$model] ?? $models[class_basename($model)] ?? [])]]></code>
+      <code><![CDATA[(array) config('anvil.cache.models', [])]]></code>
+      <code><![CDATA[(bool) config('anvil.cache.allow_bypass', false)]]></code>
+      <code><![CDATA[(bool) config('anvil.cache.allow_bypass_in_production', false)]]></code>
+      <code><![CDATA[(bool) config('anvil.cache.enabled', true)]]></code>
+      <code><![CDATA[(float) config('anvil.cache.jitter', 0.1)]]></code>
+      <code><![CDATA[(int) config('anvil.cache.lock_seconds', 5)]]></code>
+      <code><![CDATA[(string) config('anvil.cache.prefix', 'anvil')]]></code>
+      <code><![CDATA[(string) config('anvil.cache.scope', 'auth')]]></code>
+    </RedundantCast>
+    <RedundantCondition>
+      <code><![CDATA[$store === null]]></code>
+      <code><![CDATA[is_string($config['profile'])]]></code>
+      <code><![CDATA[isset($config['profile']) && is_string($config['profile'])]]></code>
+      <code><![CDATA[method_exists($guard, 'getDefaultDriver')]]></code>
+    </RedundantCondition>
+    <TypeDoesNotContainType>
+      <code><![CDATA[$store === '']]></code>
+      <code><![CDATA['default']]></code>
+      <code><![CDATA[is_callable($resolver)]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="src/Support/ApiVersionProfile.php">
+    <RedundantCast>
+      <code><![CDATA[(array) config('anvil.api.defaults', [])]]></code>
+      <code><![CDATA[(array) config('anvil.hidden_field_patterns', [])]]></code>
+    </RedundantCast>
+    <RedundantFunctionCall>
+      <code><![CDATA[array_values]]></code>
+    </RedundantFunctionCall>
+  </file>
+  <file src="src/Support/Auth/Parts/AuthorizationPart.php">
+    <MissingOverrideAttribute>
+      <code><![CDATA[public function emit(AuthContext $context, ScaffoldWriter $writer): void]]></code>
+      <code><![CDATA[public function notes(AuthContext $context): array]]></code>
+      <code><![CDATA[public function supports(AuthContext $context): bool]]></code>
+    </MissingOverrideAttribute>
+  </file>
+  <file src="src/Support/Auth/Parts/EmailVerificationPart.php">
+    <MissingOverrideAttribute>
+      <code><![CDATA[public function emit(AuthContext $context, ScaffoldWriter $writer): void]]></code>
+      <code><![CDATA[public function notes(AuthContext $context): array]]></code>
+      <code><![CDATA[public function supports(AuthContext $context): bool]]></code>
+    </MissingOverrideAttribute>
+  </file>
+  <file src="src/Support/Auth/Parts/GuestLayoutPart.php">
+    <MissingOverrideAttribute>
+      <code><![CDATA[public function emit(AuthContext $context, ScaffoldWriter $writer): void]]></code>
+      <code><![CDATA[public function notes(AuthContext $context): array]]></code>
+      <code><![CDATA[public function supports(AuthContext $context): bool]]></code>
+    </MissingOverrideAttribute>
+    <RedundantCast>
+      <code><![CDATA[(string) config('anvil.web.frontend.mode', 'cdn')]]></code>
+    </RedundantCast>
+  </file>
+  <file src="src/Support/Auth/Parts/LoginPart.php">
+    <MissingOverrideAttribute>
+      <code><![CDATA[public function emit(AuthContext $context, ScaffoldWriter $writer): void]]></code>
+      <code><![CDATA[public function notes(AuthContext $context): array]]></code>
+      <code><![CDATA[public function supports(AuthContext $context): bool]]></code>
+    </MissingOverrideAttribute>
+  </file>
+  <file src="src/Support/Auth/Parts/PasswordResetPart.php">
+    <MissingOverrideAttribute>
+      <code><![CDATA[public function emit(AuthContext $context, ScaffoldWriter $writer): void]]></code>
+      <code><![CDATA[public function notes(AuthContext $context): array]]></code>
+      <code><![CDATA[public function supports(AuthContext $context): bool]]></code>
+    </MissingOverrideAttribute>
+  </file>
+  <file src="src/Support/Auth/Parts/RegisterPart.php">
+    <MissingOverrideAttribute>
+      <code><![CDATA[public function emit(AuthContext $context, ScaffoldWriter $writer): void]]></code>
+      <code><![CDATA[public function notes(AuthContext $context): array]]></code>
+      <code><![CDATA[public function supports(AuthContext $context): bool]]></code>
+    </MissingOverrideAttribute>
+  </file>
+  <file src="src/Support/Auth/Parts/RoutesPart.php">
+    <MissingOverrideAttribute>
+      <code><![CDATA[public function emit(AuthContext $context, ScaffoldWriter $writer): void]]></code>
+      <code><![CDATA[public function notes(AuthContext $context): array]]></code>
+      <code><![CDATA[public function supports(AuthContext $context): bool]]></code>
+    </MissingOverrideAttribute>
+  </file>
+  <file src="src/Support/Auth/Parts/TwoFactorPart.php">
+    <MissingOverrideAttribute>
+      <code><![CDATA[public function emit(AuthContext $context, ScaffoldWriter $writer): void]]></code>
+      <code><![CDATA[public function notes(AuthContext $context): array]]></code>
+      <code><![CDATA[public function supports(AuthContext $context): bool]]></code>
+    </MissingOverrideAttribute>
+    <RedundantCast>
+      <code><![CDATA[(string) config('anvil.web.layout', 'layouts.app')]]></code>
+    </RedundantCast>
+  </file>
+  <file src="src/Support/Auth/Ui.php">
+    <InvalidArrayOffset>
+      <code><![CDATA[$field['trailing']]]></code>
+      <code><![CDATA[self::ACCENTS[$this->accent][$shade]]]></code>
+    </InvalidArrayOffset>
+  </file>
+  <file src="src/Support/AuthScaffolder.php">
+    <RedundantFunctionCall>
+      <code><![CDATA[array_values]]></code>
+    </RedundantFunctionCall>
+  </file>
+  <file src="src/Support/Client/TsType.php">
+    <MissingOverrideAttribute>
+      <code><![CDATA[public function __toString(): string]]></code>
+    </MissingOverrideAttribute>
+  </file>
+  <file src="src/Support/ConfigValidator.php">
+    <NoValue>
+      <code><![CDATA[$connection]]></code>
+      <code><![CDATA[$hook]]></code>
+    </NoValue>
+    <RedundantCast>
+      <code><![CDATA[(string) $memoryLimit]]></code>
+    </RedundantCast>
+    <RedundantCondition>
+      <code><![CDATA[! is_int($workers)]]></code>
+      <code><![CDATA[$advanced['generate_enums']]]></code>
+      <code><![CDATA[$advanced['use_attributes']]]></code>
+      <code><![CDATA[$codeStyle['indent_spaces']]]></code>
+      <code><![CDATA[$codeStyle['line_length']]]></code>
+      <code><![CDATA[$codeStyle['property_visibility_order']]]></code>
+      <code><![CDATA[$naming['custom_model_names']]]></code>
+      <code><![CDATA[$output['log_file']]]></code>
+      <code><![CDATA[$output['log_to_file']]]></code>
+      <code><![CDATA[$output['verbosity']]]></code>
+      <code><![CDATA[$performance['batch_size']]]></code>
+      <code><![CDATA[$performance['cache_schema']]]></code>
+      <code><![CDATA[$performance['memory_limit']]]></code>
+      <code><![CDATA[$performance['parallel_processing']]]></code>
+      <code><![CDATA[$performance['query_timeout']]]></code>
+      <code><![CDATA[$relationships['max_relationship_depth']]]></code>
+      <code><![CDATA[$validation['confirm_threshold']]]></code>
+      <code><![CDATA[$validation['max_table_name_length']]]></code>
+      <code><![CDATA[$workers !== null && (! is_int($workers) || $workers < 1)]]></code>
+      <code><![CDATA[is_string($hook)]]></code>
+    </RedundantCondition>
+    <TypeDoesNotContainType>
+      <code><![CDATA[! is_int($batchSize)]]></code>
+      <code><![CDATA[! is_int($cacheSchema)]]></code>
+      <code><![CDATA[! is_int($indentSpaces)]]></code>
+      <code><![CDATA[! is_int($lineLength)]]></code>
+      <code><![CDATA[! is_int($maxDepth)]]></code>
+      <code><![CDATA[! is_int($maxLength)]]></code>
+      <code><![CDATA[! is_int($threshold)]]></code>
+      <code><![CDATA[! is_int($timeout)]]></code>
+      <code><![CDATA[! is_string($table)]]></code>
+      <code><![CDATA[$connection !== null]]></code>
+      <code><![CDATA[$hook !== null]]></code>
+      <code><![CDATA[$hooks[$hookName]]]></code>
+      <code><![CDATA[$performance['parallel_workers']]]></code>
+      <code><![CDATA[$value !== null && ! is_bool($value)]]></code>
+      <code><![CDATA[$workers !== null]]></code>
+      <code><![CDATA['512M']]></code>
+      <code><![CDATA['db-introspection.log']]></code>
+      <code><![CDATA['normal']]></code>
+      <code><![CDATA[0]]></code>
+      <code><![CDATA[3]]></code>
+      <code><![CDATA[4]]></code>
+      <code><![CDATA[30]]></code>
+      <code><![CDATA[50]]></code>
+      <code><![CDATA[50]]></code>
+      <code><![CDATA[64]]></code>
+      <code><![CDATA[120]]></code>
+      <code><![CDATA[[]]]></code>
+      <code><![CDATA[[]]]></code>
+      <code><![CDATA[false]]></code>
+      <code><![CDATA[false]]></code>
+      <code><![CDATA[false]]></code>
+      <code><![CDATA[false]]></code>
+      <code><![CDATA[is_array($advanced)]]></code>
+      <code><![CDATA[is_array($castMappings)]]></code>
+      <code><![CDATA[is_array($codeStyle)]]></code>
+      <code><![CDATA[is_array($customNames)]]></code>
+      <code><![CDATA[is_array($hooks)]]></code>
+      <code><![CDATA[is_array($ignoreTables)]]></code>
+      <code><![CDATA[is_array($naming)]]></code>
+      <code><![CDATA[is_array($output)]]></code>
+      <code><![CDATA[is_array($patterns)]]></code>
+      <code><![CDATA[is_array($performance)]]></code>
+      <code><![CDATA[is_array($relationships)]]></code>
+      <code><![CDATA[is_array($typeMappings)]]></code>
+      <code><![CDATA[is_array($validation)]]></code>
+      <code><![CDATA[is_array($visibilityOrder)]]></code>
+      <code><![CDATA[is_string($namespace)]]></code>
+      <code><![CDATA[is_string($path)]]></code>
+      <code><![CDATA[is_string($pattern)]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="src/Support/DatabaseInspector.php">
+    <RedundantFunctionCall>
+      <code><![CDATA[array_values]]></code>
+    </RedundantFunctionCall>
+  </file>
+  <file src="src/Support/EnumColumn.php">
+    <RedundantCast>
+      <code><![CDATA[(string) config('anvil.enums.namespace', 'App\\Enums')]]></code>
+      <code><![CDATA[(string) config('anvil.enums.naming', 'model_column')]]></code>
+    </RedundantCast>
+  </file>
+  <file src="src/Support/EnumDetector.php">
+    <RedundantCast>
+      <code><![CDATA[(string) (config('anvil.connection') ?: config('database.default'))]]></code>
+      <code><![CDATA[(string) (config('anvil.connection') ?: config('database.default'))]]></code>
+    </RedundantCast>
+    <TypeDoesNotContainType>
+      <code><![CDATA[config('anvil.connection')]]></code>
+      <code><![CDATA[config('anvil.connection')]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="src/Support/FrontendDetector.php">
+    <RedundantCast>
+      <code><![CDATA[(string) config('anvil.web.frontend.css_entrypoint', '')]]></code>
+    </RedundantCast>
+  </file>
+  <file src="src/Support/FrontendInstaller.php">
+    <RedundantCast>
+      <code><![CDATA[(bool) config('anvil.web.frontend.backup_before_patch', true)]]></code>
+      <code><![CDATA[(int) $last[1]]]></code>
+      <code><![CDATA[(int) config('anvil.web.frontend.process_timeout', 600)]]></code>
+      <code><![CDATA[(string) $last[0]]]></code>
+      <code><![CDATA[(string) config('anvil.web.frontend.composer_binary', 'composer')]]></code>
+      <code><![CDATA[(string) config('anvil.web.frontend.livewire_constraint', '^3.0')]]></code>
+      <code><![CDATA[(string) config('anvil.web.frontend.npm_binary', 'npm')]]></code>
+      <code><![CDATA[(string) config('anvil.web.livewire.namespace', 'App\\Livewire')]]></code>
+    </RedundantCast>
+  </file>
+  <file src="src/Support/GenerationOptions.php">
+    <MissingOverrideAttribute>
+      <code><![CDATA[public function __toString(): string]]></code>
+    </MissingOverrideAttribute>
+  </file>
+  <file src="src/Support/GraphQLSchemaBuilder.php">
+    <RedundantCast>
+      <code><![CDATA[(string) config('anvil.graphql.guard', '')]]></code>
+    </RedundantCast>
+  </file>
+  <file src="src/Support/Merge/RegionAwareMerge.php">
+    <RedundantFunctionCall>
+      <code><![CDATA[array_values]]></code>
+    </RedundantFunctionCall>
+  </file>
+  <file src="src/Support/Merge/ThreeWayMerge.php">
+    <InvalidOperand>
+      <code><![CDATA[$i]]></code>
+    </InvalidOperand>
+  </file>
+  <file src="src/Support/ModelReference.php">
+    <MissingOverrideAttribute>
+      <code><![CDATA[public function __toString(): string]]></code>
+    </MissingOverrideAttribute>
+  </file>
+  <file src="src/Support/OpenApiLocator.php">
+    <RedundantCast>
+      <code><![CDATA[(bool) config('anvil.openapi.versioned_output', true)]]></code>
+      <code><![CDATA[(string) config('anvil.api.prefix', 'api')]]></code>
+      <code><![CDATA[(string) config('anvil.openapi.docs.public_path', 'api-docs')]]></code>
+      <code><![CDATA[(string) config('anvil.openapi.docs.public_path', 'api-docs')]]></code>
+      <code><![CDATA[(string) config('anvil.openapi.docs.route', 'docs')]]></code>
+      <code><![CDATA[(string) config('anvil.openapi.output_path', 'openapi')]]></code>
+      <code><![CDATA[(string) config('app.url', 'http://localhost')]]></code>
+    </RedundantCast>
+  </file>
+  <file src="src/Support/Options/OptionBag.php">
+    <TooManyArguments>
+      <code><![CDATA[new static(...self::coerce($arguments, $parameters))]]></code>
+    </TooManyArguments>
+  </file>
+  <file src="src/Support/Options/TargetOptions.php">
+    <RedundantCast>
+      <code><![CDATA[(array) config('anvil.ignored_tables', [])]]></code>
+      <code><![CDATA[(string) config('database.default')]]></code>
+    </RedundantCast>
+  </file>
+  <file src="src/Support/Options/WebOptions.php">
+    <RedundantCast>
+      <code><![CDATA[(string) config('anvil.web.layout', 'layouts.anvil')]]></code>
+    </RedundantCast>
+    <RedundantFunctionCall>
+      <code><![CDATA[array_values]]></code>
+    </RedundantFunctionCall>
+  </file>
+  <file src="src/Support/RelationshipDetector.php">
+    <RedundantCondition>
+      <code><![CDATA[is_array($metadata)]]></code>
+    </RedundantCondition>
+    <TypeDoesNotContainType>
+      <code><![CDATA[$composite === $needle]]></code>
+      <code><![CDATA[[]]]></code>
+    </TypeDoesNotContainType>
+  </file>
+  <file src="src/Support/SchemaSelection.php">
+    <RedundantFunctionCall>
+      <code><![CDATA[array_values]]></code>
+    </RedundantFunctionCall>
+  </file>
+  <file src="src/Support/SwaggerUiInstaller.php">
+    <InvalidOperand>
+      <code><![CDATA[round($bytes / 1024)]]></code>
+      <code><![CDATA[round($bytes / 1048576, 1)]]></code>
+    </InvalidOperand>
+    <RedundantCast>
+      <code><![CDATA[(string) config('anvil.openapi.docs.npm_binary', 'npm')]]></code>
+    </RedundantCast>
+    <RedundantFunctionCall>
+      <code><![CDATA[array_values]]></code>
+    </RedundantFunctionCall>
+  </file>
+  <file src="src/Support/WebStack.php">
+    <MissingOverrideAttribute>
+      <code><![CDATA[public function __toString(): string]]></code>
+    </MissingOverrideAttribute>
+  </file>
+</files>

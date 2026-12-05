@@ -9,11 +9,11 @@ on:
         options: [patch, minor, major]
         default: minor
       dry_run:
-        description: Dry run (compute the version only, no tag, release or Packagist ping)
+        description: Dry run (compute the version only; no tag, release or Packagist ping)
         type: boolean
         default: false
 
-# Never run two releases at once, and never cancel one mid-flight.
+# One release at a time, never cancelled mid-flight.
 concurrency:
   group: release
   cancel-in-progress: false
@@ -21,23 +21,27 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  PACKAGE: zuqongtech/laravel-anvil
+
 jobs:
   ci:
     name: CI gate
     uses: ./.github/workflows/ci.yml
 
   release:
-    name: Tag, release, notify Packagist
+    name: Tag, release, publish
     needs: ci
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: write   # push tags and create the GitHub release
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0   # required to see existing tags
+          ref: ${{ github.sha }}   # release exactly the commit CI validated
+          fetch-depth: 0           # needed to see existing tags
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -46,12 +50,18 @@ jobs:
           coverage: none
 
       - name: Validate composer.json
-        run: composer validate --strict
-
-      - name: Reject hardcoded version field
         run: |
+          composer validate --strict
           if jq -e 'has("version")' composer.json > /dev/null; then
-            echo "::error::composer.json must not contain a 'version' field (Packagist reads tags)"
+            echo "::error::composer.json must not contain a 'version' field"
+            exit 1
+          fi
+
+      - name: Refuse to re-release an already tagged commit
+        run: |
+          existing=$(git tag --points-at HEAD --list 'v[0-9]*')
+          if [ -n "$existing" ]; then
+            echo "::error::HEAD is already tagged: $existing"
             exit 1
           fi
 
@@ -59,8 +69,9 @@ jobs:
         id: version
         env:
           BUMP: ${{ inputs.bump }}
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
-          # Stable tags only (vX.Y.Z), version-sorted so v1.1.18 > v1.1.2
+          # Stable vX.Y.Z tags only, version-sorted (v1.1.18 sorts after v1.1.2)
           latest=$(git tag --list 'v[0-9]*' --sort=-v:refname \
             | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n1 || true)
           latest=${latest:-v0.0.0}
@@ -78,12 +89,19 @@ jobs:
             exit 1
           fi
 
-          echo "previous=${latest}" >> "$GITHUB_OUTPUT"
-          echo "tag=${next}" >> "$GITHUB_OUTPUT"
-          echo "### Release plan" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Previous: \`${latest}\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Next: \`${next}\` (${BUMP})" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Dry run: ${{ inputs.dry_run }}" >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "previous=${latest}"
+            echo "tag=${next}"
+            echo "next_alias=${major}.$((minor+1)).x-dev"
+          } >> "$GITHUB_OUTPUT"
+
+          {
+            echo "### Release plan"
+            echo "- Previous: \`${latest}\`"
+            echo "- Next: \`${next}\` (${BUMP})"
+            echo "- Commit: \`${GITHUB_SHA::7}\`"
+            echo "- Dry run: ${DRY_RUN}"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Tag and push
         if: ${{ !inputs.dry_run }}
@@ -125,8 +143,34 @@ jobs:
             "https://packagist.org/api/update-package?username=${PACKAGIST_USERNAME}&apiToken=${PACKAGIST_TOKEN}" \
             -d "{\"repository\":{\"url\":\"${REPO_URL}\"}}"
 
+      - name: Verify the version appears on Packagist
+        if: ${{ !inputs.dry_run }}
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          for attempt in $(seq 1 12); do
+            if curl -fsS "https://packagist.org/packages/${PACKAGE}.json" \
+              | jq -e --arg t "$TAG" --arg n "${TAG#v}" \
+                '.package.versions | (has($t) or has($n))' > /dev/null; then
+              echo "Packagist lists ${TAG}"
+              echo "- Packagist: listed ✅" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            echo "Attempt ${attempt}/12: not listed yet, waiting..."
+            sleep 10
+          done
+          echo "::warning::${TAG} not visible on Packagist after 2 minutes; check the package page"
+          echo "- Packagist: not visible yet ⚠️" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Summary
         if: ${{ !inputs.dry_run }}
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          NEXT_ALIAS: ${{ steps.version.outputs.next_alias }}
         run: |
-          echo "- Released: ${{ steps.version.outputs.tag }}" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Packagist: https://packagist.org/packages/zuqongtech/laravel-anvil" >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "- Released: \`${TAG}\`"
+            echo "- https://packagist.org/packages/${PACKAGE}"
+            echo ""
+            echo "**Reminder:** if this was a minor or major release, bump \`extra.branch-alias.dev-main\` in composer.json to \`${NEXT_ALIAS}\`."
+          } >> "$GITHUB_STEP_SUMMARY"

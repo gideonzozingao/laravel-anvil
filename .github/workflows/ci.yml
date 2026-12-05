@@ -5,6 +5,7 @@ on:
   push:
     branches: [main]
   workflow_call:
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -13,11 +14,14 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  COMPOSER_NO_INTERACTION: 1
+
 jobs:
-  quality:
-    name: Quality checks
+  validate:
+    name: Validate package
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
@@ -27,16 +31,24 @@ jobs:
           tools: composer
           coverage: none
 
-      - run: composer validate --strict
+      - name: Validate composer.json (strict)
+        run: composer validate --strict
 
       - name: Reject hardcoded version field
         run: |
           if jq -e 'has("version")' composer.json > /dev/null; then
-            echo "::error::composer.json must not contain a 'version' field"
+            echo "::error::composer.json must not contain a 'version' field (Packagist reads tags)"
             exit 1
           fi
 
-      - run: composer install --prefer-dist --no-interaction --no-progress
+      - name: Require a PHPUnit config and tests
+        run: |
+          test -f phpunit.xml.dist || test -f phpunit.xml \
+            || { echo "::error::No phpunit.xml(.dist) committed"; exit 1; }
+          find tests -name '*Test.php' | grep -q . \
+            || { echo "::error::No tests found in tests/"; exit 1; }
+
+      - uses: ramsey/composer-install@v3
 
       - name: Security audit
         run: composer audit
@@ -44,21 +56,58 @@ jobs:
       - name: PHP syntax lint
         run: find src -name '*.php' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
 
-      - name: Code style (Pint)
-        run: composer lint-check
+  style:
+    name: Code style (Pint)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer
+          coverage: none
+      - uses: ramsey/composer-install@v3
+      - run: composer lint-check
 
-      - name: Unused dependencies
-        run: vendor/bin/composer-unused
-
-  tests:
-    name: PHP ${{ matrix.php }} (${{ matrix.dependencies }})
+  static-analysis:
+    name: Psalm
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer
+          coverage: none
+      - uses: ramsey/composer-install@v3
+      - name: Psalm
+        run: vendor/bin/psalm --output-format=github --no-cache --threads=2
+
+  dependencies:
+    name: Unused dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer
+          coverage: none
+      - uses: ramsey/composer-install@v3
+      - run: vendor/bin/composer-unused
+
+  tests:
+    name: Tests (PHP ${{ matrix.php }}, ${{ matrix.dependencies }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.3', '8.4','8.5']
-        dependencies: [prefer-lowest, prefer-stable]
+        php: ['8.3', '8.4', '8.5']
+        dependencies: [lowest, highest]
     steps:
       - uses: actions/checkout@v4
 
@@ -68,8 +117,59 @@ jobs:
           tools: composer
           coverage: none
 
-      - name: Install dependencies
-        run: composer update --${{ matrix.dependencies }} --prefer-dist --no-interaction --no-progress
+      - uses: ramsey/composer-install@v3
+        with:
+          dependency-versions: ${{ matrix.dependencies }}
 
       - name: Run tests
         run: vendor/bin/phpunit --colors=always
+
+  smoke:
+    name: Smoke (Laravel ${{ matrix.laravel }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        laravel: ['11.*', '12.*']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: package
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer
+          extensions: mbstring, pdo_sqlite, sqlite3
+          coverage: none
+
+      - name: Create a fresh Laravel app
+        run: composer create-project "laravel/laravel:${{ matrix.laravel }}" app --prefer-dist --no-progress
+
+      - name: Install the package from this checkout
+        working-directory: app
+        run: |
+          composer config repositories.anvil path ../package
+          composer require zuqongtech/laravel-anvil:@dev --no-progress
+
+      - name: Package is auto-discovered and registers its commands
+        working-directory: app
+        run: |
+          php artisan list --raw | grep -E '^anvil:' | tee /tmp/anvil-commands.txt
+          test -s /tmp/anvil-commands.txt
+
+  # Single required check for branch protection and for release.yml.
+  ci-ok:
+    name: CI passed
+    if: always()
+    needs: [validate, style, static-analysis, dependencies, tests, smoke]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail if any job failed or was cancelled
+        run: |
+          if [ "${{ contains(needs.*.result, 'failure') }}" = "true" ] \
+            || [ "${{ contains(needs.*.result, 'cancelled') }}" = "true" ]; then
+            echo "::error::One or more CI jobs did not pass"
+            exit 1
+          fi
