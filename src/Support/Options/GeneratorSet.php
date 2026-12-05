@@ -21,51 +21,51 @@ namespace Zuqongtech\LaravelAnvil\Support\Options;
 final readonly class GeneratorSet
 {
     // Core artefacts.
-    public const MODELS = 'models';
+    public const string MODELS = 'models';
 
-    public const CONTROLLERS = 'controllers';
+    public const string CONTROLLERS = 'controllers';
 
-    public const RESOURCES = 'resources';
+    public const string RESOURCES = 'resources';
 
-    public const OBSERVERS = 'observers';
+    public const string OBSERVERS = 'observers';
 
-    public const POLICIES = 'policies';
+    public const string POLICIES = 'policies';
 
-    public const FORM_REQUESTS = 'form_requests';
+    public const string FORM_REQUESTS = 'form_requests';
 
-    public const SERVICES = 'services';
+    public const string SERVICES = 'services';
 
-    public const REPOSITORIES = 'repositories';
+    public const string REPOSITORIES = 'repositories';
 
-    public const GATES = 'gates';
+    public const string GATES = 'gates';
 
-    public const FACTORIES = 'factories';
+    public const string FACTORIES = 'factories';
 
-    public const SEEDERS = 'seeders';
+    public const string SEEDERS = 'seeders';
 
-    public const MIGRATIONS = 'migrations';
+    public const string MIGRATIONS = 'migrations';
 
-    public const EVENTS = 'events';
+    public const string EVENTS = 'events';
 
-    public const LISTENERS = 'listeners';
+    public const string LISTENERS = 'listeners';
 
-    public const TESTS = 'tests';
+    public const string TESTS = 'tests';
 
-    public const ENUMS = 'enums';
+    public const string ENUMS = 'enums';
 
     // Scaffolds — each pulls in a family of generators.
-    public const API = 'api';
+    public const string API = 'api';
 
-    public const API_ROUTES = 'api_routes';
+    public const string API_ROUTES = 'api_routes';
 
-    public const WEB = 'web';
+    public const string WEB = 'web';
 
-    public const OPEN_API = 'open_api';
+    public const string OPEN_API = 'open_api';
 
-    public const GRAPHQL = 'graphql';
+    public const string GRAPHQL = 'graphql';
 
     /** @var list<string> */
-    public const ALL = [
+    public const array ALL = [
         self::MODELS,
         self::CONTROLLERS,
         self::RESOURCES,
@@ -97,7 +97,7 @@ final readonly class GeneratorSet
      *
      * @var list<string>
      */
-    private const NEEDS_ORCHESTRATOR = [
+    private const array NEEDS_ORCHESTRATOR = [
         self::CONTROLLERS,
         self::RESOURCES,
         self::OBSERVERS,
@@ -213,13 +213,7 @@ final readonly class GeneratorSet
 
     public function hasAny(string ...$generators): bool
     {
-        foreach ($generators as $generator) {
-            if ($this->has($generator)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($generators, fn($generator): bool => $this->has($generator));
     }
 
     public function isEmpty(): bool

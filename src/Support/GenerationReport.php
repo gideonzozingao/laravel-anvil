@@ -143,9 +143,7 @@ final readonly class GenerationReport
 
         $key = $type.'|'.$reason;
 
-        if (! isset($grouped[$key])) {
-            $grouped[$key] = ['type' => $type, 'reason' => $reason, 'count' => 0, 'examples' => []];
-        }
+        $grouped[$key] ??= ['type' => $type, 'reason' => $reason, 'count' => 0, 'examples' => []];
 
         $grouped[$key]['count']++;
 

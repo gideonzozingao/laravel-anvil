@@ -25,7 +25,7 @@ use Zuqongtech\LaravelAnvil\Exceptions\ModelNotRegisteredException;
  */
 final class ModelRegistry
 {
-    public const MANIFEST_VERSION = 1;
+    public const int MANIFEST_VERSION = 1;
 
     /** @var array<string, ModelReference> composite key => reference */
     private array $models = [];

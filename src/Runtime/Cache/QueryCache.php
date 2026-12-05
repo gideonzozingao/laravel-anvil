@@ -21,13 +21,13 @@ use Illuminate\Contracts\Cache\LockProvider;
  */
 final class QueryCache
 {
-    public const HIT = 'HIT';
+    public const string HIT = 'HIT';
 
-    public const MISS = 'MISS';
+    public const string MISS = 'MISS';
 
-    public const STALE = 'STALE';
+    public const string STALE = 'STALE';
 
-    public const BYPASS = 'BYPASS';
+    public const string BYPASS = 'BYPASS';
 
     /** @var array<string, int> Outcome tallies for the current request. */
     private array $stats = [self::HIT => 0, self::MISS => 0, self::STALE => 0, self::BYPASS => 0];

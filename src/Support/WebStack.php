@@ -19,15 +19,15 @@ use Livewire\Livewire;
  */
 final readonly class WebStack implements \Stringable
 {
-    public const BLADE = 'blade';
+    public const string BLADE = 'blade';
 
-    public const LIVEWIRE = 'livewire';
+    public const string LIVEWIRE = 'livewire';
 
     /**
      * Artifact keys the orchestrator should run per stack. Shared keys first so a
      * diff between the two lists reads as "what Livewire adds".
      */
-    private const GENERATORS = [
+    private const array GENERATORS = [
         self::BLADE => [
             'web-controller',
             'web-routes',
@@ -50,7 +50,7 @@ final readonly class WebStack implements \Stringable
      * so _form is NOT written, and writing it anyway leaves a stale partial that
      * looks authoritative.
      */
-    private const VIEWS = [
+    private const array VIEWS = [
         self::BLADE => ['index', 'create', 'edit', 'show', '_form'],
         self::LIVEWIRE => ['index', 'create', 'edit', 'show'],
     ];
@@ -74,9 +74,7 @@ final readonly class WebStack implements \Stringable
     {
         $normalized = self::normalize($value);
 
-        if ($normalized === null) {
-            $normalized = self::normalize($fallback);
-        }
+        $normalized ??= self::normalize($fallback);
 
         if ($normalized === null) {
             throw new InvalidArgumentException(sprintf(

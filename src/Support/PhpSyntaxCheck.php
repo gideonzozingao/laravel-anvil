@@ -52,7 +52,7 @@ final class PhpSyntaxCheck
 
             return self::lintFile($temp, $temp);
         } finally {
-            @unlink($temp);
+            \Illuminate\Support\Facades\File::delete($temp);
         }
     }
 
@@ -135,7 +135,7 @@ final class PhpSyntaxCheck
 
             return self::$available = self::lintFile($temp, $temp) !== null;
         } finally {
-            @unlink($temp);
+            \Illuminate\Support\Facades\File::delete($temp);
         }
     }
 

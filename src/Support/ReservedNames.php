@@ -34,7 +34,7 @@ final class ReservedNames
      *
      * @var list<string>
      */
-    private const NAMESPACE_SEGMENTS = [
+    private const array NAMESPACE_SEGMENTS = [
         'public',
         'private',
         'protected',
@@ -187,15 +187,13 @@ final class ReservedNames
     {
         static $methods = null;
 
-        if ($methods === null) {
-            $methods = array_values(array_unique(array_map(
-                strtolower(...),
-                array_merge(
-                    get_class_methods(Model::class),
-                    get_class_methods(SoftDeletes::class),
-                ),
-            )));
-        }
+        $methods ??= array_values(array_unique(array_map(
+            strtolower(...),
+            array_merge(
+                get_class_methods(Model::class),
+                get_class_methods(SoftDeletes::class),
+            ),
+        )));
 
         return $methods;
     }

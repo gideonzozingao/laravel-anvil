@@ -18,9 +18,9 @@ use Zuqongtech\LaravelAnvil\Contracts\SpecCodec;
  */
 final class YamlSpecCodec implements SpecCodec
 {
-    private const INDENT = 2;
+    private const int INDENT = 2;
 
-    private const INLINE = 20;
+    private const int INLINE = 20;
 
     public function decode(string $contents): array
     {

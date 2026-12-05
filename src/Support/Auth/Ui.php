@@ -32,7 +32,7 @@ final readonly class Ui
      *
      * @var array<string, array{600: string, 500: string, 700: string}>
      */
-    private const ACCENTS = [
+    private const array ACCENTS = [
         'indigo' => ['600' => 'indigo-600', '500' => 'indigo-500', '700' => 'indigo-700'],
         'blue' => ['600' => 'blue-600', '500' => 'blue-500', '700' => 'blue-700'],
         'emerald' => ['600' => 'emerald-600', '500' => 'emerald-500', '700' => 'emerald-700'],

@@ -32,7 +32,7 @@ namespace Zuqongtech\LaravelAnvil\DocsSync;
 final readonly class SpecMerger
 {
     /** Keys the spec owns. Code never overwrites these. */
-    public const PROSE_KEYS = [
+    public const array PROSE_KEYS = [
         'description',
         'title',
         'summary',
@@ -321,13 +321,7 @@ final readonly class SpecMerger
     /** @param array<string, mixed> $schema */
     private static function hasStructure(array $schema): bool
     {
-        foreach (SchemaDiff::structuralKeys() as $key) {
-            if (array_key_exists($key, $schema)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(SchemaDiff::structuralKeys(), fn($key): bool => array_key_exists($key, $schema));
     }
 
     /**

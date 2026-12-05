@@ -19,7 +19,7 @@ use Zuqongtech\LaravelAnvil\DocsSync\PropertyShape;
 final class ResponseExpressionMapper
 {
     /** Casts that fully determine the type regardless of the operand. */
-    private const CASTS = [
+    private const array CASTS = [
         'string' => ['type' => 'string'],
         'int' => ['type' => 'integer'],
         'integer' => ['type' => 'integer'],
@@ -32,7 +32,7 @@ final class ResponseExpressionMapper
     ];
 
     /** Method suffixes whose return type is known regardless of receiver. */
-    private const TERMINAL_CALLS = [
+    private const array TERMINAL_CALLS = [
         'count' => ['type' => 'integer'],
         'sum' => ['type' => 'number'],
         'avg' => ['type' => 'number'],
@@ -64,7 +64,7 @@ final class ResponseExpressionMapper
     ];
 
     /** Global helpers returning URLs. */
-    private const URL_HELPERS = ['url', 'route', 'asset', 'secure_url', 'action'];
+    private const array URL_HELPERS = ['url', 'route', 'asset', 'secure_url', 'action'];
 
     public function __construct(
         private readonly ColumnSchemas $columns,

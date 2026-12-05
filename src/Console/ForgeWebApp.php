@@ -80,18 +80,18 @@ class ForgeWebApp extends Command
     protected $description = 'Generate a web scaffold (resource controllers, Blade views and web routes) from the database';
 
     /** @var list<string> */
-    private const STACKS = ['blade', 'livewire'];
+    private const array STACKS = ['blade', 'livewire'];
 
     /** @var list<string> */
-    private const ASSET_MODES = ['cdn', 'vite', 'none'];
+    private const array ASSET_MODES = ['cdn', 'vite', 'none'];
 
     /** @var list<int> */
-    private const TAILWIND_VERSIONS = [3, 4];
+    private const array TAILWIND_VERSIONS = [3, 4];
 
     /** @var list<int> */
-    private const PER_PAGE_OPTIONS = [10, 15, 25, 50, 100];
+    private const array PER_PAGE_OPTIONS = [10, 15, 25, 50, 100];
 
-    private const PER_PAGE_CEILING = 500;
+    private const int PER_PAGE_CEILING = 500;
 
     public function handle(): int
     {

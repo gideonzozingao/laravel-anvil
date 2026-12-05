@@ -104,13 +104,7 @@ final readonly class AuthContext
 
     public function hasAll(string ...$columns): bool
     {
-        foreach ($columns as $column) {
-            if (! $this->has($column)) {
-                return false;
-            }
-        }
-
-        return true;
+        return array_all($columns, fn($column): bool => $this->has($column));
     }
 
     /**

@@ -104,7 +104,7 @@ class ForgeOpenApi extends Command
      *
      * @var array<string, array{0: ?string, 1: string}>
      */
-    private const AUTH_SCHEMES = [
+    private const array AUTH_SCHEMES = [
         'sanctum' => ['auth:sanctum', 'sanctum'],
         'passport' => ['auth:api', 'passport'],
         'jwt' => ['auth:api', 'bearer'],
@@ -113,10 +113,10 @@ class ForgeOpenApi extends Command
     ];
 
     /** @var list<string> */
-    private const SECURITY_SCHEMES = ['sanctum', 'passport', 'bearer', 'apikey', 'none'];
+    private const array SECURITY_SCHEMES = ['sanctum', 'passport', 'bearer', 'apikey', 'none'];
 
     /** @var list<string> */
-    private const SPEC_FORMATS = ['yaml', 'json'];
+    private const array SPEC_FORMATS = ['yaml', 'json'];
 
     public function handle(): int
     {
@@ -489,7 +489,7 @@ class ForgeOpenApi extends Command
 
         $version = $options->apiVersion ?? '';
 
-        if ($version !== '' && OpenApiLocator::normaliseVersion($version) !== $this->versionSegment()) {
+        if ($version !== 0 && OpenApiLocator::normaliseVersion($version) !== $this->versionSegment()) {
             $this->components->warn(sprintf(
                 'GenerationOptions resolved apiVersion to "%s" but --api-version asked for "%s"; generated code may '
                     .'not match the spec directory. %s',

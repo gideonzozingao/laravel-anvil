@@ -11,11 +11,11 @@ namespace Zuqongtech\LaravelAnvil\DocsSync;
  */
 final readonly class SyncOptions
 {
-    public const ONLY_ALL = 'all';
+    public const string ONLY_ALL = 'all';
 
-    public const ONLY_REQUESTS = 'requests';
+    public const string ONLY_REQUESTS = 'requests';
 
-    public const ONLY_RESPONSES = 'responses';
+    public const string ONLY_RESPONSES = 'responses';
 
     /**
      * @param  list<string>  $models  empty = every discovered model

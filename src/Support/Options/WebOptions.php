@@ -18,33 +18,33 @@ namespace Zuqongtech\LaravelAnvil\Support\Options;
  */
 final readonly class WebOptions extends OptionBag
 {
-    public const STACK_BLADE = 'blade';
+    public const string STACK_BLADE = 'blade';
 
-    public const STACK_LIVEWIRE = 'livewire';
+    public const string STACK_LIVEWIRE = 'livewire';
 
-    public const ASSETS_CDN = 'cdn';
+    public const string ASSETS_CDN = 'cdn';
 
-    public const ASSETS_VITE = 'vite';
+    public const string ASSETS_VITE = 'vite';
 
-    public const ASSETS_NONE = 'none';
-
-    /** @var list<string> */
-    public const STACKS = [self::STACK_BLADE, self::STACK_LIVEWIRE];
+    public const string ASSETS_NONE = 'none';
 
     /** @var list<string> */
-    public const ASSET_MODES = [self::ASSETS_CDN, self::ASSETS_VITE, self::ASSETS_NONE];
+    public const array STACKS = [self::STACK_BLADE, self::STACK_LIVEWIRE];
+
+    /** @var list<string> */
+    public const array ASSET_MODES = [self::ASSETS_CDN, self::ASSETS_VITE, self::ASSETS_NONE];
 
     /** @var list<int> */
-    public const TAILWIND_VERSIONS = [3, 4];
+    public const array TAILWIND_VERSIONS = [3, 4];
 
     /** The page sizes offered in the generated per-page dropdown. */
-    private const PAGE_SIZE_CHOICES = [10, 15, 25, 50, 100];
+    private const array PAGE_SIZE_CHOICES = [10, 15, 25, 50, 100];
 
     /**
      * Above this a generated listing renders slowly enough to look broken, which
      * is a worse outcome than refusing the value.
      */
-    private const PAGE_SIZE_CEILING = 500;
+    private const int PAGE_SIZE_CEILING = 500;
 
     public function __construct(
         public string $stack = self::STACK_BLADE,

@@ -104,7 +104,7 @@ class ModelBuilder
      * Eloquent relation class per relation type, used for the native return type
      * on the generated method.
      */
-    private const RELATION_RETURN_TYPES = [
+    private const array RELATION_RETURN_TYPES = [
         'belongsTo' => BelongsTo::class,
         'hasMany' => HasMany::class,
         'hasOne' => HasOne::class,

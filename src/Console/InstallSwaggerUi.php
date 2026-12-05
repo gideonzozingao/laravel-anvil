@@ -37,7 +37,7 @@ class InstallSwaggerUi extends Command
                             {--dry-run           : Preview without writing files}';
 
     /** @var list<string> */
-    private const SOURCES = ['auto', 'local', 'http', 'npm'];
+    private const array SOURCES = ['auto', 'local', 'http', 'npm'];
 
     public function handle(): int
     {

@@ -25,7 +25,7 @@ final readonly class EnumColumn
      *
      * @var list<string>
      */
-    private const AWKWARD_CASE_NAMES = ['class', 'default', 'function', 'match', 'fn', 'list', 'print', 'echo'];
+    private const array AWKWARD_CASE_NAMES = ['class', 'default', 'function', 'match', 'fn', 'list', 'print', 'echo'];
 
     /**
      * @param  array<string, string>  $cases  value => case name

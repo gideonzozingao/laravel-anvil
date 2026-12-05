@@ -40,9 +40,9 @@ use Zuqongtech\LaravelAnvil\Support\ProviderRegistrar;
  */
 final class ForceJsonServiceProviderGenerator implements Generator
 {
-    private const PROVIDER_FQN = 'App\\Providers\\ForceJsonApiServiceProvider';
+    private const string PROVIDER_FQN = 'App\\Providers\\ForceJsonApiServiceProvider';
 
-    private const MANAGED_MARKER = '// anvil:managed — do not remove this comment';
+    private const string MANAGED_MARKER = '// anvil:managed — do not remove this comment';
 
     /**
      * This generator produces app-wide infrastructure, but generate() is called

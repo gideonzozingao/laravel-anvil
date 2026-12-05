@@ -20,14 +20,14 @@ use Symfony\Component\Yaml\Yaml;
 final class OpenApiYamlSerializer
 {
     /** Indentation width for nested mappings/sequences. */
-    private const INDENT = 2;
+    private const int INDENT = 2;
 
     /**
      * Depth at which YAML collapses to inline flow style ({...}, [...]).
      * OpenAPI specs are deeply nested, so we keep them expanded (block style)
      * well beyond any realistic nesting level.
      */
-    private const INLINE_DEPTH = 20;
+    private const int INLINE_DEPTH = 20;
 
     public function toYaml(array $data): string
     {

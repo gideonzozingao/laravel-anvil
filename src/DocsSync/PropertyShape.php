@@ -14,7 +14,7 @@ namespace Zuqongtech\LaravelAnvil\DocsSync;
 final readonly class PropertyShape
 {
     /** Reader saw the property but could not determine its type. */
-    public const UNRESOLVED = 'unresolved';
+    public const string UNRESOLVED = 'unresolved';
 
     /**
      * Origin prefix meaning "this key may be absent from the payload entirely".
@@ -22,7 +22,7 @@ final readonly class PropertyShape
      * Laravel strips before serialising. It is the one thing about response
      * requiredness that the database-driven generator cannot possibly know.
      */
-    public const CONDITIONAL = 'conditional';
+    public const string CONDITIONAL = 'conditional';
 
     /**
      * @param  array<string, mixed>  $schema

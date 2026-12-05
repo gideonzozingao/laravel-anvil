@@ -70,7 +70,7 @@ class LaravelAnvilServiceProvider extends ServiceProvider
      *
      * @var list<class-string<Command>>
      */
-    private const COMMANDS = [
+    private const array COMMANDS = [
         // ── Generation ──────────────────────────────────────────────────────
         ForgeAppScaffold::class,   // anvil:generate
         ForgeOpenApi::class,       // anvil:generate-api  (alias anvil:generate-openapi)
@@ -97,7 +97,7 @@ class LaravelAnvilServiceProvider extends ServiceProvider
      *
      * @var list<class-string>
      */
-    private const GENERATORS = [
+    private const array GENERATORS = [
         // Core per-model artifacts
         ControllerGenerator::class,         // --controllers (non-API)
         ResourceGenerator::class,           // --resources   (unversioned)

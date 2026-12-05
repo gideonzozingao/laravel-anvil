@@ -18,7 +18,7 @@ namespace Zuqongtech\LaravelAnvil\DocsSync\Mappers;
 final readonly class ColumnSchemas
 {
     /** Prose the spec owns. Never copied out of an entity schema into a payload. */
-    public const PROSE_KEYS = [
+    public const array PROSE_KEYS = [
         'description',
         'title',
         'summary',

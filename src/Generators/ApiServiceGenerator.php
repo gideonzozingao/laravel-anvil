@@ -48,7 +48,7 @@ final class ApiServiceGenerator implements Generator
     use WritesVersionedFiles;
 
     /** Marker used to recognise a file this generator wrote with cache wiring. */
-    private const CACHE_MARKER = 'CachesQueries';
+    private const string CACHE_MARKER = 'CachesQueries';
 
     #[\Override]
     public function supports(GenerationOptions $options): bool

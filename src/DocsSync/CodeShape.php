@@ -15,9 +15,9 @@ namespace Zuqongtech\LaravelAnvil\DocsSync;
  */
 final readonly class CodeShape
 {
-    public const RESPONSE = 'response';
+    public const string RESPONSE = 'response';
 
-    public const REQUEST = 'request';
+    public const string REQUEST = 'request';
 
     /**
      * @param  array<string, PropertyShape>  $properties

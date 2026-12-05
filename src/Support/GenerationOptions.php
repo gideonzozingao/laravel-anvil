@@ -58,7 +58,7 @@ final class GenerationOptions implements \Stringable
      *
      * @var array<string, string>
      */
-    private const KEY_ALIASES = [
+    private const array KEY_ALIASES = [
         'openapi' => 'open_api',
         'openapi_format' => 'open_api_format',
         'openapi_single_file' => 'open_api_single_file',

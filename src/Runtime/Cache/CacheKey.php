@@ -44,7 +44,7 @@ final readonly class CacheKey
      * Bump when the meaning of any key segment changes, to orphan the old
      * generation instead of misreading it.
      */
-    private const SCHEMA = 'v1';
+    private const string SCHEMA = 'v1';
 
     public function __construct(
         private CachePolicy $policy = new CachePolicy,

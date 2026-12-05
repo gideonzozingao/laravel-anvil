@@ -22,8 +22,8 @@ use Zuqongtech\LaravelAnvil\Support\SchemaManifest;
  *
  * Four passes, each optional and each skipped cleanly when its tool is absent:
  *
- *   pint     formatting
  *   rector   PHP 8.4 + Laravel 12 modernisation, dead code, type coverage
+ *   pint     formatting (runs after rector, so rector's output is formatted)
  *   phpstan  static analysis
  *   audit    model ↔ schema drift, which the other three cannot see
  *
@@ -44,7 +44,7 @@ class PolishCommand extends Command
                             {--all-paths       : Check the whole app, not just generated files}
                             {--paths=*         : Explicit paths to check (repeatable)}
                             {--connection=     : Database connection for the audit}
-                            {--strict          : Exit non-zero when anything is reported}
+                            {--strict          : Exit non-zero on tool failures or audit errors and warnings}
                             {--publish-config  : Write rector.php and pint.json tuned for generated code}
                             {--json            : Machine-readable output}';
 
@@ -60,9 +60,12 @@ class PolishCommand extends Command
         // No tool flags means "everything available".
         $explicit = $this->option('pint') || $this->option('rector') || $this->option('stan') || $this->option('audit');
 
+        // Order matters: Rector rewrites code and can leave it badly formatted, so
+        // Pint must run after it. Pint first would leave Rector's output unformatted
+        // and make a second run produce a diff.
         $wants = [
-            QualityRunner::PINT => ! $explicit || $this->option('pint'),
             QualityRunner::RECTOR => ! $explicit || $this->option('rector'),
+            QualityRunner::PINT => ! $explicit || $this->option('pint'),
             QualityRunner::PHPSTAN => ! $explicit || $this->option('stan'),
         ];
 
@@ -70,7 +73,16 @@ class PolishCommand extends Command
         $paths = $this->paths();
 
         if ($paths === [] && ! $auditWanted) {
-            $this->components->warn('Nothing to check. Generate something first, or pass --all-paths.');
+            if ($this->option('json')) {
+                $this->line((string) json_encode([
+                    'fix' => $fix,
+                    'paths' => 0,
+                    'tools' => [],
+                    'audit' => ['findings' => [], 'models' => 0, 'skipped' => 0],
+                ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+            } else {
+                $this->components->warn('Nothing to check. Generate something first, or pass --all-paths.');
+            }
 
             return self::SUCCESS;
         }
@@ -98,7 +110,7 @@ class PolishCommand extends Command
         if ($fix && $touched !== []) {
             $restamped = $runner->restamp(array_unique($touched), $this->version());
 
-            if ($restamped !== []) {
+            if ($restamped !== [] && ! $this->option('json')) {
                 $this->line(sprintf(
                     '    <fg=gray>re-stamped %d generated file(s) so --force still recognises them</>',
                     count($restamped),
@@ -106,7 +118,9 @@ class PolishCommand extends Command
             }
         }
 
-        $audit = $auditWanted ? $this->audit() : ['findings' => [], 'models' => 0];
+        $audit = $auditWanted
+            ? $this->audit()
+            : ['findings' => [], 'models' => 0, 'skipped' => 0];
 
         if ($this->option('json')) {
             $this->line((string) json_encode([
@@ -131,7 +145,9 @@ class PolishCommand extends Command
     {
         if ($explicit = $this->option('paths')) {
             return array_map(
-                static fn (string $path): string => str_starts_with($path, '/') ? $path : base_path($path),
+                static fn(string $path): string => preg_match('#^(/|[A-Za-z]:[\\\\/])#', $path) === 1
+                    ? $path
+                    : base_path($path),
                 array_map(strval(...), $explicit),
             );
         }
@@ -200,9 +216,9 @@ class PolishCommand extends Command
             $availability[] = $available ? "<fg=green>{$tool}</>" : "<fg=gray>{$tool}</>";
         }
 
-        $this->line('  '.implode('  ', $availability)
-            .'   <fg=gray>'.($fix ? 'fixing' : 'reporting only').', '
-            .count($paths).' path(s)</>');
+        $this->line('  ' . implode('  ', $availability)
+            . '   <fg=gray>' . ($fix ? 'fixing' : 'reporting only') . ', '
+            . count($paths) . ' path(s)</>');
         $this->newLine();
     }
 
@@ -233,7 +249,7 @@ class PolishCommand extends Command
         // finding far better than any summary here could.
         if (! $result['ok'] && $result['output'] !== '') {
             foreach (array_slice(explode("\n", (string) $result['output']), 0, 40) as $line) {
-                $this->line('      <fg=gray>'.$line.'</>');
+                $this->line('      <fg=gray>' . $line . '</>');
             }
         }
     }
@@ -243,7 +259,7 @@ class PolishCommand extends Command
     // -----------------------------------------------------------------------
 
     /**
-     * @return array{findings: array<string, list<array<string, string>>>, models: int}
+     * @return array{findings: array<string, list<array<string, string>>>, models: int, skipped: int}
      */
     private function audit(): array
     {
@@ -253,10 +269,10 @@ class PolishCommand extends Command
             $inspector = new DatabaseInspector($connection);
         } catch (\Throwable $e) {
             if (! $this->option('json')) {
-                $this->line('  <fg=gray>–</> audit    <fg=gray>no database connection: '.$e->getMessage().'</>');
+                $this->line('  <fg=gray>–</> audit    <fg=gray>no database connection: ' . $e->getMessage() . '</>');
             }
 
-            return ['findings' => [], 'models' => 0];
+            return ['findings' => [], 'models' => 0, 'skipped' => 0];
         }
 
         $auditor = new ModelAuditor;
@@ -265,6 +281,7 @@ class PolishCommand extends Command
 
         $findings = [];
         $count = 0;
+        $skipped = 0;
 
         foreach ($inspector->getAllSchemaTables(null) as $row) {
             $table = (string) ($row['table'] ?? '');
@@ -276,6 +293,8 @@ class PolishCommand extends Command
             try {
                 $meta = ModelMetadata::fromTable($table, $inspector, $row['schema'] ?? null);
             } catch (\Throwable) {
+                $skipped++;
+
                 continue;
             }
 
@@ -283,10 +302,15 @@ class PolishCommand extends Command
                 '\\',
                 '/',
                 (str_starts_with($namespace, 'App\\') ? substr($namespace, 4) : $namespace),
-            ).'/'.$meta->model.'.php');
+            ) . '/' . $meta->model . '.php');
 
+            // Not generated yet (anvil:diff is the tool for that), or written to a
+            // schema-namespaced path this lookup does not know about. Either way,
+            // count it so "0 models match" is never reported silently.
             if (! is_file($path)) {
-                continue;   // not generated yet; anvil:diff is the tool for that
+                $skipped++;
+
+                continue;
             }
 
             $count++;
@@ -297,28 +321,30 @@ class PolishCommand extends Command
             }
         }
 
-        $this->reportAudit($findings, $count);
+        $this->reportAudit($findings, $count, $skipped);
 
-        return ['findings' => $findings, 'models' => $count];
+        return ['findings' => $findings, 'models' => $count, 'skipped' => $skipped];
     }
 
     /**
      * @param  array<string, list<array<string, string>>>  $findings
      */
-    private function reportAudit(array $findings, int $models): void
+    private function reportAudit(array $findings, int $models, int $skipped): void
     {
         if ($this->option('json')) {
             return;
         }
 
+        $note = $skipped > 0 ? ", {$skipped} table(s) not audited (no model found)" : '';
+
         if ($findings === []) {
-            $this->line("  <fg=green>✔</> audit    <fg=gray>{$models} model(s) match their tables</>");
+            $this->line("  <fg=green>✔</> audit    <fg=gray>{$models} model(s) match their tables{$note}</>");
 
             return;
         }
 
         $total = array_sum(array_map(count(...), $findings));
-        $this->line("  <fg=yellow>▲</> audit    <fg=gray>{$total} finding(s) across ".count($findings).' model(s)</>');
+        $this->line("  <fg=yellow>▲</> audit    <fg=gray>{$total} finding(s) across " . count($findings) . " model(s){$note}</>");
         $this->newLine();
 
         foreach ($findings as $model => $results) {
@@ -350,6 +376,8 @@ class PolishCommand extends Command
             base_path('pint.json') => $this->pintConfig(),
         ];
 
+        $failed = false;
+
         foreach ($files as $path => $contents) {
             $name = basename($path);
 
@@ -359,7 +387,13 @@ class PolishCommand extends Command
                 continue;
             }
 
-            file_put_contents($path, $contents);
+            if (file_put_contents($path, $contents) === false) {
+                $this->line("  <fg=red>✘</> {$name} could not be written");
+                $failed = true;
+
+                continue;
+            }
+
             $this->line("  <fg=green>✔</> {$name}");
         }
 
@@ -368,7 +402,7 @@ class PolishCommand extends Command
         $this->line('    composer require --dev laravel/pint rector/rector driftingly/rector-laravel larastan/larastan');
         $this->newLine();
 
-        return self::SUCCESS;
+        return $failed ? self::FAILURE : self::SUCCESS;
     }
 
     private function rectorConfig(): string
@@ -453,35 +487,41 @@ JSON;
      */
     private function exitCode(array $results, array $findings): int
     {
-        $failed = array_filter($results, static fn (array $r): bool => $r['ran'] && ! $r['ok']);
+        $failed = array_filter($results, static fn(array $r): bool => $r['ran'] && ! $r['ok']);
 
         $errors = 0;
+        $warnings = 0;
 
-        foreach ($findings as $results2) {
-            foreach ($results2 as $finding) {
-                if ($finding['severity'] === ModelAuditor::ERROR) {
-                    $errors++;
-                }
+        foreach ($findings as $modelFindings) {
+            foreach ($modelFindings as $finding) {
+                match ($finding['severity']) {
+                    ModelAuditor::ERROR => $errors++,
+                    ModelAuditor::WARNING => $warnings++,
+                    default => null,
+                };
             }
         }
+
+        $clean = $failed === [] && $errors === 0 && $warnings === 0;
 
         if (! $this->option('json')) {
             $this->newLine();
 
-            if ($failed === [] && $errors === 0) {
+            if ($clean) {
                 $this->line('  <fg=green>Everything clean.</>');
             } else {
                 $this->line(sprintf(
-                    '  %d tool(s) reported issues, %d audit error(s).',
+                    '  %d tool(s) reported issues, %d audit error(s), %d audit warning(s).',
                     count($failed),
                     $errors,
+                    $warnings,
                 ));
             }
 
             $this->newLine();
         }
 
-        return ($failed !== [] || $errors > 0) && $this->option('strict')
+        return ! $clean && $this->option('strict')
             ? self::FAILURE
             : self::SUCCESS;
     }

@@ -19,7 +19,7 @@ use Zuqongtech\LaravelAnvil\DocsSync\Codecs\YamlSpecCodec;
  */
 final class SyncConfig
 {
-    private const PREFIXES = ['anvil', 'laravel-anvil'];
+    private const array PREFIXES = ['anvil', 'laravel-anvil'];
 
     public static function get(string $key, mixed $default = null): mixed
     {

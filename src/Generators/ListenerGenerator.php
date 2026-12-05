@@ -36,9 +36,9 @@ use Zuqongtech\LaravelAnvil\Support\ModelMetadata;
  */
 final class ListenerGenerator implements Generator
 {
-    public const STYLE_PER_EVENT = 'per-event';
+    public const string STYLE_PER_EVENT = 'per-event';
 
-    public const STYLE_SUBSCRIBER = 'subscriber';
+    public const string STYLE_SUBSCRIBER = 'subscriber';
 
     #[\Override]
     public function supports(GenerationOptions $options): bool
@@ -359,7 +359,7 @@ PHP;
     {
         $style = $options->listenerStyle ?? config('anvil.events.listener_style', self::STYLE_PER_EVENT);
 
-        return strtolower((string) $style) === self::STYLE_SUBSCRIBER
+        return strtolower($style) === self::STYLE_SUBSCRIBER
             ? self::STYLE_SUBSCRIBER
             : self::STYLE_PER_EVENT;
     }

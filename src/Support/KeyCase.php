@@ -26,19 +26,19 @@ use Illuminate\Support\Str;
  */
 final class KeyCase
 {
-    public const SNAKE = 'snake';
+    public const string SNAKE = 'snake';
 
-    public const CAMEL = 'camel';
+    public const string CAMEL = 'camel';
 
-    public const STUDLY = 'studly';
+    public const string STUDLY = 'studly';
 
-    public const KEBAB = 'kebab';
+    public const string KEBAB = 'kebab';
 
     /** No transformation — keys pass through as the column names they are. */
-    public const NONE = 'none';
+    public const string NONE = 'none';
 
     /** @var list<string> */
-    public const ALL = [self::SNAKE, self::CAMEL, self::STUDLY, self::KEBAB, self::NONE];
+    public const array ALL = [self::SNAKE, self::CAMEL, self::STUDLY, self::KEBAB, self::NONE];
 
     public static function normalise(mixed $case): string
     {

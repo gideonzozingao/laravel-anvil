@@ -7,11 +7,11 @@ namespace Zuqongtech\LaravelAnvil\DocsSync;
  */
 final readonly class SchemaChange implements \Stringable
 {
-    public const ADDITIVE = 'additive';
+    public const string ADDITIVE = 'additive';
 
-    public const BREAKING = 'breaking';
+    public const string BREAKING = 'breaking';
 
-    public const COSMETIC = 'cosmetic';
+    public const string COSMETIC = 'cosmetic';
 
     public function __construct(
         public string $kind,

@@ -39,7 +39,7 @@ use Zuqongtech\LaravelAnvil\Support\ModelMetadata;
 final class ResourceGenerator implements Generator
 {
     /** Fields always excluded from the resource output. */
-    private const DEFAULT_EXCLUDED = [
+    private const array DEFAULT_EXCLUDED = [
         'password',
         'remember_token',
         'api_token',

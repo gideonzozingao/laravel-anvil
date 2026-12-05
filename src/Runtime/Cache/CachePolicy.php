@@ -19,13 +19,13 @@ use Illuminate\Support\Str;
 final class CachePolicy
 {
     /** Query shapes with distinct volatility, hence distinct TTLs. */
-    public const PROFILE_SINGLE = 'single';
+    public const string PROFILE_SINGLE = 'single';
 
-    public const PROFILE_LIST = 'list';
+    public const string PROFILE_LIST = 'list';
 
-    public const PROFILE_AGGREGATE = 'aggregate';
+    public const string PROFILE_AGGREGATE = 'aggregate';
 
-    public const PROFILE_REFERENCE = 'reference';
+    public const string PROFILE_REFERENCE = 'reference';
 
     /** @var array<string, array<string, mixed>> Resolved per-model config, memoised per request. */
     private array $resolved = [];
