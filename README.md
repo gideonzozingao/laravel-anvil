@@ -125,13 +125,13 @@ every generating command runs the identical pipeline through the
 
 | Command                    | Produces                                                         |
 | -------------------------- | ---------------------------------------------------------------- |
-| `anvil:forge:app-scaffold` | Models and the core per-model artifacts                          |
-| `anvil:forge-api`          | Versioned JSON API + OpenAPI spec (alias: `anvil:forge-openapi`) |
-| `anvil:forge-apidocs`      | Generates and reports the docs for one or all versions           |
-| `anvil:forge-webapp`       | Web CRUD front end (Blade or Livewire)                           |
-| `anvil:forge-auth`         | Livewire authentication + RBAC from the users table              |
-| `anvil:forge-graphql`      | Lighthouse GraphQL schema (types, inputs, queries, mutations)    |
-| `anvil:forge-client`       | Typed TypeScript client for a versioned API                      |
+| `anvil:forge:app:scaffold` | Models and the core per-model artifacts                          |
+| `anvil:forge:api`          | Versioned JSON API + OpenAPI spec (alias: `anvil:forge:openapi`) |
+| `anvil:forge:apidocs`      | Generates and reports the docs for one or all versions           |
+| `anvil:forge:webapp`       | Web CRUD front end (Blade or Livewire)                           |
+| `anvil:forge:auth`         | Livewire authentication + RBAC from the users table              |
+| `anvil:forge:graphql`      | Lighthouse GraphQL schema (types, inputs, queries, mutations)    |
+| `anvil:forge:client`       | Typed TypeScript client for a versioned API                      |
 
 ### Inspection
 
@@ -139,7 +139,7 @@ every generating command runs the identical pipeline through the
 | ----------------- | -------------------------------------------------------------- |
 | `anvil:doctor`    | Schema shapes that break code generation, before they break it |
 | `anvil:diff`      | What changed in the database since the last generation         |
-| `anvil:docs-sync` | Drift between hand-edited payloads and the OpenAPI spec        |
+| `anvil:docs:sync` | Drift between hand-edited payloads and the OpenAPI spec        |
 
 ### Maintenance
 
@@ -156,8 +156,8 @@ Only `anvil:forge:app-scaffold --models` writes models. Every other command
 path — and imports them from whatever namespace they were actually written to.
 
 ```bash
-php artisan anvil:forge:app-scaffold --models --schema=all
-php artisan anvil:forge-webapp --stack=livewire
+php artisan anvil:forge:app:scaffold --models --schema=all
+php artisan anvil:forge:webapp --stack=livewire
 ```
 
 That split is what stops a schema-namespaced model (`App\Models\Core\User`)
@@ -170,18 +170,18 @@ If the manifest is stale or missing but the models exist, rebuild it without
 generating anything:
 
 ```bash
-php artisan anvil:forge:app-scaffold --refresh-models
+php artisan anvil:forge:app:scaffold --refresh-models
 ```
 
 ---
 
-### `anvil:forge:app-scaffold`
+### `anvil:forge:app:scaffold`
 
 The core scaffold. Models are always generated unless skipped; every other
 artifact is opt-in via a flag, or all at once with `--all`.
 
 ```bash
-php artisan anvil:forge:app-scaffold [schemas...] [options]
+php artisan anvil:forge:app:scaffold [schemas...] [options]
 ```
 
 **Artifact flags**

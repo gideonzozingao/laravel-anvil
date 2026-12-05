@@ -18,8 +18,48 @@ env:
   COMPOSER_NO_INTERACTION: 1
 
 jobs:
+  # Detects docs-only changes so the heavy jobs can be skipped. The workflow
+  # still runs and "CI passed" still reports, so it can stay a required check.
+  changes:
+    name: Detect code changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Compare against the base commit
+        id: filter
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          # Files that never affect the package. Keep in sync with release.yml.
+          DOCS_REGEX: '^(docs|art|documents)/|^\.github/ISSUE_TEMPLATE/|^\.github/FUNDING\.yml$|^\.github/workflows/docs\.yml$|\.md$|^(LICENSE|ROADMAP|SECURITY|package\.json|package-lock\.json)$'
+        run: |
+          code=true
+
+          # Releases (workflow_call) and manual runs always run everything.
+          if [ "$EVENT" = "pull_request" ] || [ "$EVENT" = "push" ]; then
+            if [ -n "$BASE_SHA" ] && ! [[ "$BASE_SHA" =~ ^0+$ ]] \
+               && git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
+              changed=$(git diff --name-only "$BASE_SHA" HEAD || true)
+              echo "Changed files:"; echo "$changed"
+              if [ -n "$changed" ] && [ -z "$(echo "$changed" | grep -Ev "$DOCS_REGEX" || true)" ]; then
+                code=false
+              fi
+            fi
+          fi
+
+          echo "code=${code}" >> "$GITHUB_OUTPUT"
+          echo "Code changes: ${code}" >> "$GITHUB_STEP_SUMMARY"
+
   validate:
     name: Validate package
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -51,6 +91,8 @@ jobs:
 
   style:
     name: Code style (Pint)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -65,6 +107,8 @@ jobs:
 
   static-analysis:
     name: Psalm
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -80,6 +124,8 @@ jobs:
 
   dependencies:
     name: Unused dependencies
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -94,6 +140,8 @@ jobs:
 
   smoke:
     name: Smoke (Laravel ${{ matrix.laravel }})
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -131,9 +179,14 @@ jobs:
   ci-ok:
     name: CI passed
     if: always()
-    needs: [validate, style, static-analysis, dependencies, smoke]
+    needs: [changes, validate, style, static-analysis, dependencies, smoke]
     runs-on: ubuntu-latest
     steps:
+      - name: Note docs-only changes
+        if: needs.changes.outputs.code != 'true'
+        run: |
+          echo "Docs-only change, code checks skipped." >> "$GITHUB_STEP_SUMMARY"
+
       - name: Fail if any required job failed or was cancelled
         run: |
           if [ "${{ contains(needs.*.result, 'failure') }}" = "true" ] \

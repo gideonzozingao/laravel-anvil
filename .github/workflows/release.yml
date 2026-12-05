@@ -8,6 +8,10 @@ on:
         type: choice
         options: [patch, minor, major]
         default: minor
+      allow_docs_only:
+        description: Allow a release when only docs/non-code files changed since the last tag
+        type: boolean
+        default: false
       dry_run:
         description: Dry run (compute the version only; no tag, release or Packagist ping)
         type: boolean
@@ -105,6 +109,29 @@ jobs:
             echo "- Commit: \`${GITHUB_SHA::7}\`"
             echo "- Dry run: ${DRY_RUN}"
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Require releasable code changes since the last tag
+        env:
+          PREVIOUS: ${{ steps.version.outputs.previous }}
+          ALLOW_DOCS_ONLY: ${{ inputs.allow_docs_only }}
+          # Files that never affect the package. Keep in sync with ci.yml.
+          DOCS_REGEX: '^(docs|art|documents)/|^\.github/ISSUE_TEMPLATE/|^\.github/FUNDING\.yml$|^\.github/workflows/docs\.yml$|\.md$|^(LICENSE|ROADMAP|SECURITY|package\.json|package-lock\.json)$'
+        run: |
+          [ "$PREVIOUS" = "v0.0.0" ] && exit 0
+
+          changed=$(git diff --name-only "$PREVIOUS" HEAD)
+          releasable=$(echo "$changed" | grep -Ev "$DOCS_REGEX" | grep -v '^$' || true)
+
+          if [ -z "$releasable" ]; then
+            if [ "$ALLOW_DOCS_ONLY" = "true" ]; then
+              echo "::warning::Only docs/non-code files changed since $PREVIOUS (override enabled)"
+            else
+              echo "::error::Only docs/non-code files changed since $PREVIOUS; nothing to release. Re-run with 'allow_docs_only' to override."
+              exit 1
+            fi
+          else
+            echo "Releasable changes since $PREVIOUS:"; echo "$releasable"
+          fi
 
       - name: Tag and push
         if: ${{ !inputs.dry_run }}

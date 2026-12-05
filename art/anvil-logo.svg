@@ -1,56 +1,116 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="anvil-logo-title anvil-logo-desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="anvil-logo-title anvil-logo-desc"
+  xmlns:c2pa="http://c2pa.org/manifest">
   <title id="anvil-logo-title">Laravel Anvil</title>
-  <desc id="anvil-logo-desc">An anvil beneath two crossed hammers on a dark rounded square.</desc>
+  <desc id="anvil-logo-desc">A faceted steel anvil on a dark rounded square. A database icon and a code icon feed circuit traces into a glowing spark above the anvil: data in, code out.</desc>
 
   <defs>
     <linearGradient id="anvil-bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#272b46"/>
-      <stop offset="1" stop-color="#14152a"/>
+      <stop offset="0" stop-color="#10172e"/>
+      <stop offset="1" stop-color="#070a16"/>
+    </linearGradient>
+    <linearGradient id="anvil-border" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2fd5ff" stop-opacity="0.75"/>
+      <stop offset="0.5" stop-color="#2a3358" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#ff3b2d" stop-opacity="0.75"/>
     </linearGradient>
     <linearGradient id="anvil-steel" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#F6F8FD"/>
-      <stop offset="0.55" stop-color="#DDE3EF"/>
-      <stop offset="1" stop-color="#B7C0D2"/>
+      <stop offset="0" stop-color="#F2F6FF"/>
+      <stop offset="0.6" stop-color="#C7D2EA"/>
+      <stop offset="1" stop-color="#8E9DBF"/>
     </linearGradient>
-    <linearGradient id="anvil-head" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#E7ECF5"/>
-      <stop offset="1" stop-color="#9AA4B8"/>
+    <linearGradient id="anvil-cyan" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6CF5FF"/>
+      <stop offset="1" stop-color="#2D8CFF"/>
     </linearGradient>
-    <linearGradient id="anvil-red" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FF4133"/>
-      <stop offset="1" stop-color="#D7190D"/>
+    <linearGradient id="anvil-red" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF7A4D"/>
+      <stop offset="1" stop-color="#FF2D20"/>
     </linearGradient>
-
-    <!-- One hammer, mirrored below, so the geometry lives in a single place. -->
-    <g id="anvil-hammer" stroke="#15131c" stroke-linejoin="round">
-      <rect x="-15" y="-118" width="30" height="272" rx="15" fill="url(#anvil-red)" stroke-width="3"/>
-      <rect x="-16" y="118" width="32" height="8" rx="4" fill="#9e120a" stroke="none"/>
-      <rect x="-16" y="132" width="32" height="8" rx="4" fill="#9e120a" stroke="none"/>
-      <rect x="-23" y="-106" width="46" height="22" rx="6" fill="url(#anvil-head)" stroke-width="2.5"/>
-      <rect x="-66" y="-154" width="132" height="62" rx="12" fill="url(#anvil-head)" stroke-width="3"/>
-      <rect x="40" y="-150" width="22" height="54" rx="7" fill="#8B94A8" stroke="none"/>
-      <rect x="-58" y="-148" width="14" height="40" rx="6" fill="#FBFCFF" opacity="0.6" stroke="none"/>
-    </g>
+    <radialGradient id="anvil-glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FF5A3C" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#FF2D20" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="anvil-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#5b6bb0" opacity="0.22"/>
+    </pattern>
+    <filter id="anvil-bloom" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.5" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <clipPath id="anvil-tile">
+      <rect x="24" y="24" width="464" height="464" rx="108"/>
+    </clipPath>
   </defs>
 
+  <!-- Tile -->
   <rect x="24" y="24" width="464" height="464" rx="108" fill="url(#anvil-bg)"/>
-  <rect x="25.5" y="25.5" width="461" height="461" rx="106.5" fill="none" stroke="#3a3f5e" stroke-width="3"/>
+  <rect x="24" y="24" width="464" height="464" rx="108" fill="url(#anvil-dots)" clip-path="url(#anvil-tile)"/>
+  <rect x="25.5" y="25.5" width="461" height="461" rx="106.5" fill="none" stroke="url(#anvil-border)" stroke-width="3"/>
 
-  <use href="#anvil-hammer" transform="translate(256 300) rotate(-45)"/>
-  <use href="#anvil-hammer" transform="translate(256 300) rotate(45) scale(-1 1)"/>
+  <!-- Forge glow -->
+  <circle cx="256" cy="206" r="86" fill="url(#anvil-glow)"/>
 
-  <ellipse cx="256" cy="410" rx="116" ry="16" fill="#000000" opacity="0.28"/>
-
-  <g stroke="#15131c" stroke-width="4" stroke-linejoin="round">
-    <path d="M212 292 L300 292 L288 330 L320 354 L336 398 L176 398 L192 354 L224 330 Z" fill="url(#anvil-steel)"/>
-    <path d="M116 270 L162 252 L358 252 L358 276 L300 292 L164 292 L140 286 Z" fill="url(#anvil-steel)"/>
+  <!-- Database icon (data in) -->
+  <g fill="#0c1430" fill-opacity="0.85" stroke="url(#anvil-cyan)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" filter="url(#anvil-bloom)">
+    <path d="M110 108 V164 A38 12 0 0 0 186 164 V108 Z"/>
+    <ellipse cx="148" cy="108" rx="38" ry="12"/>
+    <path d="M110 130 A38 12 0 0 0 186 130 M110 148 A38 12 0 0 0 186 148" fill="none"/>
   </g>
 
-  <rect x="172" y="255" width="180" height="9" rx="4.5" fill="#FFFFFF" opacity="0.65"/>
-  <path d="M224 330 L288 330 L283 344 L229 344 Z" fill="#0d0f1f" opacity="0.12"/>
-
-  <g fill="#FF6A4A">
-    <path d="M372 222 l5 12 12 5 -12 5 -5 12 -5 -12 -12 -5 12 -5 z"/>
-    <circle cx="392" cy="250" r="4"/>
+  <!-- Code icon (code out) -->
+  <g fill="none" stroke="url(#anvil-red)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" filter="url(#anvil-bloom)">
+    <path d="M334 108 L312 134 L334 160"/>
+    <path d="M368 102 L352 166"/>
+    <path d="M384 108 L406 134 L384 160"/>
   </g>
+
+  <!-- Circuit traces into the spark -->
+  <g fill="none" stroke="url(#anvil-cyan)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" filter="url(#anvil-bloom)">
+    <path d="M148 182 V198 L162 208 H226"/>
+  </g>
+  <g fill="none" stroke="url(#anvil-red)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" filter="url(#anvil-bloom)">
+    <path d="M360 182 V198 L350 208 H286"/>
+  </g>
+  <circle cx="148" cy="182" r="4.5" fill="#6CF5FF"/>
+  <circle cx="226" cy="208" r="4.5" fill="#6CF5FF"/>
+  <circle cx="360" cy="182" r="4.5" fill="#FF7A4D"/>
+  <circle cx="286" cy="208" r="4.5" fill="#FF7A4D"/>
+
+  <!-- Spark -->
+  <path d="M256 188 L262 202 L276 208 L262 214 L256 228 L250 214 L236 208 L250 202 Z" fill="#FFD2C2" filter="url(#anvil-bloom)"/>
+  <path d="M256 194 L259 205 L268 208 L259 211 L256 222 L253 211 L244 208 L253 205 Z" fill="#FFFFFF"/>
+
+  <!-- Shadow -->
+  <ellipse cx="256" cy="408" rx="120" ry="14" fill="#000" opacity="0.45"/>
+
+  <!-- Anvil: faceted steel -->
+  <g stroke="#070a16" stroke-width="4" stroke-linejoin="round">
+    <path d="M198 270 H314 L302 314 L336 338 L352 394 H160 L176 338 L210 314 Z" fill="url(#anvil-steel)"/>
+    <path d="M92 252 L156 230 H376 V270 H164 Z" fill="url(#anvil-steel)"/>
+  </g>
+  <!-- Shaded right facets -->
+  <path d="M256 270 H314 L302 314 L336 338 L352 394 H256 Z" fill="#0b1226" opacity="0.22"/>
+  <path d="M256 230 H376 V270 H256 Z" fill="#0b1226" opacity="0.14"/>
+  <!-- Waist shadow -->
+  <path d="M210 314 L302 314 L296 324 L216 324 Z" fill="#0b1226" opacity="0.14"/>
+  <!-- Glowing top edge -->
+  <path d="M160 233 H372" stroke="url(#anvil-cyan)" stroke-width="3" stroke-linecap="round" filter="url(#anvil-bloom)"/>
+
+  <!-- PCB traces on the base -->
+  <g fill="none" stroke="#2D8CFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.8">
+    <path d="M196 372 H226 L238 360 V340"/>
+    <path d="M316 372 H286 L274 360 V340"/>
+  </g>
+  <g fill="#2D8CFF" opacity="0.9">
+    <circle cx="196" cy="372" r="4"/>
+    <circle cx="238" cy="340" r="4"/>
+    <circle cx="316" cy="372" r="4"/>
+    <circle cx="274" cy="340" r="4"/>
+  </g>
+  <metadata>
+    <c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo1ZjBkODIwMi0wYjljLTQ0ZDMtOGQ1OS0wNzg2YzdhMzZiYmYAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaN4Z+6U2fyrJPSJdfKFx7mMAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpkYjNkZmFiMy03NDcwLTQyNWEtOWU3Ni0zYTFjZjAyZTRlYTNscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoGxm6PV5TMtOfv7UgKStaOAAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg+6NKh3VGPzONnIkaxIO4xu/ixzTnCv5xTS9qHeS5C3GkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaDMOocjg639yEyx8yzENpUAAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIPLWoTUN1cpI5OqkTozwm5S/Ha/3utdwJ/Ancz7Ps/W8ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GRVmZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjVmMGQ4MjAyLTBiOWMtNDRkMy04ZDU5LTA3ODZjN2EzNmJiZi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjVlZTg0MjIwLTk2YzUtNGM1OC05ZTE1LTE2ZTNmYzczYzJiN3JjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCD7o0qHdUY/M42ciRrEg7jG7+LHNOcK/nFNL2od5LkLcaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgga1WIam9idAXYFnBuw1pWnjIsd/ZeinwJiLAQTn4MBL6iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggGzFEHKxcuDY0zN9TTOB0KLJWkDeZGJBFJZjO88+FeXV0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQAPjQcdxRhLV8WwnG2bLeq12iiAGxM9gc4FToU1NrVbpCz11jRCb7DWB6I/Tr4G2L/zn/2Muc2Hg//lFasqrjPA=</c2pa:manifest>
+  </metadata>
 </svg>
