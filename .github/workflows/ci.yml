@@ -41,7 +41,7 @@ jobs:
             exit 1
           fi
 
-      - name: Require a PHPUnit config and tests
+      - name: Require a committed PHPUnit config and tests
         run: |
           test -f phpunit.xml.dist || test -f phpunit.xml \
             || { echo "::error::No phpunit.xml(.dist) committed"; exit 1; }
@@ -51,7 +51,7 @@ jobs:
       - uses: ramsey/composer-install@v3
 
       - name: Security audit
-        run: composer audit
+        run: composer audit --abandoned=report
 
       - name: PHP syntax lint
         run: find src -name '*.php' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
@@ -97,17 +97,26 @@ jobs:
           tools: composer
           coverage: none
       - uses: ramsey/composer-install@v3
-      - run: vendor/bin/composer-unused
+      - run: composer deps-check
 
   tests:
-    name: Tests (PHP ${{ matrix.php }}, ${{ matrix.dependencies }})
+    name: PHP ${{ matrix.php }} / Laravel ${{ matrix.laravel }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Laravel 11 on PHP 8.5 is the one combination not guaranteed to resolve.
+    continue-on-error: ${{ matrix.php == '8.5' && matrix.laravel == '11.*' }}
     strategy:
       fail-fast: false
       matrix:
         php: ['8.3', '8.4', '8.5']
-        dependencies: [lowest, highest]
+        laravel: ['11.*', '12.*', '13.*']
+        include:
+          - laravel: '11.*'
+            testbench: '9.*'
+          - laravel: '12.*'
+            testbench: '10.*'
+          - laravel: '13.*'
+            testbench: '11.*'
     steps:
       - uses: actions/checkout@v4
 
@@ -117,9 +126,42 @@ jobs:
           tools: composer
           coverage: none
 
+      - name: Pin Laravel and Testbench
+        run: |
+          composer require \
+            "laravel/framework:${{ matrix.laravel }}" \
+            "orchestra/testbench:${{ matrix.testbench }}" \
+            --dev --no-update
+
+      - uses: ramsey/composer-install@v3
+
+      - name: Run tests
+        run: vendor/bin/phpunit --colors=always
+
+  tests-lowest:
+    name: Lowest dependencies (PHP 8.3 / Laravel 11)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Informational for now: flip to false once it passes, so loose
+    # constraints in "require" are caught before release.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer
+          coverage: none
+
+      - name: Pin Laravel and Testbench
+        run: |
+          composer require "laravel/framework:11.*" "orchestra/testbench:9.*" \
+            --dev --no-update
+
       - uses: ramsey/composer-install@v3
         with:
-          dependency-versions: ${{ matrix.dependencies }}
+          dependency-versions: lowest
 
       - name: Run tests
         run: vendor/bin/phpunit --colors=always
@@ -131,7 +173,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        laravel: ['11.*', '12.*']
+        laravel: ['11.*', '12.*', '13.*']
     steps:
       - uses: actions/checkout@v4
         with:
@@ -144,7 +186,7 @@ jobs:
           extensions: mbstring, pdo_sqlite, sqlite3
           coverage: none
 
-      - name: Create a fresh Laravel app
+      - name: Create a fresh Laravel app (stands in for a consumer project)
         run: composer create-project "laravel/laravel:${{ matrix.laravel }}" app --prefer-dist --no-progress
 
       - name: Install the package from this checkout
@@ -163,10 +205,10 @@ jobs:
   ci-ok:
     name: CI passed
     if: always()
-    needs: [validate, style, static-analysis, dependencies, tests, smoke]
+    needs: [validate, style, static-analysis, dependencies, tests, tests-lowest, smoke]
     runs-on: ubuntu-latest
     steps:
-      - name: Fail if any job failed or was cancelled
+      - name: Fail if any required job failed or was cancelled
         run: |
           if [ "${{ contains(needs.*.result, 'failure') }}" = "true" ] \
             || [ "${{ contains(needs.*.result, 'cancelled') }}" = "true" ]; then

@@ -25,14 +25,24 @@ env:
   PACKAGE: zuqongtech/laravel-anvil
 
 jobs:
+  guard:
+    name: Branch guard
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          if [ "${GITHUB_REF}" != "refs/heads/main" ]; then
+            echo "::error::Releases can only be run from main (got ${GITHUB_REF})"
+            exit 1
+          fi
+
   ci:
     name: CI gate
+    needs: guard
     uses: ./.github/workflows/ci.yml
 
   release:
     name: Tag, release, publish
     needs: ci
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -43,15 +53,8 @@ jobs:
           ref: ${{ github.sha }}   # release exactly the commit CI validated
           fetch-depth: 0           # needed to see existing tags
 
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.3'
-          tools: composer
-          coverage: none
-
-      - name: Validate composer.json
+      - name: Reject a hardcoded version field
         run: |
-          composer validate --strict
           if jq -e 'has("version")' composer.json > /dev/null; then
             echo "::error::composer.json must not contain a 'version' field"
             exit 1
@@ -166,11 +169,14 @@ jobs:
         if: ${{ !inputs.dry_run }}
         env:
           TAG: ${{ steps.version.outputs.tag }}
+          BUMP: ${{ inputs.bump }}
           NEXT_ALIAS: ${{ steps.version.outputs.next_alias }}
         run: |
           {
             echo "- Released: \`${TAG}\`"
             echo "- https://packagist.org/packages/${PACKAGE}"
-            echo ""
-            echo "**Reminder:** if this was a minor or major release, bump \`extra.branch-alias.dev-main\` in composer.json to \`${NEXT_ALIAS}\`."
+            if [ "$BUMP" != "patch" ]; then
+              echo ""
+              echo "**Reminder:** bump \`extra.branch-alias.dev-main\` in composer.json to \`${NEXT_ALIAS}\`."
+            fi
           } >> "$GITHUB_STEP_SUMMARY"

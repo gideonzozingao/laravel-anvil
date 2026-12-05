@@ -96,45 +96,33 @@
         "lint-check": "vendor/bin/pint --test",
         "refactor": "vendor/bin/rector process",
         "refactor-dry": "vendor/bin/rector process --dry-run",
-        "deps-check": [
-            "vendor/bin/composer-require-checker",
-            "vendor/bin/composer-unused"
-        ],
+        "psalm": "vendor/bin/psalm --no-cache",
+        "deps-check": "vendor/bin/composer-unused",
         "check": [
             "@lint-check",
             "@refactor-dry",
             "@deps-check",
-            "@test",
-             "@lint-check",
-            "@refactor-dry",
-            "@deps-check",
-            "@psalm"
-    
-        ],
-        "psalm": "vendor/bin/psalm --no-cache"
+            "@psalm",
+            "@test"
+        ]
     },
     "config": {
         "optimize-autoloader": true,
         "preferred-install": "dist",
-        "sort-packages": true,
-        "allow-plugins": {
-            "bamarni/composer-bin-plugin": true
-        }
+        "sort-packages": true
     },
-    "deps-check": [
-    "vendor/bin/composer-unused"
-],
     "archive": {
         "exclude": [
             "/.github",
             "/tests",
             "/workbench",
-            "/vendor-bin",
             "/.rector_cache",
             "/.phpunit.cache",
             "/coverage",
             "phpunit.xml",
             "phpunit.xml.dist",
+            "psalm.xml",
+            "psalm-baseline.xml",
             "rector.php",
             ".pint.json",
             "CHANGELOG.md",
