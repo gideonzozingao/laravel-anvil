@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Zuqongtech\LaravelAnvil\Generators\Concerns;
 
+use Illuminate\Support\Facades\File;
 use Zuqongtech\LaravelAnvil\Support\ApiVersionProfile;
 use Zuqongtech\LaravelAnvil\Support\GenerationOptions;
 
@@ -77,7 +78,7 @@ trait WritesVersionedFiles
         $temp = $path.'.anvil-tmp';
 
         if (file_put_contents($temp, $content()) === false || ! rename($temp, $path)) {
-            \Illuminate\Support\Facades\File::delete($temp);
+            File::delete($temp);
 
             return [
                 'type' => $type,

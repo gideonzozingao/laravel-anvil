@@ -140,6 +140,6 @@ final readonly class MergeOptOuts
             }
         }
 
-        return '~^' . $regex . '$~';
+        return '~^'.$regex.'$~';
     }
 }

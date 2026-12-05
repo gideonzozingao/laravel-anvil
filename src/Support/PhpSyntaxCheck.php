@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Zuqongtech\LaravelAnvil\Support;
 
+use Illuminate\Support\Facades\File;
+
 /**
  * Lints generated PHP before it is written to disk.
  *
@@ -52,7 +54,7 @@ final class PhpSyntaxCheck
 
             return self::lintFile($temp, $temp);
         } finally {
-            \Illuminate\Support\Facades\File::delete($temp);
+            File::delete($temp);
         }
     }
 
@@ -135,7 +137,7 @@ final class PhpSyntaxCheck
 
             return self::$available = self::lintFile($temp, $temp) !== null;
         } finally {
-            \Illuminate\Support\Facades\File::delete($temp);
+            File::delete($temp);
         }
     }
 

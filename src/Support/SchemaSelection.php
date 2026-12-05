@@ -128,7 +128,7 @@ final readonly class SchemaSelection
      */
     public function isAll(): bool
     {
-        return array_any($this->schemas, fn($schema): bool => $schema === 'all' || $schema === '*');
+        return array_any($this->schemas, fn ($schema): bool => $schema === 'all' || $schema === '*');
     }
 
     /**

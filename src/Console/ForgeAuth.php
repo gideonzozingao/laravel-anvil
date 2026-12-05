@@ -386,7 +386,7 @@ class ForgeAuth extends Command
      */
     private function containsInsensitive(array $haystack, string $needle): bool
     {
-        return array_any($haystack, fn($candidate): bool => strcasecmp($candidate, $needle) === 0);
+        return array_any($haystack, fn ($candidate): bool => strcasecmp($candidate, $needle) === 0);
     }
 
     // -----------------------------------------------------------------------

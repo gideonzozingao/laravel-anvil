@@ -213,7 +213,7 @@ final readonly class GeneratorSet
 
     public function hasAny(string ...$generators): bool
     {
-        return array_any($generators, fn($generator): bool => $this->has($generator));
+        return array_any($generators, fn ($generator): bool => $this->has($generator));
     }
 
     public function isEmpty(): bool

@@ -124,7 +124,7 @@ final class QualityRunner
         $binary = $this->binary($tool);
 
         if ($binary === null) {
-            return $this->skipped($tool, 'not installed — ' . self::installHint($tool));
+            return $this->skipped($tool, 'not installed — '.self::installHint($tool));
         }
 
         $paths = $this->existing($paths);
@@ -158,7 +158,7 @@ final class QualityRunner
                     }
                 });
 
-                $output .= $process->getOutput() . $process->getErrorOutput();
+                $output .= $process->getOutput().$process->getErrorOutput();
                 $exit = max($exit, $process->getExitCode() ?? 1);
             }
         } catch (ProcessTimedOutException) {
@@ -348,7 +348,7 @@ final class QualityRunner
         }
 
         $changed = array_values(array_unique(array_map(
-            static fn(string $path): string => preg_match('#^(/|[A-Za-z]:[\\\\/])#', $path) === 1
+            static fn (string $path): string => preg_match('#^(/|[A-Za-z]:[\\\\/])#', $path) === 1
                 ? $path
                 : base_path($path),
             $changed,

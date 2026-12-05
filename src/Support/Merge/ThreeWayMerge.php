@@ -85,11 +85,11 @@ final readonly class ThreeWayMerge
             }
 
             $conflicts[] = count($out) + 1;
-            $out[] = '<<<<<<< ' . $this->localLabel;
+            $out[] = '<<<<<<< '.$this->localLabel;
             array_push($out, ...$chunk->local);
             $out[] = '=======';
             array_push($out, ...$chunk->remote);
-            $out[] = '>>>>>>> ' . $this->remoteLabel;
+            $out[] = '>>>>>>> '.$this->remoteLabel;
         }
 
         return new MergeResult(implode($eol, $out), $conflicts);
@@ -371,11 +371,11 @@ final readonly class ThreeWayMerge
 
     private function degraded(array $local, array $remote, string $eol): MergeResult
     {
-        $out = ['<<<<<<< ' . $this->localLabel];
+        $out = ['<<<<<<< '.$this->localLabel];
         array_push($out, ...$local);
         $out[] = '=======';
         array_push($out, ...$remote);
-        $out[] = '>>>>>>> ' . $this->remoteLabel;
+        $out[] = '>>>>>>> '.$this->remoteLabel;
 
         return new MergeResult(implode($eol, $out), [1], degraded: true);
     }

@@ -277,7 +277,7 @@ final class ObserverGenerator implements Generator
             app_path('Providers/AppServiceProvider.php'),
             app_path('Providers/EventServiceProvider.php'),
         ];
-        $providerPath = array_find($providers, fn($candidate): bool => file_exists($candidate));
+        $providerPath = array_find($providers, fn ($candidate): bool => file_exists($candidate));
 
         if ($providerPath === null) {
             return;

@@ -87,7 +87,7 @@ final class SyncReport
 
     public function hasDrift(): bool
     {
-        return array_any($this->entries, fn($entry): bool => ($entry['status'] === self::STALE || $entry['status'] === self::SYNCED) && $entry['changes'] !== []);
+        return array_any($this->entries, fn ($entry): bool => ($entry['status'] === self::STALE || $entry['status'] === self::SYNCED) && $entry['changes'] !== []);
     }
 
     public function hasFailures(): bool

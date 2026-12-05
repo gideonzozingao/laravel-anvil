@@ -103,7 +103,7 @@ final readonly class RegionAwareMerge
         }
 
         return array_values(array_map(
-            static fn(int $line): int => $map[$line] ?? $line,
+            static fn (int $line): int => $map[$line] ?? $line,
             $result->conflictLines,
         ));
     }

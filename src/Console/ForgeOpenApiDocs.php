@@ -453,7 +453,7 @@ class ForgeOpenApiDocs extends Command
 
             return;
         }
-        $target = array_find($generated, fn($entry): mixed => $entry['is_default']);
+        $target = array_find($generated, fn ($entry): mixed => $entry['is_default']);
 
         $target ??= end($generated);
 

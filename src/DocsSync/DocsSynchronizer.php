@@ -146,7 +146,7 @@ final readonly class DocsSynchronizer
         SyncOptions $options,
         SyncReport $report,
     ): void {
-        $reader = array_find($readers, fn($candidate) => $candidate->supports($target->class));
+        $reader = array_find($readers, fn ($candidate) => $candidate->supports($target->class));
         if ($reader === null) {
             $report->add(SyncReport::SKIPPED, $component, $target->class, 'No reader supports this class.');
 

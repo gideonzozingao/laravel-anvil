@@ -459,6 +459,6 @@ final class LivewirePropertyMap
      */
     private static function matches(string $type, array $needles): bool
     {
-        return array_any($needles, fn($needle): bool => str_contains($type, $needle));
+        return array_any($needles, fn ($needle): bool => str_contains($type, $needle));
     }
 }

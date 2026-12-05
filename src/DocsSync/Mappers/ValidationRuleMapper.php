@@ -344,7 +344,7 @@ final readonly class ValidationRuleMapper
     /** @param list<string> $tokens */
     public static function hasRule(array $tokens, string $rule): bool
     {
-        return array_any($tokens, fn($token): bool => strcasecmp(self::divide(trim($token))[0], $rule) === 0);
+        return array_any($tokens, fn ($token): bool => strcasecmp(self::divide(trim($token))[0], $rule) === 0);
     }
 
     /**

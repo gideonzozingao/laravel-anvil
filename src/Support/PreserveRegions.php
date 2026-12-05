@@ -115,7 +115,7 @@ final class PreserveRegions
         $orphaned = array_diff_key($regions, $slots);
 
         // A region whose body is only whitespace was never used; do not report it.
-        $orphaned = array_filter($orphaned, static fn(string $body): bool => trim($body) !== '');
+        $orphaned = array_filter($orphaned, static fn (string $body): bool => trim($body) !== '');
 
         return ['content' => $generated, 'restored' => $restored, 'orphaned' => $orphaned];
     }
@@ -128,14 +128,14 @@ final class PreserveRegions
     {
         $quoted = preg_quote($name, '/');
 
-        $pattern = '/((?:\/\/|#|\/\*|\{\{--|<!--)\s*anvil:keep:start\s+' . $quoted . '[ \t]*(?:\*\/|--\}\}|-->)?[ \t]*\R)'
-            . '(.*?)'
-            . '([ \t]*)'
-            . '((?:\/\/|#|\/\*|\{\{--|<!--)\s*anvil:keep:end)/is';
+        $pattern = '/((?:\/\/|#|\/\*|\{\{--|<!--)\s*anvil:keep:start\s+'.$quoted.'[ \t]*(?:\*\/|--\}\}|-->)?[ \t]*\R)'
+            .'(.*?)'
+            .'([ \t]*)'
+            .'((?:\/\/|#|\/\*|\{\{--|<!--)\s*anvil:keep:end)/is';
 
         return (string) preg_replace_callback(
             $pattern,
-            static fn(array $m): string => $m[1] . ($body === '' ? '' : $body . "\n") . $m[3] . $m[4],
+            static fn (array $m): string => $m[1].($body === '' ? '' : $body."\n").$m[3].$m[4],
             $contents,
             1,
         );
@@ -178,9 +178,9 @@ final class PreserveRegions
      *
      * @param  array<string, string>  $regions  name => body, from extract() on the local file
      * @return array{content: string, orphaned: array<string, string>}
-     *                                                                orphaned = non-blank bodies whose placeholder did not survive the merge,
-     *                                                                i.e. the generator dropped the region. They are returned, never
-     *                                                                discarded: the caller must not write a file that silently loses them.
+     *                                                                 orphaned = non-blank bodies whose placeholder did not survive the merge,
+     *                                                                 i.e. the generator dropped the region. They are returned, never
+     *                                                                 discarded: the caller must not write a file that silently loses them.
      */
     public static function unmask(string $merged, array $regions): array
     {
@@ -202,7 +202,7 @@ final class PreserveRegions
             // with the file's own, which may be CRLF), or every round trip adds
             // a blank line.
             if ($body === '') {
-                $merged = (string) preg_replace('/' . preg_quote($token, '/') . '\R/', '', $merged);
+                $merged = (string) preg_replace('/'.preg_quote($token, '/').'\R/', '', $merged);
             }
 
             $merged = str_replace($token, $body, $merged);
@@ -242,9 +242,9 @@ final class PreserveRegions
         ];
 
         return match (self::commentStyle($path)) {
-            'blade' => '{{--' . "\n    " . implode("\n    ", $lines) . "\n--}}\n" . $contents,
-            'hash' => '# ' . implode("\n# ", $lines) . "\n" . $contents,
-            'html' => '<!--' . "\n    " . implode("\n    ", $lines) . "\n-->\n" . $contents,
+            'blade' => '{{--'."\n    ".implode("\n    ", $lines)."\n--}}\n".$contents,
+            'hash' => '# '.implode("\n# ", $lines)."\n".$contents,
+            'html' => '<!--'."\n    ".implode("\n    ", $lines)."\n-->\n".$contents,
             // PHP: the header goes after the opening tag, not before it.
             default => self::stampPhp($contents, $lines),
         };
@@ -255,14 +255,14 @@ final class PreserveRegions
      */
     private static function stampPhp(string $contents, array $lines): string
     {
-        $block = "/**\n * " . implode("\n * ", $lines) . "\n */\n";
+        $block = "/**\n * ".implode("\n * ", $lines)."\n */\n";
 
         // After `<?php` and any `declare(strict_types=1);`, before `namespace`.
         if (preg_match('/^(<\?php\s*\R+(?:declare\s*\([^)]*\)\s*;\s*\R+)?)/', $contents, $match) === 1) {
-            return $match[1] . $block . substr($contents, strlen($match[1]));
+            return $match[1].$block.substr($contents, strlen($match[1]));
         }
 
-        return $block . $contents;
+        return $block.$contents;
     }
 
     /**
@@ -291,7 +291,7 @@ final class PreserveRegions
      */
     public static function hash(string $contents): string
     {
-        return hash('sha256', rtrim(str_replace("\r\n", "\n", $contents)) . "\n");
+        return hash('sha256', rtrim(str_replace("\r\n", "\n", $contents))."\n");
     }
 
     /**

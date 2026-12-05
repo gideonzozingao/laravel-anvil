@@ -50,14 +50,14 @@ class FileWriter
      *
      * @param  string  $relativePath  project-relative, either separator
      * @return array{path: string, relative_path: string, existed: bool, written: bool, dry_run: bool, merge_bypass: string|null, message?: string, bytes?: int|false}
-     *                                                                                                                                                                  merge_bypass is the reason merge was skipped, or null when it applies.
+     *                                                                                                                                                                 merge_bypass is the reason merge was skipped, or null when it applies.
      *
      * @throws InvalidArgumentException when the path would leave the project
      */
     public function write(string $relativePath, string $content, WriteMode $mode = WriteMode::Generated): array
     {
         $relative = $this->cleanRelative($relativePath);
-        $filePath = $this->basePath . '/' . $relative;
+        $filePath = $this->basePath.'/'.$relative;
 
         $result = [
             'path' => $filePath,
@@ -132,9 +132,9 @@ class FileWriter
     protected function getFilePath(string $namespace, string $modelName, string $targetPath): string
     {
         $namespacePath = Helpers::namespaceToPath($namespace, $targetPath);
-        $fullPath = $this->basePath . '/' . $targetPath . '/' . $namespacePath;
+        $fullPath = $this->basePath.'/'.$targetPath.'/'.$namespacePath;
 
-        return $fullPath . '/' . $modelName . '.php';
+        return $fullPath.'/'.$modelName.'.php';
     }
 
     /**
@@ -160,7 +160,7 @@ class FileWriter
      */
     public function backup(string $relativePath): ?string
     {
-        return $this->backupFile($this->basePath . '/' . $this->cleanRelative($relativePath));
+        return $this->backupFile($this->basePath.'/'.$this->cleanRelative($relativePath));
     }
 
     /**
@@ -173,7 +173,7 @@ class FileWriter
      */
     public function relativePath(string $absolutePath): string
     {
-        $base = rtrim(str_replace('\\', '/', $this->basePath), '/') . '/';
+        $base = rtrim(str_replace('\\', '/', $this->basePath), '/').'/';
         $path = str_replace('\\', '/', $absolutePath);
 
         if (! str_starts_with($path, $base)) {
@@ -230,7 +230,7 @@ class FileWriter
             return null;
         }
 
-        $backupPath = $filePath . self::BACKUP_INFIX . date('YmdHis');
+        $backupPath = $filePath.self::BACKUP_INFIX.date('YmdHis');
 
         if (! $this->dryRun) {
             $this->files->copy($filePath, $backupPath);

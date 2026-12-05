@@ -143,7 +143,7 @@ final readonly class FormStateProperty
 
     public function isReserved(): bool
     {
-        return array_any(self::RESERVED, fn($reserved): bool => strcasecmp($this->column, $reserved) === 0);
+        return array_any(self::RESERVED, fn ($reserved): bool => strcasecmp($this->column, $reserved) === 0);
     }
 
     /**
@@ -334,7 +334,8 @@ final readonly class FormStateProperty
         if ($value === '') {
             return false;
         }
-        return array_any(self::VOLATILE_DEFAULTS, fn($needle): bool => str_starts_with($value, $needle));
+
+        return array_any(self::VOLATILE_DEFAULTS, fn ($needle): bool => str_starts_with($value, $needle));
     }
 
     /**

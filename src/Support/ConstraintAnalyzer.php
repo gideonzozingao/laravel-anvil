@@ -151,7 +151,7 @@ class ConstraintAnalyzer
      */
     protected function areColumnsNullable(array $columns, array $columnNames): bool
     {
-        return array_any($columnNames, fn($name): bool => $this->isColumnNullable($columns, $name));
+        return array_any($columnNames, fn ($name): bool => $this->isColumnNullable($columns, $name));
     }
 
     /**

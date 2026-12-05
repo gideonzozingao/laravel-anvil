@@ -284,7 +284,7 @@ class ForgeAppScaffold extends Command
 
     private function usesDeprecatedApiOptions(): bool
     {
-        return array_any(self::DEPRECATED_API_OPTIONS, fn($option) => $this->option($option));
+        return array_any(self::DEPRECATED_API_OPTIONS, fn ($option) => $this->option($option));
     }
 
     /**

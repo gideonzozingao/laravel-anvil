@@ -321,7 +321,7 @@ final readonly class SpecMerger
     /** @param array<string, mixed> $schema */
     private static function hasStructure(array $schema): bool
     {
-        return array_any(SchemaDiff::structuralKeys(), fn($key): bool => array_key_exists($key, $schema));
+        return array_any(SchemaDiff::structuralKeys(), fn ($key): bool => array_key_exists($key, $schema));
     }
 
     /**

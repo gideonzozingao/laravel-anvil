@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Zuqongtech\LaravelAnvil\Support;
 
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Process;
 
@@ -142,7 +143,8 @@ final class SwaggerUiInstaller
         if (! is_array($manifest) || ($manifest['version'] ?? null) !== $this->version) {
             return false;
         }
-        return array_all(self::REQUIRED_FILES, fn($file): bool => !(! is_file($this->targetDir.'/'.$file) || filesize($this->targetDir.'/'.$file) === 0));
+
+        return array_all(self::REQUIRED_FILES, fn ($file): bool => ! (! is_file($this->targetDir.'/'.$file) || filesize($this->targetDir.'/'.$file) === 0));
     }
 
     // -----------------------------------------------------------------------
@@ -258,7 +260,7 @@ final class SwaggerUiInstaller
                 // in the browser, which is far harder to diagnose than a clean
                 // install failure — so the payload is checked, not just the code.
                 if (! $response->successful() || ! $this->looksValid($temp, $file)) {
-                    \Illuminate\Support\Facades\File::delete($temp);
+                    File::delete($temp);
                     $this->emit("  miss: {$url}");
 
                     continue;
@@ -270,7 +272,7 @@ final class SwaggerUiInstaller
 
                 return $size;
             } catch (\Throwable $e) {
-                \Illuminate\Support\Facades\File::delete($temp);
+                File::delete($temp);
                 $this->emit('  '.$this->shortError($e, $url));
             }
         }
@@ -436,7 +438,7 @@ final class SwaggerUiInstaller
         );
 
         foreach ($items as $item) {
-            $item->isDir() ? @rmdir($item->getPathname()) : \Illuminate\Support\Facades\File::delete($item->getPathname());
+            $item->isDir() ? @rmdir($item->getPathname()) : File::delete($item->getPathname());
         }
 
         @rmdir($dir);

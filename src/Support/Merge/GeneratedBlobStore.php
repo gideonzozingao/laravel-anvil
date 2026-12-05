@@ -92,7 +92,7 @@ final readonly class GeneratedBlobStore
             return [];
         }
 
-        $root = rtrim(str_replace('\\', '/', $this->root), '/') . '/';
+        $root = rtrim(str_replace('\\', '/', $this->root), '/').'/';
         $keys = [];
 
         foreach ($this->files->allFiles($this->root, true) as $file) {
@@ -121,7 +121,7 @@ final readonly class GeneratedBlobStore
 
     public function path(string $relativePath): string
     {
-        return $this->root . DIRECTORY_SEPARATOR . $this->normalise($relativePath);
+        return $this->root.DIRECTORY_SEPARATOR.$this->normalise($relativePath);
     }
 
     /**
@@ -135,7 +135,7 @@ final readonly class GeneratedBlobStore
      */
     private function normalise(string $relativePath): string
     {
-        $unsafe = static fn(): InvalidArgumentException => new InvalidArgumentException(
+        $unsafe = static fn (): InvalidArgumentException => new InvalidArgumentException(
             "Refusing to store a blob for an unsafe path: [{$relativePath}].",
         );
 
@@ -171,7 +171,7 @@ final readonly class GeneratedBlobStore
      */
     private function protectLineEndings(): void
     {
-        $attributes = $this->root . DIRECTORY_SEPARATOR . '.gitattributes';
+        $attributes = $this->root.DIRECTORY_SEPARATOR.'.gitattributes';
 
         if (! $this->files->exists($attributes)) {
             $this->files->put($attributes, "* -text\n");
