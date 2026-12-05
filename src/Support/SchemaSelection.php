@@ -22,7 +22,7 @@ namespace Zuqongtech\LaravelAnvil\Support;
 final readonly class SchemaSelection
 {
     /** A single schema identifier: letters, digits, underscore, dollar, dot, hyphen. */
-    private const IDENTIFIER = '[A-Za-z_][A-Za-z0-9_$.-]*';
+    private const string IDENTIFIER = '[A-Za-z_][A-Za-z0-9_$.-]*';
 
     /**
      * @param  list<string>  $schemas  the resolved selection, in order, deduplicated
@@ -128,13 +128,7 @@ final readonly class SchemaSelection
      */
     public function isAll(): bool
     {
-        foreach ($this->schemas as $schema) {
-            if ($schema === 'all' || $schema === '*') {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($this->schemas, fn($schema): bool => $schema === 'all' || $schema === '*');
     }
 
     /**

@@ -59,10 +59,10 @@ class ForgeOpenApiDocs extends Command
      * resolveApiCommand() still guards against this class of bug regardless
      * of what either name is renamed to next.
      */
-    private const API_COMMAND = 'anvil:forge-api';
+    private const string API_COMMAND = 'anvil:forge-api';
 
     /** @var list<string> */
-    private const FORMATS = ['yaml', 'json'];
+    private const array FORMATS = ['yaml', 'json'];
 
     public function handle(): int
     {
@@ -453,16 +453,7 @@ class ForgeOpenApiDocs extends Command
 
             return;
         }
-
-        $target = null;
-
-        foreach ($generated as $entry) {
-            if ($entry['is_default']) {
-                $target = $entry;
-
-                break;
-            }
-        }
+        $target = array_find($generated, fn($entry): mixed => $entry['is_default']);
 
         $target ??= end($generated);
 

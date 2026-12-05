@@ -20,7 +20,7 @@ namespace Zuqongtech\LaravelAnvil\DocsSync;
 final class SchemaDiff
 {
     /** Keys that are structural; everything else in a schema is prose. */
-    private const STRUCTURAL = [
+    private const array STRUCTURAL = [
         'type',
         'format',
         'enum',
@@ -44,10 +44,10 @@ final class SchemaDiff
     ];
 
     /** Bounds where a LARGER value is a looser constraint. */
-    private const UPPER_BOUNDS = ['maxLength', 'maximum', 'maxItems', 'exclusiveMaximum'];
+    private const array UPPER_BOUNDS = ['maxLength', 'maximum', 'maxItems', 'exclusiveMaximum'];
 
     /** Bounds where a SMALLER value is a looser constraint. */
-    private const LOWER_BOUNDS = ['minLength', 'minimum', 'minItems', 'exclusiveMinimum'];
+    private const array LOWER_BOUNDS = ['minLength', 'minimum', 'minItems', 'exclusiveMinimum'];
 
     /**
      * @param  array<string, mixed>  $specSchema

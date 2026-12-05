@@ -19,7 +19,7 @@ use Zuqongtech\LaravelAnvil\Support\Auth\AuthContext;
 final readonly class TwoFactorGateFragment
 {
     /** How long a pending challenge stays redeemable, in seconds. */
-    public const PENDING_SECONDS = 300;
+    public const int PENDING_SECONDS = 300;
 
     public function __construct(private AuthContext $context) {}
 

@@ -33,7 +33,7 @@ use Zuqongtech\LaravelAnvil\Support\ModelMetadata;
  */
 final class ViewGenerator implements Generator
 {
-    private const SENSITIVE = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'];
+    private const array SENSITIVE = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'];
 
     public function supports(GenerationOptions $options): bool
     {

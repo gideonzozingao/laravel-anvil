@@ -21,7 +21,7 @@ use Zuqongtech\LaravelAnvil\Support\ModelMetadata;
  */
 final class WebRouteGenerator implements Generator
 {
-    private const MARKER = '// anvil:web-routes — do not remove this comment';
+    private const string MARKER = '// anvil:web-routes — do not remove this comment';
 
     public function supports(GenerationOptions $options): bool
     {

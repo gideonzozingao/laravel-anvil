@@ -486,7 +486,7 @@ class DatabaseInspector
             ', $schema !== null ? [$table, $schema] : [$table]),
 
             'sqlite' => collect($this->connection->select(sprintf('PRAGMA foreign_key_list(`%s`)', $table)))
-                ->map(fn ($fk) => (object) [
+                ->map(fn ($fk): \stdClass => (object) [
                     'column_name' => $fk->from,
                     'referenced_table_name' => $fk->table,
                     'referenced_table_schema' => null,
@@ -552,15 +552,13 @@ class DatabaseInspector
         foreach ($rawIndexes as $idx) {
             $name = $idx->Key_name;
 
-            if (! isset($grouped[$name])) {
-                $grouped[$name] = [
-                    'name' => $name,
-                    'columns' => [],
-                    'unique' => $idx->Non_unique == 0,
-                    'primary' => $name === 'PRIMARY',
-                    'type' => $idx->Index_type,
-                ];
-            }
+            $grouped[$name] ??= [
+                'name' => $name,
+                'columns' => [],
+                'unique' => $idx->Non_unique == 0,
+                'primary' => $name === 'PRIMARY',
+                'type' => $idx->Index_type,
+            ];
 
             $grouped[$name]['columns'][] = [
                 'name' => $idx->Column_name,

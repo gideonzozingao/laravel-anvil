@@ -46,7 +46,7 @@ use Illuminate\Database\Eloquent\Model;
 final readonly class CacheInvalidationListener
 {
     /** Events that mean "rows for this model changed". */
-    private const EVENTS = [
+    private const array EVENTS = [
         'eloquent.created: *',
         'eloquent.updated: *',
         'eloquent.deleted: *',

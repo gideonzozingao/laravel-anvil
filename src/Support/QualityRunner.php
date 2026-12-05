@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Zuqongtech\LaravelAnvil\Support;
 
+use Symfony\Component\Process\Exception\ProcessTimedOutException;
+use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
 
 /**
@@ -21,14 +23,19 @@ use Symfony\Component\Process\Process;
  * hash PreserveRegions stamps into the header. Left alone, every generated file
  * would then read as hand-edited and the next --force would refuse to touch it.
  * Callers must re-stamp what these tools modify; PolishCommand does.
+ *
+ * Because re-stamping depends on knowing which files changed, "changed" is
+ * computed by comparing file hashes before and after a fixing run. It is never
+ * scraped from tool output, whose format differs across versions and which can
+ * omit files entirely.
  */
 final class QualityRunner
 {
-    public const PINT = 'pint';
+    public const string PINT = 'pint';
 
-    public const RECTOR = 'rector';
+    public const string RECTOR = 'rector';
 
-    public const PHPSTAN = 'phpstan';
+    public const string PHPSTAN = 'phpstan';
 
     /** @var array<string, string|null> */
     private array $resolved = [];
@@ -49,10 +56,11 @@ final class QualityRunner
             return $this->resolved[$tool];
         }
 
-        $candidates = [
-            base_path("vendor/bin/{$tool}"),
-            base_path("vendor/bin/{$tool}.bat"),
-        ];
+        // On Windows the extensionless file is a shell shim that cannot be
+        // executed directly; the .bat is the runnable one.
+        $candidates = PHP_OS_FAMILY === 'Windows'
+            ? [base_path("vendor/bin/{$tool}.bat"), base_path("vendor/bin/{$tool}")]
+            : [base_path("vendor/bin/{$tool}")];
 
         foreach ($candidates as $candidate) {
             if (is_file($candidate)) {
@@ -64,9 +72,15 @@ final class QualityRunner
         $which = new Process([PHP_OS_FAMILY === 'Windows' ? 'where' : 'which', $tool]);
         $which->run();
 
-        $path = trim($which->getOutput());
+        if (! $which->isSuccessful()) {
+            return $this->resolved[$tool] = null;
+        }
 
-        return $this->resolved[$tool] = ($which->isSuccessful() && $path !== '') ? strtok($path, "\n") : null;
+        // `where` returns CRLF-separated lines and may list several matches.
+        $lines = preg_split('/\R/', trim($which->getOutput())) ?: [];
+        $first = trim((string) ($lines[0] ?? ''));
+
+        return $this->resolved[$tool] = $first !== '' ? $first : null;
     }
 
     public function available(string $tool): bool
@@ -110,55 +124,53 @@ final class QualityRunner
         $binary = $this->binary($tool);
 
         if ($binary === null) {
-            return [
-                'tool' => $tool,
-                'ran' => false,
-                'ok' => true,
-                'exit' => 0,
-                'output' => '',
-                'changed' => [],
-                'reason' => 'not installed — '.self::installHint($tool),
-            ];
+            return $this->skipped($tool, 'not installed — ' . self::installHint($tool));
         }
 
         $paths = $this->existing($paths);
 
         if ($paths === []) {
-            return [
-                'tool' => $tool,
-                'ran' => false,
-                'ok' => true,
-                'exit' => 0,
-                'output' => '',
-                'changed' => [],
-                'reason' => 'nothing to check',
-            ];
+            return $this->skipped($tool, 'nothing to check');
         }
+
+        // PHPStan never writes, and a report-only run changes nothing, so only a
+        // fixing Pint/Rector run needs a before/after comparison.
+        $writes = $fix && $tool !== self::PHPSTAN;
+        $before = $writes ? $this->snapshot($paths) : [];
 
         $output = '';
         $exit = 0;
 
-        // Long path lists blow past the command-line limit; chunk them.
-        foreach (array_chunk($paths, 200) as $chunk) {
-            $process = new Process(
-                $this->command($tool, $binary, $chunk, $fix),
-                base_path(),
-                // Tool output is far more readable in colour, and we are already
-                // rendering it into a console.
-                ['COLUMNS' => '120'],
-                null,
-                $this->timeout,
-            );
+        try {
+            // Long path lists blow past the command-line limit; chunk them.
+            foreach (array_chunk($paths, 200) as $chunk) {
+                $process = new Process(
+                    $this->command($tool, $binary, $chunk, $fix),
+                    base_path(),
+                    ['COLUMNS' => '120'],
+                    null,
+                    $this->timeout,
+                );
 
-            $process->run(function (string $type, string $buffer) use ($onProgress): void {
-                if ($onProgress !== null) {
-                    $onProgress($buffer);
-                }
-            });
+                $process->run(function (string $type, string $buffer) use ($onProgress): void {
+                    if ($onProgress !== null) {
+                        $onProgress($buffer);
+                    }
+                });
 
-            $output .= $process->getOutput().$process->getErrorOutput();
-            $exit = max($exit, $process->getExitCode() ?? 1);
+                $output .= $process->getOutput() . $process->getErrorOutput();
+                $exit = max($exit, $process->getExitCode() ?? 1);
+            }
+        } catch (ProcessTimedOutException) {
+            // Files may already have been rewritten before the timeout, so the
+            // changed list below still has to be computed.
+            $output .= "\n{$tool} timed out after {$this->timeout}s. Raise anvil.quality.timeout or narrow --paths.";
+            $exit = max($exit, 124);
         }
+
+        $changed = $writes
+            ? $this->diffSnapshot($before)
+            : $this->parseChanged($tool, $output);
 
         return [
             'tool' => $tool,
@@ -166,7 +178,23 @@ final class QualityRunner
             'ok' => $exit === 0,
             'exit' => $exit,
             'output' => trim($output),
-            'changed' => $this->parseChanged($tool, $output),
+            'changed' => $changed,
+        ];
+    }
+
+    /**
+     * @return array{tool: string, ran: bool, ok: bool, exit: int, output: string, changed: list<string>, reason: string}
+     */
+    private function skipped(string $tool, string $reason): array
+    {
+        return [
+            'tool' => $tool,
+            'ran' => false,
+            'ok' => true,
+            'exit' => 0,
+            'output' => '',
+            'changed' => [],
+            'reason' => $reason,
         ];
     }
 
@@ -179,14 +207,16 @@ final class QualityRunner
         return match ($tool) {
             // Pint fixes by default; --test only reports.
             self::PINT => array_merge(
-                [$binary, '--no-interaction'],
+                $this->launcher($binary),
+                ['--no-interaction'],
                 $fix ? [] : ['--test'],
                 $paths,
             ),
 
             // Rector needs paths after `process`; --dry-run reports only.
             self::RECTOR => array_merge(
-                [$binary, 'process'],
+                $this->launcher($binary),
+                ['process'],
                 $paths,
                 ['--no-progress-bar', '--no-diffs'],
                 $fix ? [] : ['--dry-run'],
@@ -194,17 +224,110 @@ final class QualityRunner
 
             // PHPStan never writes; the fix flag is meaningless for it.
             self::PHPSTAN => array_merge(
-                [$binary, 'analyse', '--no-progress', '--no-interaction'],
+                $this->launcher($binary),
+                ['analyse', '--no-progress', '--no-interaction'],
                 $paths,
             ),
 
-            default => array_merge([$binary], $paths),
+            default => array_merge($this->launcher($binary), $paths),
         };
     }
 
     /**
-     * Which files a tool reported as changed. Best effort — the formats are not
-     * stable across versions, so this drives reporting, not correctness.
+     * How to invoke a binary. Project-local PHP tools are run with the same PHP
+     * that is running Artisan, not whatever `php` a shebang resolves to — the two
+     * can differ, and a tool built for 8.5 failing under a stray 8.2 is a
+     * confusing way to lose an afternoon. Windows .bat files and global binaries
+     * are run as they are.
+     *
+     * @return list<string>
+     */
+    private function launcher(string $binary): array
+    {
+        $local = str_starts_with($binary, base_path('vendor/bin'));
+
+        if ($local && PHP_OS_FAMILY !== 'Windows') {
+            return [(new PhpExecutableFinder)->find(false) ?: 'php', $binary];
+        }
+
+        return [$binary];
+    }
+
+    // -----------------------------------------------------------------------
+    // Change detection
+    // -----------------------------------------------------------------------
+
+    /**
+     * Hash every PHP file under the given paths.
+     *
+     * @param  list<string>  $paths
+     * @return array<string, string> path => md5
+     */
+    private function snapshot(array $paths): array
+    {
+        $hashes = [];
+
+        foreach ($paths as $path) {
+            foreach ($this->phpFiles($path) as $file) {
+                $hash = @md5_file($file);
+
+                if ($hash !== false) {
+                    $hashes[$file] = $hash;
+                }
+            }
+        }
+
+        return $hashes;
+    }
+
+    /**
+     * @param  array<string, string>  $before
+     * @return list<string>
+     */
+    private function diffSnapshot(array $before): array
+    {
+        $changed = [];
+
+        foreach ($before as $file => $hash) {
+            if (is_file($file) && @md5_file($file) !== $hash) {
+                $changed[] = $file;
+            }
+        }
+
+        return $changed;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function phpFiles(string $path): array
+    {
+        if (is_file($path)) {
+            return str_ends_with($path, '.php') ? [$path] : [];
+        }
+
+        if (! is_dir($path)) {
+            return [];
+        }
+
+        $files = [];
+        $iterator = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($path, \FilesystemIterator::SKIP_DOTS),
+        );
+
+        foreach ($iterator as $file) {
+            if ($file->isFile() && $file->getExtension() === 'php') {
+                $files[] = $file->getPathname();
+            }
+        }
+
+        return $files;
+    }
+
+    /**
+     * Which files a tool reported, for report-only runs. Best effort — the
+     * formats are not stable across versions — so this drives the "N file(s)
+     * affected" summary and nothing that writes to disk.
      *
      * @return list<string>
      */
@@ -213,19 +336,21 @@ final class QualityRunner
         $changed = [];
 
         if ($tool === self::PINT) {
-            // "  FIXED   app/Models/User.php"
-            preg_match_all('/^\s*(?:FIXED|✓|⨯)?\s*([\w\/\.\-]+\.php)/mi', $output, $matches);
+            // "  ⨯ app/Models/User.php"
+            preg_match_all('/^\s*(?:FIXED|✓|⨯)?\s*([\w\/\\\\.\-]+\.php)/mi', $output, $matches);
             $changed = $matches[1] ?? [];
         }
 
         if ($tool === self::RECTOR) {
             // "1) app/Models/User.php:12"
-            preg_match_all('/^\s*\d+\)\s+([\w\/\.\-]+\.php)/mi', $output, $matches);
+            preg_match_all('/^\s*\d+\)\s+([\w\/\\\\.\-]+\.php)/mi', $output, $matches);
             $changed = $matches[1] ?? [];
         }
 
         $changed = array_values(array_unique(array_map(
-            static fn (string $path): string => str_starts_with($path, '/') ? $path : base_path($path),
+            static fn(string $path): string => preg_match('#^(/|[A-Za-z]:[\\\\/])#', $path) === 1
+                ? $path
+                : base_path($path),
             $changed,
         )));
 

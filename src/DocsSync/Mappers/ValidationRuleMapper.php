@@ -20,7 +20,7 @@ use Zuqongtech\LaravelAnvil\DocsSync\PropertyShape;
 final readonly class ValidationRuleMapper
 {
     /** Rules that fix the base type outright. */
-    private const TYPE_RULES = [
+    private const array TYPE_RULES = [
         'integer' => 'integer',
         'int' => 'integer',
         'numeric' => 'number',
@@ -38,7 +38,7 @@ final readonly class ValidationRuleMapper
     ];
 
     /** Rules that imply a string format. */
-    private const FORMAT_RULES = [
+    private const array FORMAT_RULES = [
         'email' => 'email',
         'url' => 'uri',
         'active_url' => 'uri',
@@ -55,7 +55,7 @@ final readonly class ValidationRuleMapper
     ];
 
     /** Rules meaning "may be absent", so never `required`. */
-    private const CONDITIONAL_PRESENCE = [
+    private const array CONDITIONAL_PRESENCE = [
         'sometimes',
         'nullable',
         'present_if',
@@ -344,13 +344,7 @@ final readonly class ValidationRuleMapper
     /** @param list<string> $tokens */
     public static function hasRule(array $tokens, string $rule): bool
     {
-        foreach ($tokens as $token) {
-            if (strcasecmp(self::divide(trim($token))[0], $rule) === 0) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($tokens, fn($token): bool => strcasecmp(self::divide(trim($token))[0], $rule) === 0);
     }
 
     /**

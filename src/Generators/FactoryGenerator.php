@@ -28,7 +28,7 @@ use Zuqongtech\LaravelAnvil\Support\ModelMetadata;
 final class FactoryGenerator implements Generator
 {
     /** @var array<string, string> Name-pattern → faker expression */
-    private const NAME_PATTERNS = [
+    private const array NAME_PATTERNS = [
         'email' => 'fake()->safeEmail()',
         'first_name' => 'fake()->firstName()',
         'last_name' => 'fake()->lastName()',

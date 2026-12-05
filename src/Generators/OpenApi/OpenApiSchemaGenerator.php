@@ -49,7 +49,7 @@ final readonly class OpenApiSchemaGenerator implements Generator
 {
     use ResolvesSpecOptions;
 
-    private const READ_ONLY_FIELDS = [
+    private const array READ_ONLY_FIELDS = [
         'id',
         'created_at',
         'updated_at',

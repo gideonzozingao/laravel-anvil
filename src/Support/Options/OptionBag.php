@@ -152,7 +152,7 @@ abstract readonly class OptionBag
     {
         $constructor = (new \ReflectionClass(static::class))->getConstructor();
 
-        return $constructor === null ? [] : $constructor->getParameters();
+        return $constructor?->getParameters() ?? [];
     }
 
     private static function normalise(string $key): string

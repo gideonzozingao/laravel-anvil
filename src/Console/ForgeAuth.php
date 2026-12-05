@@ -61,7 +61,7 @@ class ForgeAuth extends Command
     protected $description = 'Scaffold Livewire authentication (login, register, 2FA, lockout) and RBAC from the users table';
 
     /** Columns the generated components reference directly. */
-    private const REQUIRED_COLUMNS = ['email', 'password'];
+    private const array REQUIRED_COLUMNS = ['email', 'password'];
 
     public function handle(): int
     {
@@ -386,13 +386,7 @@ class ForgeAuth extends Command
      */
     private function containsInsensitive(array $haystack, string $needle): bool
     {
-        foreach ($haystack as $candidate) {
-            if (strcasecmp($candidate, $needle) === 0) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($haystack, fn($candidate): bool => strcasecmp($candidate, $needle) === 0);
     }
 
     // -----------------------------------------------------------------------

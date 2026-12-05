@@ -215,7 +215,7 @@ class DocsController
         }
 
         [$relFile, $fragment] = array_pad(explode('#', $ref, 2), 2, '');
-        $relFile = preg_replace('#^\./#', '', (string) $relFile) ?? '';
+        $relFile = preg_replace('#^\./#', '', $relFile) ?? '';
 
         if ($relFile === '') {
             return null;
@@ -233,7 +233,7 @@ class DocsController
             return null;
         }
 
-        $resolved = $this->pointerGet($this->parse($raw, $format), (string) $fragment);
+        $resolved = $this->pointerGet($this->parse($raw, $format), $fragment);
 
         return is_array($resolved) ? $resolved : null;
     }

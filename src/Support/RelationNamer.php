@@ -46,10 +46,10 @@ use Illuminate\Support\Str;
 final class RelationNamer
 {
     /** customerVehicleBookings */
-    public const STYLE_PREFIX = 'prefix';
+    public const string STYLE_PREFIX = 'prefix';
 
     /** vehicleBookingsCustomer */
-    public const STYLE_SUFFIX = 'suffix';
+    public const string STYLE_SUFFIX = 'suffix';
 
     /**
      * Column suffixes that mark a key rather than part of the relation name.
@@ -57,14 +57,14 @@ final class RelationNamer
      *
      * @var list<string>
      */
-    private const KEY_SUFFIXES = ['_uuid', '_ulid', '_id', '_fk', '_by', '_ref'];
+    private const array KEY_SUFFIXES = ['_uuid', '_ulid', '_id', '_fk', '_by', '_ref'];
 
     /**
      * Method names a generated relation must never take.
      *
      * @var list<string>
      */
-    private const ELOQUENT_API = [
+    private const array ELOQUENT_API = [
         'save',
         'saveQuietly',
         'delete',

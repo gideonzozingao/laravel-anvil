@@ -29,31 +29,31 @@ namespace Zuqongtech\LaravelAnvil\Support;
  */
 final class LivewirePropertyMap
 {
-    public const CAST_INT = 'int';
+    public const string CAST_INT = 'int';
 
-    public const CAST_FLOAT = 'float';
+    public const string CAST_FLOAT = 'float';
 
     /** decimal/numeric/money — normalised as a numeric STRING so precision survives. */
-    public const CAST_DECIMAL = 'decimal';
+    public const string CAST_DECIMAL = 'decimal';
 
-    public const CAST_BOOL = 'bool';
+    public const string CAST_BOOL = 'bool';
 
-    public const CAST_ARRAY = 'array';
+    public const string CAST_ARRAY = 'array';
 
-    public const CAST_DATE = 'date';
+    public const string CAST_DATE = 'date';
 
-    public const CAST_DATETIME = 'datetime';
+    public const string CAST_DATETIME = 'datetime';
 
-    public const CAST_TIME = 'time';
+    public const string CAST_TIME = 'time';
 
-    public const CAST_STRING = 'string';
+    public const string CAST_STRING = 'string';
 
     /**
      * Columns that are never part of form state.
      *
      * @var list<string>
      */
-    private const NEVER_BOUND = [
+    private const array NEVER_BOUND = [
         'id',
         'created_at',
         'updated_at',
@@ -459,12 +459,6 @@ final class LivewirePropertyMap
      */
     private static function matches(string $type, array $needles): bool
     {
-        foreach ($needles as $needle) {
-            if (str_contains($type, $needle)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($needles, fn($needle): bool => str_contains($type, $needle));
     }
 }

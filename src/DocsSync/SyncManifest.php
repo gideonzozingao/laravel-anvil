@@ -16,7 +16,7 @@ namespace Zuqongtech\LaravelAnvil\DocsSync;
  */
 final class SyncManifest
 {
-    private const VERSION = 1;
+    private const int VERSION = 1;
 
     /** @param array<string, array{source: string, spec: string}> $entries */
     private function __construct(

@@ -22,16 +22,16 @@ use Illuminate\Support\Str;
  */
 final class ModelAuditor
 {
-    public const ERROR = 'error';
+    public const string ERROR = 'error';
 
-    public const WARNING = 'warning';
+    public const string WARNING = 'warning';
 
-    public const NOTE = 'note';
+    public const string NOTE = 'note';
 
     /** Columns Eloquent manages itself; they belong in neither $fillable nor $casts. */
-    private const MANAGED = ['created_at', 'updated_at', 'deleted_at'];
+    private const array MANAGED = ['created_at', 'updated_at', 'deleted_at'];
 
-    private const SENSITIVE = [
+    private const array SENSITIVE = [
         'password',
         'remember_token',
         'two_factor_secret',

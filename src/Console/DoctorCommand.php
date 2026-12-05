@@ -35,14 +35,14 @@ class DoctorCommand extends Command
                             {--strict       : Exit non-zero when any error is found}
                             {--json         : Output machine-readable JSON}';
 
-    private const ERROR = 'error';
+    private const string ERROR = 'error';
 
-    private const WARNING = 'warning';
+    private const string WARNING = 'warning';
 
-    private const NOTE = 'note';
+    private const string NOTE = 'note';
 
     /** Names that are not legal PHP namespace segments. */
-    private const RESERVED_WORDS = [
+    private const array RESERVED_WORDS = [
         'public',
         'private',
         'protected',
@@ -93,7 +93,7 @@ class DoctorCommand extends Command
     ];
 
     /** Model methods a generated relation or accessor must not shadow. */
-    private const ELOQUENT_API = [
+    private const array ELOQUENT_API = [
         'save',
         'delete',
         'update',

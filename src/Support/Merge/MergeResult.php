@@ -11,17 +11,24 @@ namespace Zuqongtech\LaravelAnvil\Support\Merge;
  * conflict markers, so callers may write it verbatim and let the developer
  * resolve, or refuse to write and report instead. That choice belongs to the
  * caller, not here.
+ *
+ * The one exception is `$orphaned`. Those are keep regions the generator no
+ * longer has; their bodies are NOT in `$contents`, so writing it would lose the
+ * developer's code. A result with orphans is never safe to write.
  */
 final readonly class MergeResult
 {
     /**
      * @param  list<int>  $conflictLines  1-indexed line numbers of the opening
      *                                    marker of each conflict in $contents
+     * @param  array<string, string>  $orphaned  keep regions the generator dropped,
+     *                                           region name => the developer's body
      */
     public function __construct(
         public string $contents,
         public array $conflictLines = [],
         public bool $degraded = false,
+        public array $orphaned = [],
     ) {}
 
     public static function clean(string $contents): self
@@ -46,5 +53,18 @@ final readonly class MergeResult
     public function isDegraded(): bool
     {
         return $this->degraded;
+    }
+
+    public function hasOrphans(): bool
+    {
+        return $this->orphaned !== [];
+    }
+
+    /**
+     * Safe to write without asking: no conflict markers and nothing lost.
+     */
+    public function isClean(): bool
+    {
+        return ! $this->hasConflicts() && ! $this->hasOrphans();
     }
 }

@@ -55,11 +55,9 @@
         "fakerphp/faker": "^1.23",
         "icanhazstring/composer-unused": "^0.9",
         "laravel/pint": "^1.0",
-        "maglnet/composer-require-checker": "^4.0",
         "mockery/mockery": "^1.6",
         "orchestra/testbench": "^9.0|^10.0|^11.0",
         "phpunit/phpunit": "^11.5.50|^12.5.8|^13.0",
-        "rector/rector": "^2.4",
         "roave/security-advisories": "dev-latest"
     },
     "suggest": {
@@ -116,6 +114,9 @@
             "bamarni/composer-bin-plugin": true
         }
     },
+    "deps-check": [
+    "vendor/bin/composer-unused"
+],
     "archive": {
         "exclude": [
             "/.github",

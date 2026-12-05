@@ -32,7 +32,7 @@ namespace Zuqongtech\LaravelAnvil\Support;
  */
 final class SchemaManifest
 {
-    public const VERSION = 1;
+    public const int VERSION = 1;
 
     private function __construct(
         /** @var array<string, mixed> */

@@ -102,7 +102,7 @@ class ForgeAppScaffold extends Command
                             {--openapi-single-file       : [DEPRECATED] Use anvil:openapi --single-file}
                             {--openapi-ui                : [DEPRECATED] Use anvil:openapi --ui}';
 
-    private const DEPRECATED_API_OPTIONS = [
+    private const array DEPRECATED_API_OPTIONS = [
         'api',
         'openapi',
         'openapi-single-file',
@@ -110,7 +110,7 @@ class ForgeAppScaffold extends Command
     ];
 
     /** @var list<string> */
-    private const LISTENER_STYLES = [
+    private const array LISTENER_STYLES = [
         ListenerGenerator::STYLE_PER_EVENT,
         ListenerGenerator::STYLE_SUBSCRIBER,
     ];
@@ -284,13 +284,7 @@ class ForgeAppScaffold extends Command
 
     private function usesDeprecatedApiOptions(): bool
     {
-        foreach (self::DEPRECATED_API_OPTIONS as $option) {
-            if ($this->option($option)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(self::DEPRECATED_API_OPTIONS, fn($option) => $this->option($option));
     }
 
     /**

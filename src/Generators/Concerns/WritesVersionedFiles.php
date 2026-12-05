@@ -77,7 +77,7 @@ trait WritesVersionedFiles
         $temp = $path.'.anvil-tmp';
 
         if (file_put_contents($temp, $content()) === false || ! rename($temp, $path)) {
-            @unlink($temp);
+            \Illuminate\Support\Facades\File::delete($temp);
 
             return [
                 'type' => $type,

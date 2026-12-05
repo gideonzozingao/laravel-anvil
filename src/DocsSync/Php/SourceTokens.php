@@ -20,7 +20,7 @@ namespace Zuqongtech\LaravelAnvil\DocsSync\Php;
 final readonly class SourceTokens
 {
     /** Constructs that hide properties from a purely lexical read. */
-    private const OPAQUE = [
+    private const array OPAQUE = [
         'mergeWhen',
         'mergeUnless',
         'merge',

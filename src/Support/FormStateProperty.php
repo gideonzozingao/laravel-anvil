@@ -42,14 +42,14 @@ final readonly class FormStateProperty
      *
      * @var list<string>
      */
-    public const RESERVED = ['rules', 'messages', 'validationAttributes', 'validationCustomValues', 'errors'];
+    public const array RESERVED = ['rules', 'messages', 'validationAttributes', 'validationCustomValues', 'errors'];
 
     /**
      * Column names never rendered as form input.
      *
      * @var list<string>
      */
-    public const EXCLUDED = ['created_at', 'updated_at', 'deleted_at'];
+    public const array EXCLUDED = ['created_at', 'updated_at', 'deleted_at'];
 
     /**
      * Postgres/MySQL default expressions that are the database's job, not a form
@@ -57,7 +57,7 @@ final readonly class FormStateProperty
      *
      * @var list<string>
      */
-    private const VOLATILE_DEFAULTS = [
+    private const array VOLATILE_DEFAULTS = [
         'nextval',
         'now',
         'current_timestamp',
@@ -143,13 +143,7 @@ final readonly class FormStateProperty
 
     public function isReserved(): bool
     {
-        foreach (self::RESERVED as $reserved) {
-            if (strcasecmp($this->column, $reserved) === 0) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(self::RESERVED, fn($reserved): bool => strcasecmp($this->column, $reserved) === 0);
     }
 
     /**
@@ -340,14 +334,7 @@ final readonly class FormStateProperty
         if ($value === '') {
             return false;
         }
-
-        foreach (self::VOLATILE_DEFAULTS as $needle) {
-            if (str_starts_with($value, $needle)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(self::VOLATILE_DEFAULTS, fn($needle): bool => str_starts_with($value, $needle));
     }
 
     /**

@@ -23,7 +23,7 @@ final class ScaffoldReport
      *
      * @var array<string, array{icon: string, noun: string}>
      */
-    private const STATUSES = [
+    private const array STATUSES = [
         'success' => ['icon' => '✅', 'noun' => ''],
         'merged' => ['icon' => '🔀', 'noun' => 'merged'],
         'updated' => ['icon' => '🔄', 'noun' => 'updated'],
@@ -39,7 +39,7 @@ final class ScaffoldReport
      *
      * @var array<string, string>
      */
-    private const LABEL_OVERRIDES = [
+    private const array LABEL_OVERRIDES = [
         'two factor' => 'Two-factor',
         'rbac' => 'RBAC',
         'api' => 'API',

@@ -33,21 +33,21 @@ use Illuminate\Support\Facades\Process;
 final class SwaggerUiInstaller
 {
     /** Without these the docs page cannot render. */
-    public const REQUIRED_FILES = [
+    public const array REQUIRED_FILES = [
         'swagger-ui.css',
         'swagger-ui-bundle.js',
         'swagger-ui-standalone-preset.js',
     ];
 
     /** Nice to have; a miss is not a failure. */
-    public const OPTIONAL_FILES = [
+    public const array OPTIONAL_FILES = [
         'favicon-16x16.png',
         'favicon-32x32.png',
         'swagger-ui.css.map',
     ];
 
     /** Recorded next to the assets so a repeat run can skip the work. */
-    public const MANIFEST = '.anvil-swagger-ui.json';
+    public const string MANIFEST = '.anvil-swagger-ui.json';
 
     /**
      * Tried in order. Two mirrors because one CDN having a bad day should not
@@ -55,7 +55,7 @@ final class SwaggerUiInstaller
      *
      * @var list<string>
      */
-    private const MIRRORS = [
+    private const array MIRRORS = [
         'https://cdn.jsdelivr.net/npm/swagger-ui-dist@%s/%s',
         'https://unpkg.com/swagger-ui-dist@%s/%s',
     ];
@@ -142,14 +142,7 @@ final class SwaggerUiInstaller
         if (! is_array($manifest) || ($manifest['version'] ?? null) !== $this->version) {
             return false;
         }
-
-        foreach (self::REQUIRED_FILES as $file) {
-            if (! is_file($this->targetDir.'/'.$file) || filesize($this->targetDir.'/'.$file) === 0) {
-                return false;
-            }
-        }
-
-        return true;
+        return array_all(self::REQUIRED_FILES, fn($file): bool => !(! is_file($this->targetDir.'/'.$file) || filesize($this->targetDir.'/'.$file) === 0));
     }
 
     // -----------------------------------------------------------------------
@@ -265,7 +258,7 @@ final class SwaggerUiInstaller
                 // in the browser, which is far harder to diagnose than a clean
                 // install failure — so the payload is checked, not just the code.
                 if (! $response->successful() || ! $this->looksValid($temp, $file)) {
-                    @unlink($temp);
+                    \Illuminate\Support\Facades\File::delete($temp);
                     $this->emit("  miss: {$url}");
 
                     continue;
@@ -277,7 +270,7 @@ final class SwaggerUiInstaller
 
                 return $size;
             } catch (\Throwable $e) {
-                @unlink($temp);
+                \Illuminate\Support\Facades\File::delete($temp);
                 $this->emit('  '.$this->shortError($e, $url));
             }
         }
@@ -443,7 +436,7 @@ final class SwaggerUiInstaller
         );
 
         foreach ($items as $item) {
-            $item->isDir() ? @rmdir($item->getPathname()) : @unlink($item->getPathname());
+            $item->isDir() ? @rmdir($item->getPathname()) : \Illuminate\Support\Facades\File::delete($item->getPathname());
         }
 
         @rmdir($dir);

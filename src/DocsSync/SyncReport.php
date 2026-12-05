@@ -11,15 +11,15 @@ namespace Zuqongtech\LaravelAnvil\DocsSync;
  */
 final class SyncReport
 {
-    public const SYNCED = 'synced';
+    public const string SYNCED = 'synced';
 
-    public const UNCHANGED = 'unchanged';
+    public const string UNCHANGED = 'unchanged';
 
-    public const SKIPPED = 'skipped';
+    public const string SKIPPED = 'skipped';
 
-    public const FAILED = 'failed';
+    public const string FAILED = 'failed';
 
-    public const STALE = 'stale';
+    public const string STALE = 'stale';
 
     /** @var list<array{status: string, component: string, source: string, reason: string, changes: list<SchemaChange>, notes: list<string>}> */
     private array $entries = [];
@@ -87,13 +87,7 @@ final class SyncReport
 
     public function hasDrift(): bool
     {
-        foreach ($this->entries as $entry) {
-            if (($entry['status'] === self::STALE || $entry['status'] === self::SYNCED) && $entry['changes'] !== []) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($this->entries, fn($entry): bool => ($entry['status'] === self::STALE || $entry['status'] === self::SYNCED) && $entry['changes'] !== []);
     }
 
     public function hasFailures(): bool
