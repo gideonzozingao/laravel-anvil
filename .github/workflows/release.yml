@@ -164,8 +164,8 @@ jobs:
           REPO_URL: ${{ github.server_url }}/${{ github.repository }}
         run: |
           if [ -z "${PACKAGIST_USERNAME}" ] || [ -z "${PACKAGIST_TOKEN}" ]; then
-            echo "::warning::PACKAGIST_USERNAME / PACKAGIST_TOKEN not set; relying on the Packagist webhook"
-            exit 0
+            echo "::error::PACKAGIST_USERNAME / PACKAGIST_TOKEN secrets are not set; Packagist would never learn about this release"
+            exit 1
           fi
 
           curl -fsS --retry 3 --retry-delay 5 -X POST \

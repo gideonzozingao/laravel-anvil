@@ -194,3 +194,30 @@ jobs:
             echo "::error::One or more CI jobs did not pass"
             exit 1
           fi
+
+  # Replaces the Packagist GitHub webhook: refreshes dev-main after CI passes
+  # on a push to main. Tagged releases are announced by release.yml instead.
+  packagist:
+    name: Notify Packagist (dev-main)
+    needs: [changes, ci-ok]
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      needs.changes.outputs.code == 'true' && needs.ci-ok.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ask Packagist to re-crawl the repository
+        env:
+          PACKAGIST_USERNAME: ${{ secrets.PACKAGIST_USERNAME }}
+          PACKAGIST_TOKEN: ${{ secrets.PACKAGIST_TOKEN }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          if [ -z "${PACKAGIST_USERNAME}" ] || [ -z "${PACKAGIST_TOKEN}" ]; then
+            echo "::error::PACKAGIST_USERNAME / PACKAGIST_TOKEN secrets are not set"
+            exit 1
+          fi
+
+          curl -fsS --retry 3 --retry-delay 5 -X POST \
+            -H 'Content-Type: application/json' \
+            "https://packagist.org/api/update-package?username=${PACKAGIST_USERNAME}&apiToken=${PACKAGIST_TOKEN}" \
+            -d "{\"repository\":{\"url\":\"${REPO_URL}\"}}"
