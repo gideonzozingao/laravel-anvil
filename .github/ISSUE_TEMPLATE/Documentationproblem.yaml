@@ -1,0 +1,46 @@
+name: Documentation problem
+description: The documentation is wrong, missing, outdated or has a broken link.
+title: "[Docs]: "
+labels: ["documentation", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Documentation fixes are very welcome as pull requests too. If you would rather report it, fill this in.
+
+  - type: input
+    id: location
+    attributes:
+      label: Where is the problem?
+      description: A page, a heading or a link.
+      placeholder: README, "Upgrading" section
+    validations:
+      required: true
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of problem?
+      options:
+        - It is wrong
+        - It is missing
+        - It uses an outdated command or flag name
+        - A link is broken
+        - It is unclear
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: What should it say?
+      description: What you read, and what you expected to find or what the correct text is.
+    validations:
+      required: true
+
+  - type: textarea
+    id: command
+    attributes:
+      label: Command you tried
+      description: If a documented command did not behave as written, paste it here.
+      render: shell

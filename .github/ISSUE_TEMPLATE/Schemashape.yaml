@@ -1,0 +1,85 @@
+name: Schema shape handled badly
+description: Anvil handles a table or column shape badly, even if it "works" today.
+title: "[Schema]: "
+labels: ["schema-shape", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this when the problem is **the shape of the schema** rather than a plain failure: for example a composite key that gets skipped, an odd naming pattern, a polymorphic relation or an enum column that is detected wrongly.
+
+        If a command crashes or generates code that does not parse, use the **Bug report** form instead.
+
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched existing issues and the roadmap.
+          required: true
+        - label: I ran `php artisan anvil:doctor` and it does not already report this shape.
+          required: true
+
+  - type: textarea
+    id: shape
+    attributes:
+      label: What is unusual about the schema?
+      description: Describe the shape in a sentence or two. The `CREATE TABLE` below is the source of truth.
+      placeholder: A pivot table with a composite primary key and no id column.
+    validations:
+      required: true
+
+  - type: textarea
+    id: schema
+    attributes:
+      label: The schema
+      description: The smallest `CREATE TABLE` statements that show the shape, including any related tables.
+      render: sql
+    validations:
+      required: true
+
+  - type: textarea
+    id: doctor
+    attributes:
+      label: "`anvil:doctor --json` output"
+      render: json
+    validations:
+      required: true
+
+  - type: textarea
+    id: command
+    attributes:
+      label: The command you ran
+      render: shell
+      placeholder: php artisan anvil:forge:app-scaffold --models --tables=order_items
+    validations:
+      required: true
+
+  - type: dropdown
+    id: current
+    attributes:
+      label: What does Anvil do today?
+      options:
+        - Skips it and reports a warning
+        - Generates code that is wrong for this shape
+        - Generates something that works but is not what I would want
+        - Fails
+        - Not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What would you want it to do?
+    validations:
+      required: true
+
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Anvil, PHP, Laravel and database driver.
+      placeholder: Anvil v1.2.0, PHP 8.3, Laravel 12, PostgreSQL 16
+    validations:
+      required: true

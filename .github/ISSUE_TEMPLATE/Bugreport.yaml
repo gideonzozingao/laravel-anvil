@@ -1,0 +1,145 @@
+name: Bug report
+description: Generated code is wrong, does not parse or boot, or an Anvil command fails.
+title: "[Bug]: "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this.
+
+        Anvil's output is a function of your schema, so a report without the schema cannot be reproduced. A minimal reproducing schema is worth more than a long description.
+
+        **Not a bug?** Questions and feature requests go to [Discussions](https://github.com/gideonzozingao/laravel-anvil/discussions). Security problems go through [private reporting](https://github.com/gideonzozingao/laravel-anvil/security/advisories/new), not a public issue.
+
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched existing issues and discussions.
+          required: true
+        - label: I can reproduce this on the latest release or on `main`.
+          required: true
+        - label: The problem is in the code Anvil generated, before I edited it (Anvil hands over ownership at generation).
+          required: true
+        - label: This is not a security vulnerability.
+          required: true
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What went wrong?
+      options:
+        - Generated code does not parse
+        - Generated code does not boot or route
+        - Generated code does not match my schema
+        - A command failed or hung
+        - A command reported something misleading
+        - Something else
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which command?
+      options:
+        - anvil:forge:app-scaffold
+        - anvil:forge-api (or anvil:forge-openapi)
+        - anvil:forge-apidocs
+        - anvil:forge-webapp
+        - anvil:forge-auth
+        - anvil:forge-graphql
+        - anvil:forge-client
+        - anvil:doctor
+        - anvil:diff
+        - anvil:docs-sync
+        - anvil:polish
+        - anvil:frontend
+        - anvil:install:swagger-ui
+        - Not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: command
+    attributes:
+      label: The exact command, with all flags
+      render: shell
+      placeholder: php artisan anvil:forge-api --api-version=2 --case=camel --force
+    validations:
+      required: true
+
+  - type: input
+    id: anvil-version
+    attributes:
+      label: Anvil version
+      description: Run `composer show zuqongtech/laravel-anvil`.
+      placeholder: v1.2.0
+    validations:
+      required: true
+
+  - type: input
+    id: php-version
+    attributes:
+      label: PHP version
+      placeholder: "8.3.16"
+    validations:
+      required: true
+
+  - type: input
+    id: laravel-version
+    attributes:
+      label: Laravel version
+      placeholder: "12.x"
+    validations:
+      required: true
+
+  - type: input
+    id: database
+    attributes:
+      label: Database driver and version
+      placeholder: MySQL 8.0, PostgreSQL 16, MariaDB 11, SQLite 3
+    validations:
+      required: true
+
+  - type: textarea
+    id: schema
+    attributes:
+      label: The schema
+      description: The `CREATE TABLE` statement for the table involved, reduced to the smallest schema that still reproduces the problem.
+      render: sql
+      placeholder: CREATE TABLE posts ( ... );
+    validations:
+      required: true
+
+  - type: textarea
+    id: doctor
+    attributes:
+      label: "`anvil:doctor --json` output for that table"
+      description: Run `php artisan anvil:doctor --tables=your_table --json`.
+      render: json
+    validations:
+      required: true
+
+  - type: textarea
+    id: generated
+    attributes:
+      label: What was generated
+      description: The relevant output, error message or stack trace.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: A `--dry-run` summary, config overrides in `config/anvil.php`, or whether it also happens on a fresh Laravel app.

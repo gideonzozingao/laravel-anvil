@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question, or "is this the right way to do X?"
+    url: https://github.com/gideonzozingao/laravel-anvil/discussions
+    about: Ask in Discussions. Issues are for things that are broken.
+  - name: Feature request
+    url: https://github.com/gideonzozingao/laravel-anvil/discussions/new?category=ideas
+    about: Start in Discussions. Popular ideas get promoted to the roadmap.
+  - name: Security vulnerability
+    url: https://github.com/gideonzozingao/laravel-anvil/security/advisories/new
+    about: Report it privately. Please do not open a public issue.
