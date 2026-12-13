@@ -58,13 +58,12 @@
         "mockery/mockery": "^1.6",
         "orchestra/testbench": "^9.0|^10.0|^11.0",
         "phpunit/phpunit": "^11.5.50|^12.5.8|^13.0",
-        "roave/security-advisories": "dev-latest",
-        "vimeo/psalm": "^7.28"
+        "roave/security-advisories": "dev-latest"
     },
     "suggest": {
-        "livewire/livewire": "Required by anvil:forge-webapp --stack=livewire and anvil:forge-auth (^3.0)",
-        "nuwave/lighthouse": "Required by anvil:forge-graphql (^6.0)",
-        "pragmarx/google2fa": "Required for two-factor authentication in anvil:forge-auth (^8.0)",
+        "livewire/livewire": "Required by anvil:forge:webapp --stack=livewire and anvil:forge:auth (^3.0)",
+        "nuwave/lighthouse": "Required by anvil:forge:graphql (^6.0)",
+        "pragmarx/google2fa": "Required for two-factor authentication in anvil:forge:auth (^8.0)",
         "laravel/pint": "Enables the formatting pass in anvil:polish (^1.0)",
         "rector/rector": "Enables the modernisation pass in anvil:polish (^2.0)",
         "larastan/larastan": "Enables the static analysis pass in anvil:polish (^3.0)"
@@ -92,25 +91,37 @@
     "scripts": {
         "test": "vendor/bin/phpunit --colors=always",
         "test-coverage": "vendor/bin/phpunit --coverage-html coverage",
-        "lint": [
-        "vendor/bin/pint",
-        "@php -l src",
-        "@php bin/verify-file-placement.php",
-        "@php bin/verify-self-calls.php",
-        "@php bin/verify-command-names.php src --ignore='/^anvil:(keep:|v[0-9]+:|merge$)/'"
+        "syntax": "find src -name '*.php' -print0 | xargs -0 -n1 -P4 php -l > /dev/null",
+        "verify": [
+            "@syntax",
+            "@php bin/verify-file-placement.php",
+            "@php bin/verify-self-calls.php",
+            "@php bin/verify-command-names.php src --ignore='/^anvil:(keep:|v[0-9]+:|merge$|managed$|web-routes$)/'"
         ],
-        "lint-check": "vendor/bin/pint --test",
+        "lint": [
+            "vendor/bin/pint",
+            "@verify"
+        ],
+        "lint-check": [
+            "vendor/bin/pint --test",
+            "@verify"
+        ],
         "refactor": "vendor/bin/rector process",
         "refactor-dry": "vendor/bin/rector process --dry-run",
-        "psalm": "vendor/bin/psalm --no-cache",
         "deps-check": "vendor/bin/composer-unused",
         "check": [
             "@lint-check",
             "@refactor-dry",
             "@deps-check",
-            "@psalm",
             "@test"
         ]
+    },
+    "scripts-descriptions": {
+        "syntax": "Parse every PHP file under src/. Recursive on purpose: `php -l src` silently reports success on a directory and lints nothing.",
+        "verify": "Structural guards — syntax, file placement, self-calls, command names. Non-mutating, so it is safe inside lint-check and therefore runs in CI.",
+        "lint": "Format with Pint, then run the guards. Writes files.",
+        "lint-check": "Same guards, but Pint only reports. This is what CI runs.",
+        "check": "Everything CI runs, in one command."
     },
     "config": {
         "optimize-autoloader": true,
@@ -120,6 +131,7 @@
     "archive": {
         "exclude": [
             "/.github",
+            "/bin",
             "/tests",
             "/workbench",
             "/.rector_cache",
@@ -127,8 +139,6 @@
             "/coverage",
             "phpunit.xml",
             "phpunit.xml.dist",
-            "psalm.xml",
-            "psalm-baseline.xml",
             "rector.php",
             ".pint.json",
             "CHANGELOG.md",

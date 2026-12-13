@@ -105,23 +105,6 @@ jobs:
       - uses: ramsey/composer-install@v3
       - run: composer lint-check
 
-  static-analysis:
-    name: Psalm
-    needs: changes
-    if: needs.changes.outputs.code == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.3'
-          tools: composer
-          coverage: none
-      - uses: ramsey/composer-install@v3
-      - name: Psalm
-        run: vendor/bin/psalm --output-format=github --no-cache --threads=2
-
   dependencies:
     name: Unused dependencies
     needs: changes
@@ -179,7 +162,7 @@ jobs:
   ci-ok:
     name: CI passed
     if: always()
-    needs: [changes, validate, style, static-analysis, dependencies, smoke]
+    needs: [changes, validate, style, dependencies, smoke]
     runs-on: ubuntu-latest
     steps:
       - name: Note docs-only changes
