@@ -224,23 +224,6 @@ final class GenerationOptions implements \Stringable
         );
     }
 
-    public static function withDefaults(): self
-    {
-        return new self(
-            models: true,
-            force: (bool) self::cfg('force_overwrite', false),
-            dryRun: (bool) self::cfg('dry_run', false),
-            backup: (bool) self::cfg('backup_existing', false),
-            withPhpDoc: (bool) self::cfg('with_phpdoc', true),
-            withInverse: (bool) self::cfg('with_inverse', true),
-            validateFk: (bool) self::cfg('relationships.validate_foreign_keys', false),
-            namespace: (string) self::cfg('namespace', 'App\\Models'),
-            path: (string) self::cfg('target_path', 'app'),
-            connection: self::stringOrNull(self::cfg('connection')),
-            ignore: (array) self::cfg('ignore_tables', []),
-        );
-    }
-
     public static function fromArray(array $options): self
     {
         $options = self::canonicalise($options);
@@ -326,21 +309,6 @@ final class GenerationOptions implements \Stringable
     }
 
     /**
-     * Keys fromArray() does not consume, after aliasing. Useful in a test or a
-     * --verbose run to catch a typo'd override rather than having it ignored.
-     *
-     * @param  array<string, mixed>  $options
-     * @return list<string>
-     */
-    public static function unknownKeys(array $options): array
-    {
-        $known = array_keys(self::fromArray([])->toArray());
-        $given = array_keys(self::canonicalise($options));
-
-        return array_values(array_diff($given, $known));
-    }
-
-    /**
      * Rewrite alias keys onto their canonical form, dropping the alias so a merge
      * cannot leave both spellings in the array.
      *
@@ -396,6 +364,8 @@ final class GenerationOptions implements \Stringable
 
     /**
      * Return the versioned string, e.g. "V1", "V2".
+     *
+     * @psalm-return non-falsy-string
      */
     public function getApiVersionString(): string
     {
@@ -404,29 +374,12 @@ final class GenerationOptions implements \Stringable
 
     /**
      * Return the lower-case version prefix used in route files, e.g. "v1".
+     *
+     * @psalm-return lowercase-string&non-falsy-string
      */
     public function getApiVersionSlug(): string
     {
         return 'v'.$this->apiVersion;
-    }
-
-    /**
-     * Namespace segment for versioned API controllers,
-     * e.g. "App\Http\Controllers\Api\V1".
-     */
-    public function getApiControllerNamespace(): string
-    {
-        $base = trim((string) self::cfg('api.defaults.namespaces.controllers', 'App\\Http\\Controllers\\Api'), '\\');
-
-        return $base.'\\'.$this->getApiVersionString();
-    }
-
-    /**
-     * Namespace for web scaffold controllers, e.g. "App\Http\Controllers\Web".
-     */
-    public function getWebControllerNamespace(): string
-    {
-        return (string) self::cfg('web.controller_namespace', 'App\\Http\\Controllers\\Web');
     }
 
     /**
@@ -480,25 +433,13 @@ final class GenerationOptions implements \Stringable
         return $this->schemas;
     }
 
-    /** True when the user explicitly asked for one or more schemas (or 'all'). */
-    public function hasSchemaSelection(): bool
-    {
-        return $this->schemas !== [];
-    }
-
-    /** True when generation should span more than one schema (or all of them). */
-    public function isMultiSchema(): bool
-    {
-        return in_array('all', $this->schemas, true)
-            || in_array('*', $this->schemas, true)
-            || count($this->schemas) > 1;
-    }
-
     /**
      * Normalize a --schema value (csv string, array, or null) into a list.
      *
      * @param  string|array<int, string>|null  $value
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return list<non-empty-string>
      */
     protected static function normalizeSchemas(string|array|null $value): array
     {
@@ -516,11 +457,6 @@ final class GenerationOptions implements \Stringable
         ));
     }
 
-    public function hasIgnoredTables(): bool
-    {
-        return $this->ignore !== [];
-    }
-
     /**
      * @return list<string>
      */
@@ -532,11 +468,6 @@ final class GenerationOptions implements \Stringable
             (array) self::cfg('ignore_tables', []),
             $this->ignore,
         )));
-    }
-
-    public function hasAnyArtifacts(): bool
-    {
-        return $this->models || $this->hasDependentArtifacts();
     }
 
     /**
@@ -558,7 +489,9 @@ final class GenerationOptions implements \Stringable
     }
 
     /**
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return list<string>
      */
     public function getEnabledGenerators(): array
     {
@@ -588,7 +521,9 @@ final class GenerationOptions implements \Stringable
     }
 
     /**
-     * @return array<string, mixed>
+     * @return (array|bool|int|null|string)[]
+     *
+     * @psalm-return array{models: bool, controllers: bool, resources: bool, observers: bool, policies: bool, form_requests: bool, services: bool, repositories: bool, gates: bool, api_routes: bool, factories: bool, seeders: bool, migrations: bool, events: bool, tests: bool, api: bool, api_version: int, web: bool, stack: string, open_api: bool, open_api_format: string, open_api_single_file: bool, open_api_ui: bool, force: bool, dry_run: bool, backup: bool, with_phpdoc: bool, with_inverse: bool, with_constraints: bool, validate_fk: bool, analyze_constraints: bool, show_recommendations: bool, namespace: null|string, path: null|string, connection: null|string, tables: array, ignore: array, schemas: array, listeners: bool, listener_style: string, queued_listeners: bool, skip_models: bool, assets_mode: string}
      */
     public function toArray(): array
     {
@@ -639,43 +574,7 @@ final class GenerationOptions implements \Stringable
         ];
     }
 
-    public function getSummary(): string
-    {
-        $parts = [];
-        $gens = $this->getEnabledGenerators();
-
-        if ($gens !== []) {
-            $parts[] = 'Generators: '.implode(', ', $gens);
-        }
-        if ($this->api) {
-            $parts[] = 'API version: '.$this->getApiVersionString();
-        }
-        if ($this->web) {
-            $parts[] = 'Web scaffold';
-        }
-        if ($this->openApi) {
-            $parts[] = 'OpenAPI format: '.strtoupper($this->openApiFormat);
-            $parts[] = $this->openApiSingleFile ? 'Single-file spec' : 'Split-file spec';
-        }
-        if ($this->listeners) {
-            $parts[] = 'Listeners: '.$this->listenerStyle.($this->queuedListeners ? ' (queued)' : '');
-        }
-        if ($this->force) {
-            $parts[] = 'Force overwrite';
-        }
-        if ($this->dryRun) {
-            $parts[] = 'Dry run';
-        }
-        if ($this->backup) {
-            $parts[] = 'Backup enabled';
-        }
-        if ($this->tables !== []) {
-            $parts[] = 'Tables: '.implode(', ', $this->tables);
-        }
-
-        return implode(' | ', $parts);
-    }
-
+    #[\Override]
     public function __toString(): string
     {
         return (string) json_encode($this->toArray(), JSON_PRETTY_PRINT);
@@ -690,8 +589,10 @@ final class GenerationOptions implements \Stringable
      *
      * Commands are being split apart, so a given flag exists on some of them and
      * not others; option() on an undeclared name throws InvalidArgumentException.
+     *
+     * @psalm-param '1'|'yaml'|null|true $default
      */
-    private static function opt(Command $command, string $name, mixed $default = null): mixed
+    private static function opt(Command $command, string $name, string|true|null $default = null): mixed
     {
         if (! $command->hasOption($name)) {
             return $default;
@@ -710,7 +611,7 @@ final class GenerationOptions implements \Stringable
      * under anvil.* and laravel-anvil.*, and different parts of the package have
      * historically read one or the other.
      */
-    private static function cfg(string $key, mixed $default = null): mixed
+    private static function cfg(string $key, array|string|bool|null $default = null): mixed
     {
         foreach (["anvil.{$key}", "laravel-anvil.{$key}"] as $candidate) {
             $value = config($candidate);

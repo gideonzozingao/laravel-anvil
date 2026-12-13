@@ -25,6 +25,7 @@ final readonly class SchemaChange implements \Stringable
         return $this->severity === self::BREAKING;
     }
 
+    #[\Override]
     public function __toString(): string
     {
         $marker = match ($this->severity) {

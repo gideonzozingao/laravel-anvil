@@ -41,7 +41,9 @@ final readonly class FrontendScaffold
     /**
      * Required components that are not on disk.
      *
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return list<string>
      */
     public function missing(): array
     {
@@ -51,21 +53,9 @@ final readonly class FrontendScaffold
         ));
     }
 
-    public function isGenerated(): bool
-    {
-        return $this->missing() === [];
-    }
-
     /**
-     * Whether the token stylesheet exists. Separate from the components
-     * because an application may legitimately hand-maintain its own CSS while
-     * still using the generated Blade primitives.
+     * @psalm-return non-empty-string
      */
-    public function hasTokens(string $cssPath): bool
-    {
-        return is_file($cssPath.'/anvil-tokens.css');
-    }
-
     public function message(): string
     {
         $missing = $this->missing();

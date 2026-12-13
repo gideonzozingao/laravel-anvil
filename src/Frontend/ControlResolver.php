@@ -145,42 +145,6 @@ final class ControlResolver
         );
     }
 
-    public function defaultBinding(): BindingMode
-    {
-        return $this->defaultBinding;
-    }
-
-    /**
-     * True when the column should not appear in a generated form at all.
-     */
-    public function isOmitted(ColumnShape $column): bool
-    {
-        return in_array(strtolower($column->name), array_map(strtolower(...), $this->omitted), true);
-    }
-
-    /**
-     * Resolve a column to its control and the tokens that render it.
-     *
-     * @param  string  $bindingPath  the property path, e.g. 'form.email'
-     * @param  BindingMode|null  $binding  pass explicitly from the calling
-     *                                     generator; omitting it falls back to
-     *                                     the configured default, which is
-     *                                     only correct when one generator is
-     *                                     running
-     */
-    public function resolve(
-        ColumnShape $column,
-        string $bindingPath,
-        ?BindingMode $binding = null,
-    ): ControlDefinition {
-        $stub = $this->stubFor($column);
-
-        return new ControlDefinition(
-            $stub,
-            $this->tokensFor($stub, $column, $bindingPath, $binding ?? $this->defaultBinding),
-        );
-    }
-
     private function stubFor(ColumnShape $column): string
     {
         // Relation and enum both outrank the base type: a foreign key is an
@@ -237,7 +201,9 @@ final class ControlResolver
     }
 
     /**
-     * @return array<string, string>
+     * @return string[]
+     *
+     * @psalm-return array{FIELD_NAME: string, FIELD_LABEL: string, BINDING: string, REQUIRED_ATTR: string, HINT_ATTR: string, HINT_PROP: string, ...<string, string>}
      */
     private function tokensFor(
         string $stub,
@@ -264,7 +230,9 @@ final class ControlResolver
     }
 
     /**
-     * @return array<string, string>
+     * @return string[]
+     *
+     * @psalm-return array<never, never>|array{INPUT_TYPE: string, MAXLENGTH_ATTR: lowercase-string, AUTOCOMPLETE_ATTR: string}|array{MIN_ATTR: string, MAX_ATTR: string}|array{OPTIONS_EXPRESSION: non-falsy-string, PLACEHOLDER: non-falsy-string, RELATED_TABLE: string, RELATED_COLUMN: string}|array{OPTIONS_EXPRESSION: string, PLACEHOLDER: non-falsy-string}|array{PRECISION: decimal-int-string, SCALE: decimal-int-string}|array{ROWS: string, MAXLENGTH_ATTR: lowercase-string}
      */
     private function stubSpecificTokens(string $stub, ColumnShape $column): array
     {
@@ -309,7 +277,9 @@ final class ControlResolver
     }
 
     /**
-     * @return array{type: string, autocomplete: string}
+     * @return string[]
+     *
+     * @psalm-return array{type: 'email', autocomplete: 'email'}|array{type: 'password', autocomplete: 'new-password'}|array{type: 'tel', autocomplete: 'tel'}|array{type: 'text', autocomplete: ''}|array{type: 'url', autocomplete: 'url'}
      */
     private function inputTypeFor(ColumnShape $column): array
     {
@@ -356,6 +326,8 @@ final class ControlResolver
      * Emits a literal `=>`: this lands inside a bound Blade attribute
      * (:options="[...]") which is parsed as PHP, so an HTML entity here is a
      * parse error at render time.
+     *
+     * @psalm-return non-falsy-string
      */
     private function enumOptionsExpression(ColumnShape $column): string
     {
@@ -369,6 +341,9 @@ final class ControlResolver
         return '['.implode(', ', $pairs).']';
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     private function optionsPropertyName(ColumnShape $column): string
     {
         $base = (string) preg_replace('/_id$/', '', $column->name);

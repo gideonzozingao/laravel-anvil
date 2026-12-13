@@ -30,7 +30,9 @@ trait WritesVersionedFiles
      * Write a generated class, honouring force / backup / dry-run.
      *
      * @param  callable(): string  $content  built lazily, so a skip costs nothing
-     * @return array<string, string>
+     * @return string[]
+     *
+     * @psalm-return array{type: string, name: string, path: non-empty-string, status: 'skipped', reason: 'already exists'|'exists (never overwritten)'}|array{type: string, name: string, path: string, status: 'dry-run', action: 'would create'|'would overwrite'}|array{type: string, name: string, path: string, status: 'failed', reason: 'could not write file'}|array{type: string, name: string, path: string, status: 'success', action: 'created'|'overwritten'}
      */
     protected function writeClass(
         string $type,

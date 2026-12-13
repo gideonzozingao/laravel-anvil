@@ -34,12 +34,20 @@ final class GateGenerator implements Generator
         return $options->gates ?? false;
     }
 
+    /**
+     * @psalm-return 'Gate'
+     */
     #[\Override]
     public function getName(): string
     {
         return 'Gate';
     }
 
+    /**
+     * @return string[]
+     *
+     * @psalm-return array{type: string, name: non-falsy-string, status: 'dry-run'|'success'}
+     */
     #[\Override]
     public function generate(ModelMetadata $meta, GenerationOptions $options): array
     {
@@ -74,6 +82,9 @@ final class GateGenerator implements Generator
         }
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     protected function buildGateBlock(ModelMetadata $meta, GenerationOptions $options): string
     {
         $model = $meta->model;

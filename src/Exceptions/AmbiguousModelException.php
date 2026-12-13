@@ -11,7 +11,7 @@ use RuntimeException;
  * did not say which one it meant. Silently picking the first match is how a
  * cross-schema build ends up wired to the wrong model.
  */
-class AmbiguousModelException extends RuntimeException
+final class AmbiguousModelException extends RuntimeException
 {
     /**
      * @param  array<int, string>  $candidates  FQCNs that matched

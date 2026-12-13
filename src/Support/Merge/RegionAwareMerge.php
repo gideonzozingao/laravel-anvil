@@ -75,7 +75,9 @@ final readonly class RegionAwareMerge
      * above it of (lines restored - 1).
      *
      * @param  array<string, string>  $regions
-     * @return list<int>
+     * @return (float|int)[]
+     *
+     * @psalm-return list<float|int>
      */
     private function remapConflictLines(MergeResult $result, array $regions): array
     {
@@ -103,7 +105,7 @@ final readonly class RegionAwareMerge
         }
 
         return array_values(array_map(
-            static fn (int $line): int => $map[$line] ?? $line,
+            static fn (int $line): int|float => $map[$line] ?? $line,
             $result->conflictLines,
         ));
     }

@@ -80,6 +80,8 @@ final readonly class EnumColumn
      * enum: "1" and "active" cannot share an int backing.
      *
      * @param  list<string>  $values
+     *
+     * @psalm-return 'int'|'string'
      */
     private static function backingFor(array $values): string
     {
@@ -140,6 +142,9 @@ final readonly class EnumColumn
         return $cases;
     }
 
+    /**
+     * @psalm-return non-empty-string
+     */
     private static function caseName(string $value, string $backing): string
     {
         if ($backing === 'int') {
@@ -165,6 +170,9 @@ final readonly class EnumColumn
         return $name;
     }
 
+    /**
+     * @psalm-return non-empty-string|null
+     */
     private static function normaliseDefault(mixed $default): ?string
     {
         if ($default === null || ! is_scalar($default)) {
@@ -189,20 +197,9 @@ final readonly class EnumColumn
     // Accessors
     // -----------------------------------------------------------------------
 
-    /** @return list<string> */
-    public function values(): array
-    {
-        return array_keys($this->cases);
-    }
-
     public function namespace(): string
     {
         return trim((string) config('anvil.enums.namespace', 'App\\Enums'), '\\');
-    }
-
-    public function fqcn(): string
-    {
-        return $this->namespace().'\\'.$this->enumName;
     }
 
     public function path(): string
@@ -226,11 +223,5 @@ final readonly class EnumColumn
     public function label(string $value): string
     {
         return Str::headline(str_replace('-', ' ', $value));
-    }
-
-    /** `'draft','active'` — for an `in:` rule or a spec enum list. */
-    public function valueList(string $separator = ','): string
-    {
-        return implode($separator, $this->values());
     }
 }

@@ -41,7 +41,10 @@ final readonly class SyncOptions
     public static function fromArray(array $input): self
     {
         $get = static function (string $key, mixed $default = null) use ($input): mixed {
-            $normalised = static fn (string $k): string => strtolower(str_replace(['-', '_'], '', $k));
+            $normalised = /**
+             * @return lowercase-string
+             */
+            static fn (string $k): string => strtolower(str_replace(['-', '_'], '', $k));
             $target = $normalised($key);
 
             foreach ($input as $candidate => $value) {
@@ -94,7 +97,7 @@ final readonly class SyncOptions
         return ! $this->check && ! $this->dryRun;
     }
 
-    public function preservesAnnotations(): bool
+    public function preservesAnnotations(): true
     {
         return true;
     }
@@ -130,23 +133,9 @@ final readonly class SyncOptions
         return strcasecmp($this->version, $version) === 0;
     }
 
-    public function withRoots(array $roots): self
-    {
-        return new self(
-            $this->models,
-            $this->version,
-            $this->only,
-            $this->check,
-            $this->dryRun,
-            $this->diff,
-            $this->adopt,
-            $this->prune,
-            $this->quiet,
-            $this->breakingOnly,
-            self::normaliseRoots($roots),
-        );
-    }
-
+    /**
+     * @psalm-return non-empty-lowercase-string
+     */
     private static function normaliseVersion(string $version): string
     {
         $version = strtolower(trim($version));
@@ -155,7 +144,9 @@ final readonly class SyncOptions
     }
 
     /**
-     * @return list<array{path: string, kind: string}>
+     * @return string[][]
+     *
+     * @psalm-return list<array{path: string, kind: 'request'|'response'}>
      */
     private static function normaliseRoots(mixed $roots): array
     {

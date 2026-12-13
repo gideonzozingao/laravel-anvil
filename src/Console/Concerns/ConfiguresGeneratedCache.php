@@ -148,6 +148,9 @@ trait ConfiguresGeneratedCache
         return null;
     }
 
+    /**
+     * @psalm-return non-empty-string|null
+     */
     private function validateTtlSpec(string $spec, string $flag): ?string
     {
         if ($spec === '') {
@@ -251,7 +254,9 @@ trait ConfiguresGeneratedCache
      * with flag defaults — the same discipline versionProfileValues() already
      * applies to the per-version profile.
      *
-     * @return array<string, mixed>
+     * @return ((array|int)[]|bool|float|int|string)[]
+     *
+     * @psalm-return array{'cache.enabled': false}|array{'cache.enabled'?: true, 'cache.ttl'?: array{single: int, list: int, aggregate: int, reference: int, ...<string, int>}, 'cache.store'?: non-empty-string, 'cache.scope'?: non-empty-lowercase-string, 'cache.stale_while_revalidate'?: int, 'cache.jitter'?: float, 'cache.allow_bypass'?: true, 'cache.default_profile'?: non-empty-lowercase-string, 'cache.models'?: array{'App\\Models\\Category': array{profile: mixed|string, ...<string, mixed>}, 'App\\Models\\PriceHistory': array{enabled: bool|mixed, ...<string, mixed>}, ...<string, array<string, mixed>>}, 'cache.http': true, 'openapi.document_http_cache': true}|array{'cache.enabled'?: true, 'cache.ttl'?: array{single: int, list: int, aggregate: int, reference: int, ...<string, int>}, 'cache.store'?: non-empty-string, 'cache.scope'?: non-empty-lowercase-string, 'cache.stale_while_revalidate'?: int, 'cache.jitter'?: float, 'cache.allow_bypass'?: true, 'cache.default_profile'?: non-empty-lowercase-string, 'cache.models'?: array{'App\\Models\\Category': array{profile: mixed|string, ...<string, mixed>}, 'App\\Models\\PriceHistory': array{enabled: bool|mixed, ...<string, mixed>}, ...<string, array<string, mixed>>}}
      */
     protected function cacheRuntimeConfig(): array
     {
@@ -325,7 +330,9 @@ trait ConfiguresGeneratedCache
      * The runtime config above is the reliable channel — these are the belt to
      * its braces, exactly as the openApi flags are handled.
      *
-     * @return array<string, mixed>
+     * @return (bool|int[])[]
+     *
+     * @psalm-return array<never, never>|array{cache: bool, httpCache: bool, cacheTtl: array<string, int>}
      */
     protected function cacheOptionPayload(): array
     {
@@ -362,7 +369,9 @@ trait ConfiguresGeneratedCache
     /**
      * TTL overrides from the flag only.
      *
-     * @return array<string, int>
+     * @return int[]
+     *
+     * @psalm-return array<lowercase-string, int>
      */
     private function resolvedTtlMap(): array
     {
@@ -397,7 +406,9 @@ trait ConfiguresGeneratedCache
     /**
      * The TTLs that will actually apply — flag over config over built-in default.
      *
-     * @return array<string, int>
+     * @return int[]
+     *
+     * @psalm-return array{reference: int, aggregate: int, list: int, single: int}
      */
     protected function effectiveTtlMap(): array
     {
@@ -428,7 +439,9 @@ trait ConfiguresGeneratedCache
      * class_basename() when looking up, so "Category" matches
      * App\Models\Category without the operator typing the FQCN.
      *
-     * @return array<string, array<string, mixed>>
+     * @return (bool|int[]|string)[][]
+     *
+     * @psalm-return array<string, array{enabled: bool}|array{profile: string}|array{ttl: array<string, int>}>
      */
     private function resolvedModelOverrides(): array
     {
@@ -455,7 +468,11 @@ trait ConfiguresGeneratedCache
         return $overrides;
     }
 
-    /** @return array<string, int> */
+    /**
+     * @return int[]
+     *
+     * @psalm-return array<lowercase-string, int>
+     */
     private function parseTtlPairs(string $spec): array
     {
         if (ctype_digit($spec)) {
@@ -485,7 +502,9 @@ trait ConfiguresGeneratedCache
     /**
      * Rows for the command's summary table.
      *
-     * @return list<array{0: string, 1: string}>
+     * @return string[][]
+     *
+     * @psalm-return list{0?: list{'Query cache', non-empty-string}, 1?: list{'Cache TTLs', non-empty-string}, 2?: list{'Revalidation', non-empty-string}, 3?: list{'Cache overrides', non-falsy-string}|list{'HTTP cache', 'ETag + If-None-Match, 304 documented in the spec'|'not emitted (pass --etag)'}, 4?: list{'HTTP cache', 'ETag + If-None-Match, 304 documented in the spec'|'not emitted (pass --etag)'}|list{'⚠ Isolation', 'scope=none — cached results are shared across all callers'}, 5?: list{'⚠ Isolation', 'scope=none — cached results are shared across all callers'}}
      */
     protected function cacheSummaryRows(): array
     {
@@ -520,10 +539,16 @@ trait ConfiguresGeneratedCache
 
         if (($overrides = $this->resolvedModelOverrides()) !== []) {
             $rows[] = ['Cache overrides', implode(', ', array_map(
+                /**
+                 * @psalm-return non-falsy-string
+                 */
                 static fn (string $model, array $config): string => $model.' → '.match (true) {
                     ($config['enabled'] ?? true) === false => 'off',
                     isset($config['profile']) => (string) $config['profile'],
                     default => implode('/', array_map(
+                        /**
+                         * @psalm-return non-falsy-string
+                         */
                         static fn (string $k, int $v): string => "{$k}:{$v}s",
                         array_keys($config['ttl'] ?? []),
                         array_values($config['ttl'] ?? []),

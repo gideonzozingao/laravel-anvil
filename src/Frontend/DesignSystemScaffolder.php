@@ -45,14 +45,6 @@ final class DesignSystemScaffolder
     ) {}
 
     /**
-     * @param  callable(string): void  $callback
-     */
-    public function onOutput(callable $callback): void
-    {
-        $this->onOutput = $callback;
-    }
-
-    /**
      * @param  array<string, string>  $tokens  e.g. ['APP_NAME' => 'Acme']
      * @return bool false when any file failed to write
      */
@@ -77,7 +69,9 @@ final class DesignSystemScaffolder
     }
 
     /**
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return non-empty-list<string>
      */
     public function componentStubs(): array
     {

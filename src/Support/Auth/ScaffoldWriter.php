@@ -132,12 +132,6 @@ final class ScaffoldWriter
         }
     }
 
-    /** Record something that is not a file — a warning, a deferred step. */
-    public function note(string $type, string $name, string $status, string $reason): void
-    {
-        $this->record($type, $name, $status, $reason);
-    }
-
     /**
      * @return list<array{type: string, name: string, status: string, reason?: string, path?: string}>
      */

@@ -40,7 +40,7 @@ final readonly class TargetDiscovery
                     continue;
                 }
 
-                $kind = $root['kind'];
+                $root['kind'];
 
                 // A resource living under a Requests root (or vice versa) is a
                 // misfile, not a reason to read it with the wrong reader.
@@ -88,7 +88,9 @@ final readonly class TargetDiscovery
      *
      * @param  list<SyncTarget>  $targets
      * @param  array<string, string>  $resolved  component => class
-     * @return array<string, list<string>>
+     * @return string[][]
+     *
+     * @psalm-return array<string, list{string, string, ...<string>}>
      */
     public static function collisions(array $targets, array $resolved): array
     {
@@ -135,6 +137,8 @@ final readonly class TargetDiscovery
 
     /**
      * API version from the namespace or path (`...\Resources\V7\X` -> `v7`).
+     *
+     * @return lowercase-string|null
      */
     public static function versionFor(string $class, string $file): ?string
     {

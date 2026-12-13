@@ -124,13 +124,16 @@ final class ReservedNames
      * Turn a schema name into a legal StudlyCase namespace segment, or null when
      * there is nothing to add.
      *
-     *   "billing"      → "Billing"
-     *   "members-db"   → "MembersDb"
-     *   "public"       → "PublicSchema"   (reserved word)
-     *   "2024_archive" → "Schema2024Archive"  (cannot start with a digit)
+     * "billing"      → "Billing"
+     * "members-db"   → "MembersDb"
+     * "public"       → "PublicSchema"   (reserved word)
+     * "2024_archive" → "Schema2024Archive"  (cannot start with a digit)
      *
      * Callers are responsible for deciding *whether* to qualify at all — pass
      * the default schema through isDefaultSchema() first.
+     *
+     *
+     * @psalm-return non-empty-string|null
      */
     public static function namespaceSegment(?string $schema): ?string
     {

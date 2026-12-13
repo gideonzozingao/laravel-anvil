@@ -58,10 +58,4 @@ final readonly class TokenMap
 
         return strtr($template, $this->scalars + $resolved);
     }
-
-    /** Resolve scalars in a standalone string, for values built outside a template. */
-    public function scalar(string $value): string
-    {
-        return strtr($value, $this->scalars);
-    }
 }

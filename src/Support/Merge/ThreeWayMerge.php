@@ -35,66 +35,11 @@ final readonly class ThreeWayMerge
      */
     private const int MAX_CELLS = 4_000_000;
 
-    public function __construct(
-        private string $localLabel = 'your changes',
-        private string $remoteLabel = 'anvil',
-    ) {}
-
-    public function merge(string $base, string $local, string $remote): MergeResult
-    {
-        if ($local === $remote) {
-            return MergeResult::clean($local);
-        }
-
-        if ($base === $local) {
-            return MergeResult::clean($remote);
-        }
-
-        if ($base === $remote) {
-            return MergeResult::clean($local);
-        }
-
-        $eol = $this->detectEol($local);
-
-        $b = $this->split($base);
-        $l = $this->split($local);
-        $r = $this->split($remote);
-
-        try {
-            $chunks = $this->chunk($b, $l, $r);
-        } catch (\LengthException) {
-            return $this->degraded($l, $r, $eol);
-        }
-
-        $out = [];
-        $conflicts = [];
-
-        foreach ($chunks as $chunk) {
-            if ($chunk->stable) {
-                array_push($out, ...$chunk->base);
-
-                continue;
-            }
-
-            $resolved = $this->resolve($chunk);
-
-            if ($resolved !== null) {
-                array_push($out, ...$resolved);
-
-                continue;
-            }
-
-            $conflicts[] = count($out) + 1;
-            $out[] = '<<<<<<< '.$this->localLabel;
-            array_push($out, ...$chunk->local);
-            $out[] = '=======';
-            array_push($out, ...$chunk->remote);
-            $out[] = '>>>>>>> '.$this->remoteLabel;
-        }
-
-        return new MergeResult(implode($eol, $out), $conflicts);
-    }
-
+    /**
+     * @return null|string[]
+     *
+     * @psalm-return list<string>|null
+     */
     private function resolve(MergeChunk $chunk): ?array
     {
         if ($chunk->local === $chunk->remote) {
@@ -112,6 +57,11 @@ final readonly class ThreeWayMerge
         return null;
     }
 
+    /**
+     * @return MergeChunk[]
+     *
+     * @psalm-return list<MergeChunk>
+     */
     private function chunk(array $base, array $local, array $remote): array
     {
         $lm = $this->matches($base, $local);
@@ -332,6 +282,11 @@ final readonly class ThreeWayMerge
         return array_reverse($result);
     }
 
+    /**
+     * @return int[]
+     *
+     * @psalm-return array<int<0, max>, int<0, max>>
+     */
     private function lcs(array $a, array $b): array
     {
         $n = count($a);
@@ -380,6 +335,11 @@ final readonly class ThreeWayMerge
         return new MergeResult(implode($eol, $out), [1], degraded: true);
     }
 
+    /**
+     * @return string[]
+     *
+     * @psalm-return list<string>
+     */
     private function split(string $text): array
     {
         if ($text === '') {

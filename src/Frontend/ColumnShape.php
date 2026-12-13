@@ -103,9 +103,11 @@ final readonly class ColumnShape
      * 'character varying(255)'      -> length 255
      * 'numeric(12,2)'               -> precision 12, scale 2
      * 'timestamp(3) with time zone' -> nothing; a datetime precision is not a
-     *                                  control constraint
+     * control constraint
      *
-     * @return array{length: int|null, precision: int|null, scale: int|null}
+     * @return (int|null)[]
+     *
+     * @psalm-return array{length: int|null, precision: null, scale: null}|array{length: null, precision: int, scale: int}
      */
     private static function parseModifier(string $type): array
     {
@@ -135,7 +137,8 @@ final readonly class ColumnShape
 
     /**
      * @param  array<string, mixed>  $values
-     * @return array<string, mixed>
+     *
+     * @psalm-return array<lowercase-string, mixed>
      */
     private static function normaliseKeys(array $values): array
     {

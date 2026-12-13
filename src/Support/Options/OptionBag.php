@@ -47,7 +47,6 @@ abstract readonly class OptionBag
             $index[self::normalise($parameter->getName())] = $parameter->getName();
         }
 
-        $arguments = [];
         $unknown = [];
 
         foreach ($values as $key => $value) {
@@ -104,7 +103,9 @@ abstract readonly class OptionBag
     }
 
     /**
-     * @return array<string, mixed>
+     * @return (array|mixed)[]
+     *
+     * @psalm-return array<non-empty-string, array<string, mixed>|mixed>
      */
     public function toArray(): array
     {
@@ -134,10 +135,17 @@ abstract readonly class OptionBag
         return static::fromArray([...$this->toArray(), ...$changes]);
     }
 
-    /** @return list<string> Valid key names, for error messages and docs. */
+    /**
+     * @return string[] Valid key names, for error messages and docs.
+     *
+     * @psalm-return list<non-empty-string>
+     */
     public static function keys(): array
     {
         return array_map(
+            /**
+             * @psalm-return non-empty-string
+             */
             static fn (\ReflectionParameter $p): string => $p->getName(),
             self::parameters(),
         );
@@ -155,6 +163,9 @@ abstract readonly class OptionBag
         return $constructor?->getParameters() ?? [];
     }
 
+    /**
+     * @return lowercase-string
+     */
     private static function normalise(string $key): string
     {
         return strtolower((string) preg_replace('/[^a-z0-9]/i', '', $key));
@@ -215,6 +226,8 @@ abstract readonly class OptionBag
     /**
      * @param  list<string>  $unknown
      * @param  list<string>  $valid
+     *
+     * @psalm-return non-empty-string
      */
     private static function unknownKeyMessage(array $unknown, array $valid): string
     {

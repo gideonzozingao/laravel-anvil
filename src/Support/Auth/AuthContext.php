@@ -177,6 +177,8 @@ final readonly class AuthContext
      * The previous implementation did substr($ns, strlen('App\\')) with no
      * prefix check, so --namespace=Domain\Auth silently produced "in/Auth".
      * validate() rejects that up front; this method can then assume the prefix.
+     *
+     * @psalm-return '/home/gzozingao/workspace/projects/onzaec-digitals/opensource-projects/laravel-anvil/vendor/orchestra/testbench-core/laravel/app'
      */
     public function componentPath(string $class): string
     {
@@ -185,6 +187,9 @@ final readonly class AuthContext
         return app_path(trim(str_replace('\\', '/', $relative), '/').'/'.$class.'.php');
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     public function appNamespace(): string
     {
         // Container-resolved so a renamed application namespace still works.
@@ -200,6 +205,9 @@ final readonly class AuthContext
      *
      * Called by the command before anything is written — a generator that emits
      * files to a path it guessed wrong is worse than one that refuses.
+     *
+     *
+     * @psalm-return non-empty-string|null
      */
     public function validate(): ?string
     {

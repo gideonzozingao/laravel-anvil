@@ -40,12 +40,20 @@ final class ApiResourceGenerator implements Generator
         return $options->api;
     }
 
+    /**
+     * @psalm-return 'ApiResource'
+     */
     #[\Override]
     public function getName(): string
     {
         return 'ApiResource';
     }
 
+    /**
+     * @return string[][]
+     *
+     * @psalm-return list{array<string, string>, array<string, string>, array<string, string>}
+     */
     #[\Override]
     public function generate(ModelMetadata $meta, GenerationOptions $options): array
     {
@@ -82,6 +90,9 @@ final class ApiResourceGenerator implements Generator
     // Base resource
     // -----------------------------------------------------------------------
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     protected function buildBaseResource(ApiVersionProfile $profile): string
     {
         $namespace = $profile->resourceNamespace();
@@ -163,6 +174,9 @@ PHP;
     // Model resource
     // -----------------------------------------------------------------------
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     protected function buildResource(ModelMetadata $meta, ApiVersionProfile $profile, GenerationOptions $options): string
     {
         $namespace = $profile->resourceNamespace();
@@ -183,6 +197,9 @@ PHP;
 
         $outboundBlock = $this->renderMap($outbound, ' => ');
         $hiddenBlock = implode('', array_map(
+            /**
+             * @psalm-return non-empty-string
+             */
             static fn (string $name): string => sprintf("        '%s',\n", $name),
             $hidden,
         ));
@@ -320,6 +337,9 @@ PHP;
     // Collection
     // -----------------------------------------------------------------------
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     protected function buildCollection(ModelMetadata $meta, ApiVersionProfile $profile): string
     {
         $namespace = $profile->resourceNamespace();
@@ -372,6 +392,9 @@ PHP;
         PHP;
     }
 
+    /**
+     * @psalm-return non-empty-string
+     */
     protected function paginationMetaKeys(ApiVersionProfile $profile): string
     {
         $map = $profile->outboundMap([

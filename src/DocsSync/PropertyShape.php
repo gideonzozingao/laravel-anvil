@@ -53,12 +53,6 @@ final readonly class PropertyShape
         );
     }
 
-    /** @param array<string, mixed> $schema */
-    public function withSchema(array $schema): self
-    {
-        return new self($this->name, $schema, $this->required, $this->origin, $this->unresolved, $this->expression);
-    }
-
     public function asRequired(bool $required = true): self
     {
         return new self($this->name, $this->schema, $required, $this->origin, $this->unresolved, $this->expression);

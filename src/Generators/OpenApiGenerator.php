@@ -26,12 +26,20 @@ final class OpenApiGenerator implements Generator
         return $options->openApi ?? false;
     }
 
+    /**
+     * @psalm-return 'OpenAPI'
+     */
     #[\Override]
     public function getName(): string
     {
         return 'OpenAPI';
     }
 
+    /**
+     * @return array[]
+     *
+     * @psalm-return list{0: array, 1: array, 2?: array}
+     */
     #[\Override]
     public function generate(ModelMetadata $meta, GenerationOptions $options): array
     {
@@ -68,7 +76,10 @@ final class OpenApiGenerator implements Generator
         $requiredBlock = '';
         if (! empty($required)) {
             $requiredBlock = "required:\n"
-              .implode("\n", array_map(fn ($f): string => "  - {$f}", $required))
+              .implode("\n", array_map(/**
+               * @psalm-return non-falsy-string
+               */
+                  fn ($f): string => "  - {$f}", $required))
               ."\n";
         }
 
@@ -116,6 +127,9 @@ YAML;
         return implode("\n", $lines);
     }
 
+    /**
+     * @psalm-return list<mixed>
+     */
     protected function buildRequiredList(ModelMetadata $meta): array
     {
         return array_values(array_map(
@@ -425,7 +439,9 @@ YAML;
     // -----------------------------------------------------------------------
 
     /**
-     * @return array{0: string, 1: string|null} [openapi-type, format|null]
+     * @return (null|string)[] [openapi-type, format|null]
+     *
+     * @psalm-return list{'boolean'|'object'|'string', null}|list{'integer', 'int32'|'int64'}|list{'number', 'float'}|list{'string', 'date'|'date-time'|'uuid'|null}
      */
     protected function mapColumnType(string $dbType): array
     {
@@ -491,6 +507,11 @@ YAML;
         }
     }
 
+    /**
+     * @return string[]
+     *
+     * @psalm-return array{type: string, name: string, path: string, status: string}
+     */
     protected function result(string $type, string $name, string $path, string $status): array
     {
         return compact('type', 'name', 'path', 'status');

@@ -164,7 +164,7 @@ final class FrontendInstaller
     }
 
     /** Tailwind 4: register the Vite plugin. */
-    private function wireTailwind4(): bool
+    private function wireTailwind4(): true
     {
         $relative = $this->detector->viteConfigPath();
 
@@ -244,7 +244,7 @@ final class FrontendInstaller
     }
 
     /** Tailwind 3: postcss config plus content globs covering generated Blade. */
-    private function wireTailwind3(): bool
+    private function wireTailwind3(): true
     {
         $postcssPath = $this->detector->path('postcss.config.js');
 

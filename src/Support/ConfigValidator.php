@@ -2,7 +2,7 @@
 
 namespace Zuqongtech\LaravelAnvil\Support;
 
-class ConfigValidator
+final class ConfigValidator
 {
     protected array $errors = [];
 
@@ -489,10 +489,17 @@ class ConfigValidator
 
     /**
      * Get formatted error messages
+     *
+     * @return string[]
+     *
+     * @psalm-return list<non-empty-string>
      */
     public function getFormattedErrors(): array
     {
         return array_map(
+            /**
+             * @psalm-return non-empty-string
+             */
             fn (string $key, $message): string => sprintf('[%s] %s', $key, $message),
             array_keys($this->errors),
             $this->errors
@@ -501,10 +508,17 @@ class ConfigValidator
 
     /**
      * Get formatted warning messages
+     *
+     * @return string[]
+     *
+     * @psalm-return list<non-empty-string>
      */
     public function getFormattedWarnings(): array
     {
         return array_map(
+            /**
+             * @psalm-return non-empty-string
+             */
             fn (string $key, $message): string => sprintf('[%s] %s', $key, $message),
             array_keys($this->warnings),
             $this->warnings

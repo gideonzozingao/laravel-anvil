@@ -48,6 +48,9 @@ final class SpecFiles
         return $this->directory;
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     public function rootPath(): string
     {
         return $this->directory.DIRECTORY_SEPARATOR.$this->rootFilename.'.'.$this->codec->extension();
@@ -105,16 +108,6 @@ final class SpecFiles
         }
 
         return $this->externals !== [];
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    public function paths(): array
-    {
-        $paths = $this->root()['paths'] ?? [];
-
-        return is_array($paths) ? $paths : [];
     }
 
     /**
@@ -267,7 +260,9 @@ final class SpecFiles
 
     /**
      * @param  array<string, mixed>  $schema
-     * @return array{file: string, pointer: string}|null
+     * @return null|string[]
+     *
+     * @psalm-return array{file: non-empty-string, pointer: string}|null
      */
     private function externalTarget(array $schema): ?array
     {

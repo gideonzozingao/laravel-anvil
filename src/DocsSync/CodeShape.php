@@ -90,12 +90,6 @@ final readonly class CodeShape
     }
 
     /** @return list<string> */
-    public function propertyNames(): array
-    {
-        return array_keys($this->properties);
-    }
-
-    /** @return list<string> */
     public function unresolvedNames(): array
     {
         $names = [];
@@ -107,47 +101,5 @@ final readonly class CodeShape
         }
 
         return $names;
-    }
-
-    /**
-     * The structural half of an OpenAPI object schema. Prose is not this
-     * object's business; SpecMerger layers the spec's own prose back on top.
-     *
-     * @return array<string, mixed>
-     */
-    public function toObjectSchema(): array
-    {
-        $properties = [];
-
-        foreach ($this->properties as $name => $property) {
-            $properties[$name] = $property->toSpecFragment();
-        }
-
-        $schema = ['type' => 'object', 'properties' => $properties];
-
-        if ($required = $this->requiredNames()) {
-            $schema['required'] = $required;
-        }
-
-        return $schema;
-    }
-
-    public function withFingerprint(string $fingerprint): self
-    {
-        return new self($this->component, $this->kind, $this->properties, $this->source, $this->partial, $this->notes, $fingerprint);
-    }
-
-    /** @param list<string> $notes */
-    public function withNotes(array $notes, ?bool $partial = null): self
-    {
-        return new self(
-            $this->component,
-            $this->kind,
-            $this->properties,
-            $this->source,
-            $partial ?? $this->partial,
-            array_values(array_unique([...$this->notes, ...$notes])),
-            $this->fingerprint,
-        );
     }
 }

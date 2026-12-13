@@ -44,6 +44,8 @@ final readonly class StubLocator
 
     /**
      * @param  string  $relative  e.g. 'controls/decimal.blade.php.stub'
+     *
+     * @psalm-return non-empty-string
      */
     public function path(string $relative): string
     {
@@ -64,7 +66,7 @@ final readonly class StubLocator
         ));
     }
 
-    public function contents(string $relative): string
+    public function contents(string $relative): string|false
     {
         $path = $this->path($relative);
         $contents = file_get_contents($path);
@@ -72,13 +74,6 @@ final readonly class StubLocator
         throw_if($contents === false, RuntimeException::class, "Frontend stub [{$path}] could not be read.");
 
         return $contents;
-    }
-
-    public function has(string $relative): bool
-    {
-        $relative = ltrim($relative, '/\\');
-
-        return array_any($this->roots, fn ($root): bool => is_file($root.DIRECTORY_SEPARATOR.$relative));
     }
 
     /**

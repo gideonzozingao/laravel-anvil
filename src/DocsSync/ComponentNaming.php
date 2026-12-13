@@ -45,7 +45,9 @@ final readonly class ComponentNaming
      * Ordered component-name candidates. First existing wins; first overall is the
      * name used when the component must be created.
      *
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return non-empty-list<non-falsy-string>
      */
     public function candidatesFor(string $class, string $kind): array
     {
@@ -79,6 +81,9 @@ final readonly class ComponentNaming
         ])));
     }
 
+    /**
+     * @psalm-return non-empty-string|null
+     */
     private function override(string $class, string $short): ?string
     {
         foreach ([$class, ltrim($class, '\\'), $short] as $key) {

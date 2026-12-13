@@ -46,7 +46,9 @@ final readonly class TargetOptions extends OptionBag
      * --schema option accepts, and the coercion was previously duplicated in
      * GenerationOptions and in the pipeline.
      *
-     * @return list<string>|null null means the connection's default schema
+     * @return null|string[] null means the connection's default schema
+     *
+     * @psalm-return list<non-empty-string>|null
      */
     public function schemaSelection(): ?array
     {

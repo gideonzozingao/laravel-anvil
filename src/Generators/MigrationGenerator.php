@@ -44,12 +44,20 @@ final class MigrationGenerator implements Generator
         return $options->migrations ?? false;
     }
 
+    /**
+     * @psalm-return 'Migration'
+     */
     #[\Override]
     public function getName(): string
     {
         return 'Migration';
     }
 
+    /**
+     * @return string[]
+     *
+     * @psalm-return array{type: string, name: non-falsy-string, path: '/home/gzozingao/workspace/projects/onzaec-digitals/opensource-projects/laravel-anvil/vendor/orchestra/testbench-core/laravel/database', status: 'success'}|array{type: string, name: non-falsy-string, path: non-empty-string, status: 'skipped', reason: 'migration already exists'}
+     */
     #[\Override]
     public function generate(ModelMetadata $meta, GenerationOptions $options): array
     {
@@ -87,6 +95,9 @@ final class MigrationGenerator implements Generator
         ];
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     protected function buildMigration(ModelMetadata $meta): string
     {
         $table = $meta->table;
@@ -166,7 +177,10 @@ final class MigrationGenerator implements Generator
         return implode("\n", $lines);
     }
 
-    protected function buildPrimaryKeyLine(string $name, array $col): ?string
+    /**
+     * @psalm-return non-falsy-string
+     */
+    protected function buildPrimaryKeyLine(string $name, array $col): string
     {
         $type = strtolower(preg_replace('/\(.*\)/', '', $col['type'] ?? 'bigint'));
 
@@ -185,7 +199,10 @@ final class MigrationGenerator implements Generator
         return "\$table->unsignedBigInteger('{$name}')->primary();";
     }
 
-    protected function buildColumnLine(string $name, array $col, array $pkCols): ?string
+    /**
+     * @psalm-return non-falsy-string
+     */
+    protected function buildColumnLine(string $name, array $col, array $pkCols): string
     {
         $raw = $col['type'] ?? 'varchar(255)';
         $type = strtolower(preg_replace('/\(.*\)/', '', $raw));
@@ -245,10 +262,16 @@ final class MigrationGenerator implements Generator
         };
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     protected function enumBlueprint(string $name, string $raw): string
     {
         if (preg_match("/enum\('(.+?)'\)/i", $raw, $m)) {
             $values = array_map(
+                /**
+                 * @psalm-return non-falsy-string
+                 */
                 fn ($v): string => "'".trim($v)."'",
                 explode("','", $m[1])
             );
@@ -281,7 +304,10 @@ final class MigrationGenerator implements Generator
                 continue;
             }
 
-            $cols = array_map(fn ($c): string => "'{$c['name']}'", $index['columns']);
+            $cols = array_map(/**
+             * @psalm-return non-falsy-string
+             */
+                fn ($c): string => "'{$c['name']}'", $index['columns']);
             $colStr = count($cols) === 1 ? $cols[0] : '['.implode(', ', $cols).']';
 
             if ($index['unique']) {

@@ -79,135 +79,11 @@ final readonly class FormStateProperty
     ) {}
 
     /**
-     * @param  array<string, mixed>  $column  a row from DatabaseInspector::getColumns()
-     */
-    public static function fromColumn(array $column): self
-    {
-        $name = (string) ($column['name'] ?? '');
-        $type = strtolower((string) ($column['udt_name'] ?? $column['type'] ?? ''));
-        $nullable = (bool) ($column['nullable'] ?? true);
-        $kind = self::classify($type);
-
-        return new self(
-            $name,
-            $kind,
-            $nullable,
-            self::resolveDefault($kind, $nullable, $column['default'] ?? null),
-            self::docType($kind, $nullable),
-        );
-    }
-
-    /**
-     * Whether this column belongs on a form at all.
-     *
-     * @param  array<string, mixed>  $column
-     */
-    public static function isFormable(array $column, ?string $primaryKey = null): bool
-    {
-        $name = strtolower((string) ($column['name'] ?? ''));
-
-        if ($name === '') {
-            return false;
-        }
-
-        if (in_array($name, self::EXCLUDED, true)) {
-            return false;
-        }
-
-        // An auto-incrementing or sequence-backed key is assigned by the database.
-        if (str_contains(strtolower((string) ($column['extra'] ?? '')), 'auto_increment')) {
-            return false;
-        }
-
-        if (self::isVolatile((string) ($column['default'] ?? ''))) {
-            return false;
-        }
-
-        return $primaryKey === null || strcasecmp($name, $primaryKey) !== 0;
-    }
-
-    public function name(): string
-    {
-        return $this->column;
-    }
-
-    public function kind(): string
-    {
-        return $this->kind;
-    }
-
-    public function isNullable(): bool
-    {
-        return $this->nullable;
-    }
-
-    public function isReserved(): bool
-    {
-        return array_any(self::RESERVED, fn ($reserved): bool => strcasecmp($this->column, $reserved) === 0);
-    }
-
-    /**
-     * The default value as a PHP literal: `null`, `false`, `[]`, `'active'`, `0`.
-     */
-    public function defaultLiteral(): string
-    {
-        return match (true) {
-            $this->default === null => 'null',
-            $this->default === true => 'true',
-            $this->default === false => 'false',
-            $this->default === [] => '[]',
-            is_int($this->default) => (string) $this->default,
-            is_float($this->default) => var_export($this->default, true),
-            default => "'".str_replace(['\\', "'"], ['\\\\', "\\'"], (string) $this->default)."'",
-        };
-    }
-
-    /**
-     * The full declaration, docblock included. Never carries a PHP type.
-     */
-    public function declaration(string $indent = '    '): string
-    {
-        $lines = [];
-
-        if ($this->docType !== null) {
-            $lines[] = $indent.'/** @var '.$this->docType.' */';
-        }
-
-        $lines[] = $indent.'public $'.$this->column.' = '.$this->defaultLiteral().';';
-
-        return implode("\n", $lines);
-    }
-
-    /**
-     * How this property must be coerced on the way to the model.
-     *
-     * Livewire hands back strings for every text-ish input, so an empty numeric
-     * field arrives as "" and a NOT NULL integer column would receive it verbatim.
-     * This is the value NormalizesFormState needs.
-     *
-     * @return array{cast: string, empty_to_null: bool}
-     */
-    public function normalisation(): array
-    {
-        return [
-            'cast' => match ($this->kind) {
-                'int' => 'int',
-                'float' => 'float',
-                'bool' => 'bool',
-                'array' => 'array',
-                'date', 'datetime' => 'datetime',
-                default => 'string',
-            },
-            // "" is a valid value for a nullable text column and a validation
-            // failure for everything else, so only non-strings get collapsed.
-            'empty_to_null' => $this->kind !== 'string' || $this->nullable,
-        ];
-    }
-
-    /**
      * Validation rules implied by the column, as a starting point.
      *
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return list{'nullable'|'required', string}
      */
     public function rules(): array
     {
@@ -336,36 +212,5 @@ final readonly class FormStateProperty
         }
 
         return array_any(self::VOLATILE_DEFAULTS, fn ($needle): bool => str_starts_with($value, $needle));
-    }
-
-    /**
-     * Build the whole property block for a table, skipping what a form must not
-     * touch and reporting any column whose name collides with Livewire's API.
-     *
-     * @param  array<int, array<string, mixed>>  $columns
-     * @return array{properties: list<self>, reserved: list<string>}
-     */
-    public static function plan(array $columns, ?string $primaryKey = null): array
-    {
-        $properties = [];
-        $reserved = [];
-
-        foreach ($columns as $column) {
-            if (! is_array($column) || ! self::isFormable($column, $primaryKey)) {
-                continue;
-            }
-
-            $property = self::fromColumn($column);
-
-            if ($property->isReserved()) {
-                $reserved[] = $property->name();
-
-                continue;
-            }
-
-            $properties[] = $property;
-        }
-
-        return ['properties' => $properties, 'reserved' => $reserved];
     }
 }

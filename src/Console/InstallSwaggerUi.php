@@ -21,7 +21,7 @@ use Zuqongtech\LaravelAnvil\Support\SwaggerUiInstaller;
  * an existing node_modules copy, a direct download, and only then npm — see
  * SwaggerUiInstaller for why that order matters.
  */
-class InstallSwaggerUi extends Command
+final class InstallSwaggerUi extends Command
 {
     protected $description = 'Install the Swagger UI assets locally so the docs page does not load them from a CDN';
 
@@ -120,7 +120,9 @@ class InstallSwaggerUi extends Command
     }
 
     /**
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return list{'local', 'http', 'npm'}|list{string}
      */
     private function strategiesFor(string $source): array
     {
@@ -144,9 +146,9 @@ class InstallSwaggerUi extends Command
      */
     private function regenerateSpec(string $apiVersion): bool
     {
-        if (! $this->getApplication()?->has('anvil:forge-api')) {
+        if (! $this->getApplication()?->has('anvil:forge:api')) {
             $this->components->warn(
-                'anvil:forge-api is not registered, so the spec was not regenerated. Pass --skip-generate to '
+                'anvil:forge:api is not registered, so the spec was not regenerated. Pass --skip-generate to '
                     .'silence this.',
             );
 
@@ -154,7 +156,7 @@ class InstallSwaggerUi extends Command
         }
 
         try {
-            $status = $this->call('anvil:forge-api', [
+            $status = $this->call('anvil:forge:api', [
                 '--spec-only' => true,
                 '--api-version' => ltrim($apiVersion, 'v'),
             ]);
@@ -249,6 +251,8 @@ class InstallSwaggerUi extends Command
      * Every strategy failed. Say what was tried and what to do about it — the
      * previous behaviour was an uncaught ProcessTimedOutException, which named a
      * vendor file and a line number and nothing the operator could act on.
+     *
+     * @psalm-return 1
      */
     private function reportFailure(string $source, string $version): int
     {

@@ -36,12 +36,20 @@ final class SeederGenerator implements Generator
         return $options->seeders ?? false;
     }
 
+    /**
+     * @psalm-return 'Seeder'
+     */
     #[\Override]
     public function getName(): string
     {
         return 'Seeder';
     }
 
+    /**
+     * @return string[]
+     *
+     * @psalm-return array{type: string, name: non-falsy-string, path: '/home/gzozingao/workspace/projects/onzaec-digitals/opensource-projects/laravel-anvil/vendor/orchestra/testbench-core/laravel/database', status: 'skipped', reason: 'already exists'}|array{type: string, name: non-falsy-string, path: '/home/gzozingao/workspace/projects/onzaec-digitals/opensource-projects/laravel-anvil/vendor/orchestra/testbench-core/laravel/database', status: 'success'}
+     */
     #[\Override]
     public function generate(ModelMetadata $meta, GenerationOptions $options): array
     {
@@ -80,6 +88,9 @@ final class SeederGenerator implements Generator
         ];
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     protected function buildSeeder(ModelMetadata $meta, string $namespace): string
     {
         $model = $meta->model;

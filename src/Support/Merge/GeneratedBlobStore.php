@@ -119,6 +119,9 @@ final readonly class GeneratedBlobStore
         }
     }
 
+    /**
+     * @psalm-return non-empty-string
+     */
     public function path(string $relativePath): string
     {
         return $this->root.DIRECTORY_SEPARATOR.$this->normalise($relativePath);
@@ -132,6 +135,8 @@ final readonly class GeneratedBlobStore
      *
      * Checks path segments, not substrings: a bare `..`, `a/..` and `..\x` all
      * escape, and a substring test for `../` catches only some of them.
+     *
+     * @psalm-return non-empty-string
      */
     private function normalise(string $relativePath): string
     {

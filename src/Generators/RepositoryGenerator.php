@@ -22,16 +22,27 @@ use Zuqongtech\LaravelAnvil\Support\ProviderRegistrar;
  */
 final class RepositoryGenerator implements Generator
 {
+    #[\Override]
     public function supports(GenerationOptions $options): bool
     {
         return $options->repositories ?? false;
     }
 
+    /**
+     * @psalm-return 'Repository'
+     */
+    #[\Override]
     public function getName(): string
     {
         return 'Repository';
     }
 
+    /**
+     * @return array[]
+     *
+     * @psalm-return list{array, array, array}
+     */
+    #[\Override]
     public function generate(ModelMetadata $meta, GenerationOptions $options): array
     {
         $results = [];
@@ -47,6 +58,11 @@ final class RepositoryGenerator implements Generator
     // Interface
     // -----------------------------------------------------------------------
 
+    /**
+     * @return string[]
+     *
+     * @psalm-return array{type: non-falsy-string, name: non-falsy-string, path: non-falsy-string, status: 'skipped', reason: 'already exists'}|array{type: non-falsy-string, name: non-falsy-string, path: non-falsy-string, status: 'success'}
+     */
     protected function generateInterface(ModelMetadata $meta, GenerationOptions $options): array
     {
         $name = $meta->model.'RepositoryInterface';
@@ -136,6 +152,11 @@ final class RepositoryGenerator implements Generator
     // Eloquent implementation
     // -----------------------------------------------------------------------
 
+    /**
+     * @return string[]
+     *
+     * @psalm-return array{type: string, name: non-falsy-string, path: '/home/gzozingao/workspace/projects/onzaec-digitals/opensource-projects/laravel-anvil/vendor/orchestra/testbench-core/laravel/app', status: 'skipped', reason: 'already exists'}|array{type: string, name: non-falsy-string, path: '/home/gzozingao/workspace/projects/onzaec-digitals/opensource-projects/laravel-anvil/vendor/orchestra/testbench-core/laravel/app', status: 'success'}
+     */
     protected function generateImplementation(ModelMetadata $meta, GenerationOptions $options): array
     {
         $name = $meta->model.'Repository';
@@ -243,6 +264,11 @@ final class RepositoryGenerator implements Generator
     // RepositoryServiceProvider — created once, bindings appended, auto-registered
     // -----------------------------------------------------------------------
 
+    /**
+     * @return (string|string[])[]
+     *
+     * @psalm-return array{type: non-falsy-string, name: 'RepositoryServiceProvider', path: '/home/gzozingao/workspace/projects/onzaec-digitals/opensource-projects/laravel-anvil/vendor/orchestra/testbench-core/laravel/app/Providers/RepositoryServiceProvider.php', status: 'dry-run'}|array{type: non-falsy-string, name: 'RepositoryServiceProvider', path: '/home/gzozingao/workspace/projects/onzaec-digitals/opensource-projects/laravel-anvil/vendor/orchestra/testbench-core/laravel/app/Providers/RepositoryServiceProvider.php', status: 'success'|'updated', registration: array{status: 'disabled'}|array{target: string, status: string, path?: string, reason?: string}}
+     */
     protected function ensureServiceProvider(ModelMetadata $meta, GenerationOptions $options): array
     {
         $path = app_path('Providers/RepositoryServiceProvider.php');

@@ -36,12 +36,20 @@ final class ApiControllerGenerator implements Generator
         return $options->api;
     }
 
+    /**
+     * @psalm-return 'ApiController'
+     */
     #[\Override]
     public function getName(): string
     {
         return 'ApiController';
     }
 
+    /**
+     * @return string[][]
+     *
+     * @psalm-return list{array<string, string>, array<string, string>}
+     */
     #[\Override]
     public function generate(ModelMetadata $meta, GenerationOptions $options): array
     {
@@ -70,6 +78,9 @@ final class ApiControllerGenerator implements Generator
     // Base controller
     // -----------------------------------------------------------------------
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     protected function buildBaseController(ApiVersionProfile $profile): string
     {
         $namespace = $profile->controllerNamespace();
@@ -146,6 +157,9 @@ PHP;
     // Model controller
     // -----------------------------------------------------------------------
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     protected function buildModelController(ModelMetadata $meta, ApiVersionProfile $profile, GenerationOptions $options): string
     {
         $model = $meta->model;
@@ -250,6 +264,9 @@ class {$model}Controller extends ApiController
 PHP;
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     protected function buildSoftDeleteActions(string $model, string $variable, string $resource): string
     {
         return <<<PHP
@@ -283,7 +300,9 @@ PHP;
      * When anvil.api.versions.{v}.versioned_services is true, a thin SUBCLASS is
      * generated instead, so a version can override behaviour without forking it.
      *
-     * @return array{0: string, 1: string} [fqcn, short name]
+     * @return string[] [fqcn, short name]
+     *
+     * @psalm-return list{non-falsy-string, non-falsy-string}
      */
     protected function serviceFor(string $model, ApiVersionProfile $profile): array
     {

@@ -73,7 +73,9 @@ final class ModelAuditor
     // -----------------------------------------------------------------------
 
     /**
-     * @return list<array<string, string>>
+     * @return string[][]
+     *
+     * @psalm-return list{0?: array<string, string>}
      */
     private function auditTable(ModelMetadata $meta, string $source): array
     {
@@ -106,7 +108,9 @@ final class ModelAuditor
 
     /**
      * @param  list<string>  $columns
-     * @return list<array<string, string>>
+     * @return string[][]
+     *
+     * @psalm-return list{0?: array<string, string>}
      */
     private function auditBaseClass(ModelMetadata $meta, string $source, array $columns): array
     {
@@ -416,7 +420,9 @@ final class ModelAuditor
     }
 
     /**
-     * @return array<string, string>
+     * @return string[]
+     *
+     * @psalm-return array{severity: string, check: string, message: string, fix: string}
      */
     private function finding(string $severity, string $check, string $message, string $fix): array
     {

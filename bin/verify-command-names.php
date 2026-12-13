@@ -105,6 +105,7 @@ if ($registered === []) {
  --------------------------------------------------------------------- */
 
 $errors = [];
+$shipped = [];
 $warnings = [];
 
 foreach ($files as $file) {
@@ -118,36 +119,40 @@ foreach ($files as $file) {
         if ($id === T_CONSTANT_ENCAPSED_STRING) {
             $literal = stripcslashes(substr($text, 1, -1));
 
-            if (preg_match(NAME_SHAPE, $literal) !== 1) {
+            // A literal that IS a command name is a lookup that will fail.
+            if (preg_match(NAME_SHAPE, $literal) === 1) {
+                if ($ignore !== null && preg_match($ignore, $literal) === 1) {
+                    continue;
+                }
+
+                if (! isset($registered[$literal])) {
+                    $errors[] = [$file, $line, $literal, suggest($literal, array_keys($registered))];
+                }
+
                 continue;
             }
 
-            if ($ignore !== null && preg_match($ignore, $literal) === 1) {
-                continue;
-            }
-
-            if (! isset($registered[$literal])) {
-                $errors[] = [$file, $line, $literal, suggest($literal, array_keys($registered))];
+            // A command name INSIDE a longer literal is text somebody reads:
+            // an option description in $signature, a console line telling
+            // them what to run next, an error message, a docblock written
+            // into generated code.
+            //
+            // It never fails at runtime, so it survives every rename — and
+            // it is the copy a user actually acts on, which makes it worse
+            // than a stale comment rather than better.
+            foreach (namesIn($text, $ignore) as [$name, $at]) {
+                if (! isset($registered[$name])) {
+                    $shipped[] = [$file, $line + $at, $name, suggest($name, array_keys($registered))];
+                }
             }
 
             continue;
         }
 
         if ($id === T_COMMENT || $id === T_DOC_COMMENT) {
-            // Offset each hit so the reported line is the one the name is on,
-            // not the line the docblock opened on.
-            if (preg_match_all('/\banvil:(?!:)[a-z][a-z0-9-]*(?::[a-z][a-z0-9-]*)*/', $text, $m, PREG_OFFSET_CAPTURE) === 0) {
-                continue;
-            }
-
-            foreach ($m[0] as [$literal, $offset]) {
-                if ($ignore !== null && preg_match($ignore, $literal) === 1) {
-                    continue;
-                }
-
-                if (! isset($registered[$literal])) {
-                    $at = $line + substr_count(substr($text, 0, $offset), "\n");
-                    $warnings[] = [$file, $at, $literal, suggest($literal, array_keys($registered))];
+            foreach (namesIn($text, $ignore) as [$name, $at]) {
+                if (! isset($registered[$name])) {
+                    $warnings[] = [$file, $line + $at, $name, suggest($name, array_keys($registered))];
                 }
             }
         }
@@ -169,25 +174,62 @@ if ($errors !== []) {
     render($errors);
 }
 
+if ($shipped !== []) {
+    echo 'STALE NAME IN SHIPPED TEXT — users are told to run these ('.count($shipped)."):\n";
+    render($shipped);
+}
+
 if ($warnings !== []) {
     echo ($failOnComments ? 'STALE NAME IN PROSE' : 'stale name in prose (warning)')
         .' — these mislead whoever follows them ('.count($warnings)."):\n";
     render($warnings);
 }
 
-if ($errors === [] && $warnings === []) {
+if ($errors === [] && $shipped === [] && $warnings === []) {
     echo "No stale command names.\n";
 
     exit(0);
 }
 
-echo sprintf("%d error(s), %d warning(s)\n", count($errors), count($warnings));
+echo sprintf(
+    "%d error(s), %d in shipped text, %d warning(s)\n",
+    count($errors),
+    count($shipped),
+    count($warnings),
+);
 
-exit($errors !== [] || ($failOnComments && $warnings !== []) ? 1 : 0);
+exit($errors !== [] || $shipped !== [] || ($failOnComments && $warnings !== []) ? 1 : 0);
 
 /* ---------------------------------------------------------------------
  | Helpers
  --------------------------------------------------------------------- */
+
+/**
+ * Command-shaped names inside a blob of text, each with the line offset of
+ * the line it sits on relative to the start of that text.
+ *
+ * 'anvil::docs.show' is a Blade view namespace, excluded by the (?!:).
+ *
+ * @return list<array{0:string,1:int}>
+ */
+function namesIn(string $text, ?string $ignore): array
+{
+    if (preg_match_all('/\\banvil:(?!:)[a-z][a-z0-9-]*(?::[a-z][a-z0-9-]*)*/', $text, $m, PREG_OFFSET_CAPTURE) === 0) {
+        return [];
+    }
+
+    $out = [];
+
+    foreach ($m[0] as [$name, $offset]) {
+        if ($ignore !== null && preg_match($ignore, $name) === 1) {
+            continue;
+        }
+
+        $out[] = [$name, substr_count(substr($text, 0, $offset), "\n")];
+    }
+
+    return $out;
+}
 
 /**
  * @param  list<array{0:string,1:int,2:string,3:?string}>  $rows

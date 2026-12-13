@@ -59,14 +59,6 @@ final readonly class MergeOptOuts
     }
 
     /**
-     * A copy with one more rule. The original is unchanged.
-     */
-    public function with(string $pattern, string $reason): self
-    {
-        return new self($this->rules + [self::normalise($pattern) => $reason]);
-    }
-
-    /**
      * Why this path is opted out, or null when merge applies to it.
      */
     public function reason(string $relativePath): ?string
@@ -80,11 +72,6 @@ final readonly class MergeOptOuts
         }
 
         return null;
-    }
-
-    public function matches(string $relativePath): bool
-    {
-        return $this->reason($relativePath) !== null;
     }
 
     /**
@@ -112,6 +99,9 @@ final readonly class MergeOptOuts
         return ltrim($path, '/');
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     private static function regex(string $glob): string
     {
         $regex = '';

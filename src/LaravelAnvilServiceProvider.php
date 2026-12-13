@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Zuqongtech\LaravelAnvil;
 
 use Illuminate\Console\Command;
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Zuqongtech\LaravelAnvil\Console\DiffCommand;
@@ -22,7 +23,6 @@ use Zuqongtech\LaravelAnvil\Console\FrontendCommand;
 use Zuqongtech\LaravelAnvil\Console\InstallSwaggerUi;
 use Zuqongtech\LaravelAnvil\Console\PolishCommand;
 use Zuqongtech\LaravelAnvil\Frontend\ControlResolver;
-use Zuqongtech\LaravelAnvil\Frontend\DesignSystemScaffolder;
 use Zuqongtech\LaravelAnvil\Frontend\FrontendScaffold;
 use Zuqongtech\LaravelAnvil\Frontend\StubLocator;
 use Zuqongtech\LaravelAnvil\Generators\ApiControllerGenerator;
@@ -61,6 +61,21 @@ use Zuqongtech\LaravelAnvil\Runtime\Cache\CacheStamps;
 use Zuqongtech\LaravelAnvil\Runtime\Cache\QueryCache;
 use Zuqongtech\LaravelAnvil\Support\GenerationOrchestrator;
 
+/**
+ * Deliberately NOT final.
+ *
+ * registerGenerators(), registerFrontend() and registerDocsRoutes() are
+ * protected because they are extension points — a consumer who wants
+ * different docs middleware, a different route prefix or an extra binding
+ * subclasses this provider and overrides one of them. Sealing the class
+ * would take those away and break every such consumer on upgrade, which is
+ * not a trade a published package should make to satisfy a linter rule.
+ *
+ * If this is ever sealed, those three methods become private in the same
+ * change and it goes in the upgrade notes as a breaking change.
+ *
+ * @psalm-suppress ClassMustBeFinal
+ */
 class LaravelAnvilServiceProvider extends ServiceProvider
 {
     /**
@@ -85,30 +100,39 @@ class LaravelAnvilServiceProvider extends ServiceProvider
         ForgeAuth::class,          // anvil:forge:auth
         ForgeClient::class,        // anvil:forge:client
 
-        // anvil:forge-design-system writes the MD3 token stylesheets and the
-        // Blade primitives every generated view composes. It is generation,
-        // not installation, which is why it is a command of its own rather
-        // than a flag on anvil:frontend — that command deliberately keeps
-        // dependency installation out of generation runs.
+        // Writes the MD3 token stylesheets and the Blade primitives every
+        // generated view composes. It is generation, not installation, which
+        // is why it is a command of its own rather than a flag on
+        // anvil:frontend — that command deliberately keeps dependency
+        // installation out of generation runs.
         //
         // ORDERING: must run BEFORE anvil:forge:webapp. Generated views
         // reference <x-field> and <x-button>; without them Blade throws at
         // render time, not generation time, so a run that skipped this step
         // still reports success. FrontendScaffold is the guard.
+        //
+        // NAME: the only generation command still on the hyphenated
+        // spelling, rather than the forge: namespace every other one uses.
+        // Moving it is a breaking change for anyone already scripting it, so
+        // it is deliberate debt rather than an oversight.
         ForgeDesignSystem::class,  // anvil:forge-design-system
 
         // ── Inspection ──────────────────────────────────────────────────────
         DiffCommand::class,        // anvil:diff
         DoctorCommand::class,      // anvil:doctor
+
+        // Grouped with inspection because that is what it does — it reports
+        // drift and can close it. Its registered name sits under forge:,
+        // which reads as generation; the name is the part that is wrong.
         DocsSyncCommand::class,    // anvil:forge:docs-sync
 
         // ── Installation helpers ────────────────────────────────────────────
         InstallSwaggerUi::class,   // anvil:install:swagger-ui
 
-        // anvil:frontend detects and installs the frontend DEPENDENCIES the
-        // web scaffold expects — Livewire, Tailwind, the asset config. It
-        // writes no application source and generates no views, so it belongs
-        // with the installers, not the generation family.
+        // Detects and installs the frontend DEPENDENCIES the web scaffold
+        // expects — Livewire, Tailwind, the asset config. It writes no
+        // application source and generates no views, so it belongs with the
+        // installers, not the generation family.
         //
         // It does NOT scaffold the design system. See registerFrontend().
         FrontendCommand::class,    // anvil:frontend
@@ -296,26 +320,41 @@ class LaravelAnvilServiceProvider extends ServiceProvider
             $this->app->singleton($generator);
         }
 
-        // The abstract is REQUIRED. singleton() is ($abstract, $concrete); passing
-        // the closure as the first argument reaches unset($this->instances[$abstract])
-        // with a Closure as an array key, which throws "Illegal offset type" —
-        // and leaves nothing able to resolve the orchestrator.
-        $this->app->singleton(function ($app): GenerationOrchestrator {
-            $orchestrator = new GenerationOrchestrator;
+        /*
+         * Every binding in this provider names its abstract explicitly.
+         *
+         * singleton() is ($abstract, $concrete). Passing the closure as the
+         * sole argument has bitten this package before: it reached
+         * unset($this->instances[$abstract]) with a Closure as an array key
+         * and threw "Illegal offset type" at boot, leaving nothing able to
+         * resolve the binding. Later container versions can infer the
+         * abstract from the closure's return type, so the one-argument form
+         * works in some versions and not others — and which one a consumer
+         * gets depends on their composer.lock, not on this file.
+         *
+         * Naming the abstract is unambiguous everywhere and costs one
+         * argument. Do not "simplify" these back.
+         */
+        $this->app->singleton(
+            GenerationOrchestrator::class,
+            static function (Container $app): GenerationOrchestrator {
+                $orchestrator = new GenerationOrchestrator;
 
-            foreach (self::GENERATORS as $generator) {
-                $orchestrator->addGenerator($app->make($generator));
-            }
-
-            // Custom generators from config are appended last.
-            foreach ((array) config('anvil.custom_generators', []) as $custom) {
-                if (is_string($custom) && class_exists($custom)) {
-                    $orchestrator->addGenerator($app->make($custom));
+                foreach (self::GENERATORS as $generator) {
+                    $orchestrator->addGenerator($app->make($generator));
                 }
-            }
 
-            return $orchestrator;
-        });
+                // Custom generators from config are appended last.
+                /** @var mixed $custom */
+                foreach ((array) config('anvil.custom_generators', []) as $custom) {
+                    if (is_string($custom) && class_exists($custom)) {
+                        $orchestrator->addGenerator($app->make($custom));
+                    }
+                }
+
+                return $orchestrator;
+            },
+        );
 
         /*
          * DocsSynchronizer is deliberately NOT bound.
@@ -339,7 +378,12 @@ class LaravelAnvilServiceProvider extends ServiceProvider
     /**
      * Frontend design-system bindings.
      *
-     * Three collaborators, each a singleton for a reason worth stating.
+     * Each config read below is annotated @var mixed on purpose. A static
+     * analyser infers the shape of config('anvil.web.frontend') from THIS
+     * package's config/anvil.php and then reports the guards as redundant —
+     * but what arrives at runtime is the consumer's published copy, which may
+     * predate these keys entirely (see the shallow-merge note in register()).
+     * The annotation restores the truth: this is untyped data from outside.
      */
     protected function registerFrontend(): void
     {
@@ -360,19 +404,20 @@ class LaravelAnvilServiceProvider extends ServiceProvider
          * code 0, which is the failure shape this codebase has already been
          * bitten by twice.
          */
-        $this->app->singleton(
-            ControlResolver::class,
-            static fn (): ControlResolver => ControlResolver::fromArray(
-                (array) config('anvil.web.frontend', [])
-            ),
-        );
+        $this->app->singleton(ControlResolver::class, static function (): ControlResolver {
+            /** @var mixed $config */
+            $config = config('anvil.web.frontend', []);
+
+            return ControlResolver::fromArray(is_array($config) ? $config : []);
+        });
 
         /*
          * StubLocator — resolves a stub path through consumer overrides before
          * falling back to the package. Stateless and filesystem-only, so a
          * singleton costs nothing and saves re-reading config per column.
          */
-        $this->app->singleton(static function (): StubLocator {
+        $this->app->singleton(StubLocator::class, static function (): StubLocator {
+            /** @var mixed $configured */
             $configured = config('anvil.web.frontend.stub_path');
 
             return StubLocator::make(
@@ -388,10 +433,11 @@ class LaravelAnvilServiceProvider extends ServiceProvider
          * ViewGenerator and LivewireComponentGenerator should call missing()
          * before writing and report through GenerationReport; DoctorCommand
          * should call it as a standing check. Without it, a --web run that
-         * skipped anvil:frontend writes views referencing components that do
-         * not exist, Blade throws at RENDER time rather than generation time,
-         * and the run reports success. That is the one failure mode in this
-         * subsystem that reaches production rather than the developer.
+         * skipped anvil:forge-design-system writes views referencing
+         * components that do not exist, Blade throws at RENDER time rather
+         * than generation time, and the run reports success. That is the one
+         * failure mode in this subsystem that reaches production rather than
+         * the developer.
          */
         $this->app->singleton(
             FrontendScaffold::class,
@@ -399,7 +445,8 @@ class LaravelAnvilServiceProvider extends ServiceProvider
         );
 
         /*
-         * DesignSystemScaffolder is deliberately NOT bound.
+         * DesignSystemScaffolder is deliberately NOT bound, and deliberately
+         * not imported — naming it here would be an unused import.
          *
          * Its force and dry-run flags are fixed at construction, so a
          * singleton would carry whichever flags the first caller passed —

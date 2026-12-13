@@ -28,14 +28,6 @@ enum BindingMode: string
     case Blade = 'value';
 
     /**
-     * The HTML attribute this mode writes.
-     */
-    public function attribute(): string
-    {
-        return $this->value;
-    }
-
-    /**
      * Resolve from a config string, tolerating the spellings a developer is
      * likely to write. An unrecognised value is a configuration mistake worth
      * surfacing, not a reason to silently emit plain Blade into a Livewire

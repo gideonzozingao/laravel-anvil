@@ -37,7 +37,11 @@ final readonly class LockoutFragment
         return $this->context->lockout;
     }
 
-    /** Guard placed before the credential check. */
+    /**
+     * Guard placed before the credential check.
+     *
+     * @psalm-return "\n        // Carbon::parse rather than ->isFuture(): Eloquent only auto-casts\n        // created_at/updated_at, so locked_until is a plain string unless the\n        // User model declares a cast for it.\n        if ($user && filled($user->locked_until)) {\n            $lockedUntil = Carbon::parse($user->locked_until);\n\n            if ($lockedUntil->isFuture()) {\n                throw ValidationException::withMessages([\n                    'email' => __('This account is temporarily locked. Try again :time.', [\n                        'time' => $lockedUntil->diffForHumans(),\n                    ]),\n                ]);\n            }\n        }"|''
+     */
     public function check(): string
     {
         if (! $this->applies()) {
@@ -63,7 +67,11 @@ final readonly class LockoutFragment
 PHP;
     }
 
-    /** Called inside the failed-credentials branch. */
+    /**
+     * Called inside the failed-credentials branch.
+     *
+     * @psalm-return '            $this->registerFailedAttempt($user);'|''
+     */
     public function onFailure(): string
     {
         return $this->applies()
@@ -71,7 +79,11 @@ PHP;
             : '';
     }
 
-    /** Fields merged into the successful-login forceFill. */
+    /**
+     * Fields merged into the successful-login forceFill.
+     *
+     * @psalm-return ''|'\'failed_login_attempts\' => 0, \'locked_until\' => null, '
+     */
     public function resetFields(): string
     {
         return $this->applies()
@@ -117,12 +129,19 @@ PHP;
 PHP;
     }
 
-    /** Extra `use` statements Login needs when this fragment is active. */
+    /**
+     * Extra `use` statements Login needs when this fragment is active.
+     *
+     * @psalm-return "use Illuminate\\Support\\Carbon;\n"|''
+     */
     public function imports(): string
     {
         return $this->applies() ? "use Illuminate\Support\Carbon;\n" : '';
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     public function migration(): string
     {
         return <<<'PHP'
@@ -174,7 +193,9 @@ PHP;
     /**
      * Casts the User model needs for the generated code to behave.
      *
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return list{0?: 'Add to the User model\'s $casts:  \'locked_until\' => \'datetime\', \'last_login_at\' => \'datetime\'  — the generated code parses the column defensively, but casting keeps it a Carbon everywhere else.'|'Run  php artisan migrate  before signing in: login writes failed_login_attempts, locked_until, last_login_at and last_login_ip.', 1?: 'Add to the User model\'s $casts:  \'locked_until\' => \'datetime\', \'last_login_at\' => \'datetime\'  — the generated code parses the column defensively, but casting keeps it a Carbon everywhere else.'}
      */
     public function notes(): array
     {

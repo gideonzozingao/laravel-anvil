@@ -62,7 +62,7 @@ final readonly class DocsSynchronizer
                 SyncReport::FAILED,
                 '(spec)',
                 $this->spec->rootPath(),
-                'No spec found. Run `php artisan anvil:generate --openapi` first.',
+                'No spec found. Run `php artisan anvil:forge:app-scaffold --openapi` first.',
             );
 
             return $report;
@@ -189,7 +189,7 @@ final readonly class DocsSynchronizer
                     SyncReport::SKIPPED,
                     $component,
                     $target->class,
-                    'No such component in the spec. Run `anvil:generate --openapi` to create the endpoint, or --adopt to add the schema.',
+                    'No such component in the spec. Run `anvil:forge:app-scaffold --openapi` to create the endpoint, or --adopt to add the schema.',
                 );
 
                 return;
@@ -303,7 +303,9 @@ final readonly class DocsSynchronizer
      * first reader whose supports() returns true wins -- so prepending lets an app
      * take over one class shape without having to reimplement the other.
      *
-     * @return list<ShapeReader>
+     * @return ShapeReader[]
+     *
+     * @psalm-return non-empty-list<ShapeReader>
      */
     private function defaultReaders(ColumnSchemas $columns, ComponentNaming $naming): array
     {

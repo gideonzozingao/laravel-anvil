@@ -92,6 +92,8 @@ final class ImportSet
 
     /**
      * Register a class and return a `Local::class` expression.
+     *
+     * @psalm-return non-falsy-string
      */
     public function reference(string $fqcn): string
     {

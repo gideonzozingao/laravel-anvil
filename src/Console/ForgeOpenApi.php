@@ -32,7 +32,7 @@ use Zuqongtech\LaravelAnvil\Support\OpenApiLocator;
  * Services are deliberately NOT versioned by default — business logic belongs in
  * one place. --versioned-services emits a thin subclass instead of a copy.
  */
-class ForgeOpenApi extends Command
+final class ForgeOpenApi extends Command
 {
     use ConfiguresGeneratedCache;
     use RunsGenerationPipeline;
@@ -173,6 +173,9 @@ class ForgeOpenApi extends Command
     /**
      * Validate the free-text options up front, so a typo fails before any file
      * is written rather than producing a subtly broken scaffold.
+     *
+     *
+     * @psalm-return non-empty-string|null
      */
     private function validateFlags(): ?string
     {
@@ -287,7 +290,9 @@ class ForgeOpenApi extends Command
      * supplied — otherwise a bare `anvil:forge:api --api-version=2` would
      * overwrite v2's configured profile with this command's flag defaults.
      *
-     * @return array<string, mixed>
+     * @return (bool|int|string|string[])[]
+     *
+     * @psalm-return array<non-falsy-string, array<int, string>|bool|int|non-empty-string>
      */
     private function versionProfileValues(): array
     {
@@ -335,7 +340,9 @@ class ForgeOpenApi extends Command
     /**
      * The middleware stack for the generated versioned route group.
      *
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return list<non-falsy-string>
      */
     private function routeMiddleware(): array
     {
@@ -468,6 +475,9 @@ class ForgeOpenApi extends Command
      * openApi flag is survivable and only warns. The API scaffold generators
      * read $options->api directly, so a dropped api flag is fatal — without this
      * check the run would report success and write nothing.
+     *
+     *
+     * @psalm-return non-falsy-string|null
      */
     private function assertOptionsUnderstood(GenerationOptions $options): ?string
     {
@@ -597,12 +607,19 @@ class ForgeOpenApi extends Command
         return ! $this->option('no-spec');
     }
 
+    /**
+     * @return lowercase-string
+     */
     private function normalisedAuth(): string
     {
         return strtolower(trim((string) $this->option('auth')));
     }
 
-    /** Digits only, so "2", "v2" and "V2" all normalise to "2". */
+    /**
+     * Digits only, so "2", "v2" and "V2" all normalise to "2".
+     *
+     * @psalm-return non-empty-string
+     */
     private function apiVersion(): string
     {
         $digits = preg_replace('/\D/', '', (string) $this->option('api-version'));
@@ -610,6 +627,9 @@ class ForgeOpenApi extends Command
         return ($digits === null || $digits === '') ? '1' : $digits;
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     private function versionSegment(): string
     {
         return 'v'.$this->apiVersion();

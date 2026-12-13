@@ -25,7 +25,7 @@ use Zuqongtech\LaravelAnvil\Support\SchemaManifest;
  * and did not regenerate, so the committed models, spec and TypeScript client all
  * describe a schema that no longer exists.
  */
-class DiffCommand extends Command
+final class DiffCommand extends Command
 {
     protected $description = 'Show what changed in the database since the last generation, and which artifacts are affected';
 
@@ -84,7 +84,9 @@ class DiffCommand extends Command
     }
 
     /**
-     * @return array<string, ModelMetadata>
+     * @return ModelMetadata[]
+     *
+     * @psalm-return array<non-empty-string, ModelMetadata>
      */
     private function introspect(DatabaseInspector $inspector): array
     {
@@ -131,6 +133,8 @@ class DiffCommand extends Command
     /**
      * @param  array<string, ModelMetadata>  $current
      * @param  array<string, mixed>  $diff
+     *
+     * @psalm-return 0|1
      */
     private function accept(SchemaManifest $manifest, array $current, string $connection, array $diff): int
     {
@@ -236,8 +240,8 @@ class DiffCommand extends Command
 
         $this->newLine();
         $this->line('  <options=bold>Next</>');
-        $this->line('    php artisan anvil:generate --force '.$this->tableFlags($diff));
-        $this->line('    php artisan anvil:generate-api --force   <fg=gray>(regenerate the spec)</>');
+        $this->line('    php artisan anvil:forge:app-scaffold --force '.$this->tableFlags($diff));
+        $this->line('    php artisan anvil:forge:api --force   <fg=gray>(regenerate the spec)</>');
         $this->line('    php artisan anvil:diff --accept          <fg=gray>(record the new baseline)</>');
         $this->newLine();
     }
@@ -245,6 +249,8 @@ class DiffCommand extends Command
     /**
      * The artifact families a table change touches. Deliberately coarse — the
      * point is "these are worth regenerating", not an exact file list.
+     *
+     * @psalm-return 'affects: model, factory, request, resource, spec, TS client'
      */
     private function artifactsFor(string $table): string
     {
@@ -262,6 +268,9 @@ class DiffCommand extends Command
             return '';
         }
 
-        return implode(' ', array_map(static fn (string $t): string => "--tables={$t}", $tables));
+        return implode(' ', array_map(/**
+         * @psalm-return non-falsy-string
+         */
+            static fn (string $t): string => "--tables={$t}", $tables));
     }
 }

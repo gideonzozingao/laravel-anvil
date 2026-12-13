@@ -25,7 +25,8 @@ declare(strict_types=1);
 | Usage:
 |   php bin/fix-command-names.php src                 # show what would change
 |   php bin/fix-command-names.php src --write         # apply, comments only
-|   php bin/fix-command-names.php src --code --write  # also string literals
+|   php bin/fix-command-names.php src --text --write  # also shipped text
+|   php bin/fix-command-names.php src --code --write  # also command literals
 |
 */
 
@@ -82,11 +83,13 @@ $argvRest = array_slice($argv, 1);
 $src = 'src';
 $write = false;
 $includeCode = false;
+$includeText = false;
 
 foreach ($argvRest as $arg) {
     match (true) {
         $arg === '--write' => $write = true,
         $arg === '--code' => $includeCode = true,
+        $arg === '--text' => $includeText = true,
         str_starts_with($arg, '--') => exit(fwrite(STDERR, "Unknown option {$arg}\n") && false ? 2 : 2),
         default => $src = $arg,
     };
@@ -129,9 +132,22 @@ foreach ($files as $file) {
 
         [$id, $text, $line] = $token;
 
-        $rewritable = $id === T_COMMENT
-            || $id === T_DOC_COMMENT
-            || ($includeCode && $id === T_CONSTANT_ENCAPSED_STRING);
+        $rewritable = $id === T_COMMENT || $id === T_DOC_COMMENT;
+
+        if (! $rewritable && $id === T_CONSTANT_ENCAPSED_STRING) {
+            // A literal that IS a command name is a lookup, and the right
+            // fix for it is a class constant the callers can reference —
+            // not another string carrying today's spelling. --text leaves
+            // those alone and rewrites only names embedded in longer
+            // strings: option descriptions, console lines, error messages,
+            // docblocks written into generated code. --code rewrites both.
+            $isWholeName = preg_match(
+                '/^anvil:[a-z][a-z0-9-]*(?::[a-z][a-z0-9-]*)*$/',
+                stripcslashes(substr($text, 1, -1)),
+            ) === 1;
+
+            $rewritable = $isWholeName ? $includeCode : ($includeText || $includeCode);
+        }
 
         if (! $rewritable) {
             $out .= $text;
@@ -184,7 +200,9 @@ printf(
 );
 
 if (! $includeCode) {
-    echo "Comments only. String literals were left alone — fix those with a class constant.\n";
+    echo $includeText
+        ? "Comments and embedded text. Whole-literal command names were left alone — fix those with a class constant.\n"
+        : "Comments only. String literals were left alone — --text also fixes names inside console output and option descriptions.\n";
 }
 
 exit(0);

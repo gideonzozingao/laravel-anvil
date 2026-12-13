@@ -54,12 +54,20 @@ final class ResourceGenerator implements Generator
         return $options->resources ?? false;
     }
 
+    /**
+     * @psalm-return 'Resource'
+     */
     #[\Override]
     public function getName(): string
     {
         return 'Resource';
     }
 
+    /**
+     * @return string[]
+     *
+     * @psalm-return array{type: string, name: non-falsy-string, path: '/home/gzozingao/workspace/projects/onzaec-digitals/opensource-projects/laravel-anvil/vendor/orchestra/testbench-core/laravel/app', status: 'skipped', reason: 'already exists'}|array{type: string, name: non-falsy-string, path: '/home/gzozingao/workspace/projects/onzaec-digitals/opensource-projects/laravel-anvil/vendor/orchestra/testbench-core/laravel/app', status: 'success', action: 'created'|'overwritten'}
+     */
     #[\Override]
     public function generate(ModelMetadata $meta, GenerationOptions $options): array
     {
@@ -100,6 +108,9 @@ final class ResourceGenerator implements Generator
     // Builder
     // -----------------------------------------------------------------------
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     protected function buildResource(ModelMetadata $meta, string $namespace): string
     {
         $model = $meta->model;
@@ -168,6 +179,10 @@ final class ResourceGenerator implements Generator
 
     /**
      * Build the scalar column lines, e.g. "'title' => $this->title,".
+     *
+     * @return string[]
+     *
+     * @psalm-return list<non-falsy-string>
      */
     protected function buildScalarLines(ModelMetadata $meta, array $excludedFields): array
     {
@@ -200,6 +215,10 @@ final class ResourceGenerator implements Generator
      * Build belongsTo relationship lines using whenLoaded().
      *
      * e.g. 'user' => new UserResource($this->whenLoaded('user')),
+     *
+     * @return string[]
+     *
+     * @psalm-return list<non-falsy-string>
      */
     protected function buildRelationshipLines(ModelMetadata $meta, string $namespace): array
     {
@@ -225,6 +244,10 @@ final class ResourceGenerator implements Generator
      * Build hasMany inverse relationship lines using whenLoaded() + collection.
      *
      * e.g. 'comments' => CommentResource::collection($this->whenLoaded('comments')),
+     *
+     * @return string[]
+     *
+     * @psalm-return list<non-falsy-string>
      */
     protected function buildInverseRelationshipLines(ModelMetadata $meta, string $namespace): array
     {
@@ -248,6 +271,10 @@ final class ResourceGenerator implements Generator
 
     /**
      * Build ISO-8601 timestamp lines when the model has timestamps.
+     *
+     * @return string[]
+     *
+     * @psalm-return list{0?: '            \'created_at\' => $this->created_at?->toIso8601String(),'|'            \'updated_at\' => $this->updated_at?->toIso8601String(),', 1?: '            \'updated_at\' => $this->updated_at?->toIso8601String(),'}
      */
     protected function buildTimestampLines(ModelMetadata $meta): array
     {
@@ -292,6 +319,9 @@ final class ResourceGenerator implements Generator
         }
 
         return implode("\n", array_map(
+            /**
+             * @psalm-return non-falsy-string
+             */
             fn ($fqn): string => "use {$fqn};",
             array_keys($imports)
         ));

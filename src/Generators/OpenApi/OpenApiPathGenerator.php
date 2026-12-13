@@ -10,7 +10,6 @@ use Zuqongtech\LaravelAnvil\Generators\OpenApi\Concerns\ResolvesSpecOptions;
 use Zuqongtech\LaravelAnvil\Support\GenerationOptions;
 use Zuqongtech\LaravelAnvil\Support\ModelMetadata;
 use Zuqongtech\LaravelAnvil\Support\OpenApiLocator;
-use Zuqongtech\LaravelAnvil\Support\OpenApiYamlSerializer;
 
 /**
  * Generates OpenAPI 3.1 path definitions for a model's REST endpoints.
@@ -47,26 +46,26 @@ final readonly class OpenApiPathGenerator implements Generator
 {
     use ResolvesSpecOptions;
 
-    /**
-     * Default-constructible so the generator works whether resolved through the
-     * container (autowired) or built with a bare `new`.
-     */
-    public function __construct(
-        private OpenApiYamlSerializer $serializer = new OpenApiYamlSerializer,
-    ) {}
-
     #[\Override]
     public function supports(GenerationOptions $options): bool
     {
         return $this->specEnabled($options);
     }
 
+    /**
+     * @psalm-return 'OpenApiPath'
+     */
     #[\Override]
     public function getName(): string
     {
         return 'OpenApiPath';
     }
 
+    /**
+     * @return (array|string)[][]
+     *
+     * @psalm-return list{0?: array{type: string, name: string, path: non-falsy-string, status: 'dry-run'|'success'}|array{type: string, name: string, path: non-falsy-string, status: 'skipped', reason: 'already exists'}|array{type: string, name: string, status: 'merged', path_key: string, path_def: array<string, mixed>}, ...<array{type: string, name: string, path: non-falsy-string, status: 'dry-run'|'success'}|array{type: string, name: string, path: non-falsy-string, status: 'skipped', reason: 'already exists'}|array{type: string, name: string, status: 'merged', path_key: string, path_def: array<string, mixed>}>}
+     */
     #[\Override]
     public function generate(ModelMetadata $meta, GenerationOptions $options): array
     {
@@ -141,7 +140,9 @@ final readonly class OpenApiPathGenerator implements Generator
      * @param  string  $tag  Human tag, e.g. "Api Keys"
      * @param  string  $version  API version used for base-path resolution
      * @param  string  $security  Security scheme name, or "none"
-     * @return array<string, array<string, mixed>>
+     * @return array[][]
+     *
+     * @psalm-return array<string, array{get?: array<string, mixed>, post?: array<string, mixed>, put?: array<string, mixed>, patch?: array<string, mixed>, delete?: array<string, mixed>}>
      */
     public function buildPaths(
         ModelMetadata $meta,
@@ -200,7 +201,9 @@ final readonly class OpenApiPathGenerator implements Generator
 
     /**
      * @param  array<int, array<string, array<int, string>>>  $security
-     * @return array<string, mixed>
+     * @return (((mixed|string[])[]|string)[]|string)[]
+     *
+     * @psalm-return array{operationId: string, summary: non-falsy-string, description: non-falsy-string, tags: list{string}, security: array<int, array<string, array<int, string>>>, parameters: array<int, array<string, mixed>>, responses: array<string, array<string, mixed>>}
      */
     private function buildIndexOperation(
         ModelMetadata $meta,
@@ -233,7 +236,9 @@ final readonly class OpenApiPathGenerator implements Generator
 
     /**
      * @param  array<int, array<string, array<int, string>>>  $security
-     * @return array<string, mixed>
+     * @return ((((string|string[])[]|mixed)[]|string|true)[]|string)[]
+     *
+     * @psalm-return array{operationId: string, summary: non-falsy-string, description: non-falsy-string, tags: list{string}, security: array<int, array<string, array<int, string>>>, requestBody: array{required: true, content: array{'application/json': array{schema: array{'$ref': non-falsy-string}}}}, responses: array<string, array<string, mixed>>}
      */
     private function buildStoreOperation(
         ModelMetadata $meta,
@@ -273,7 +278,9 @@ final readonly class OpenApiPathGenerator implements Generator
 
     /**
      * @param  array<int, array<string, array<int, string>>>  $security
-     * @return array<string, mixed>
+     * @return (((mixed|string[])[]|string)[]|string)[]
+     *
+     * @psalm-return array{operationId: string, summary: non-falsy-string, description: non-falsy-string, tags: list{string}, security: array<int, array<string, array<int, string>>>, parameters: list{array<string, mixed>}, responses: array<string, array<string, mixed>>}
      */
     private function buildShowOperation(
         ModelMetadata $meta,
@@ -307,7 +314,9 @@ final readonly class OpenApiPathGenerator implements Generator
 
     /**
      * @param  array<int, array<string, array<int, string>>>  $security
-     * @return array<string, mixed>
+     * @return ((((string|string[])[]|mixed)[]|string|true)[]|string)[]
+     *
+     * @psalm-return array{operationId: string, summary: non-falsy-string, description: non-falsy-string, tags: list{string}, security: array<int, array<string, array<int, string>>>, parameters: list{array<string, mixed>}, requestBody: array{required: true, content: array{'application/json': array{schema: array{'$ref': non-falsy-string}}}}, responses: array<string, array<string, mixed>>}
      */
     private function buildUpdateOperation(
         ModelMetadata $meta,
@@ -358,7 +367,9 @@ final readonly class OpenApiPathGenerator implements Generator
      * body needs its own schema. See patchSchemaRef().
      *
      * @param  array<int, array<string, array<int, string>>>  $security
-     * @return array<string, mixed>
+     * @return ((((string|string[])[]|mixed)[]|string|true)[]|string)[]
+     *
+     * @psalm-return array{operationId: string, summary: non-falsy-string, description: non-falsy-string, tags: list{string}, security: array<int, array<string, array<int, string>>>, parameters: list{array<string, mixed>}, requestBody: array{required: true, content: array{'application/json': array{schema: array{'$ref': string}}}}, responses: array<string, array<string, mixed>>}
      */
     private function buildPatchOperation(
         ModelMetadata $meta,
@@ -400,7 +411,9 @@ final readonly class OpenApiPathGenerator implements Generator
 
     /**
      * @param  array<int, array<string, array<int, string>>>  $security
-     * @return array<string, mixed>
+     * @return (((mixed|string[])[]|string)[]|string)[]
+     *
+     * @psalm-return array{operationId: string, summary: non-falsy-string, description: non-falsy-string, tags: list{string}, security: array<int, array<string, array<int, string>>>, parameters: list{array<string, mixed>}, responses: array<string, array<string, mixed>>}
      */
     private function buildDestroyOperation(
         ModelMetadata $meta,
@@ -431,7 +444,9 @@ final readonly class OpenApiPathGenerator implements Generator
 
     /**
      * @param  array<int, array<string, array<int, string>>>  $security
-     * @return array<string, mixed>
+     * @return (((mixed|string[])[]|string)[]|string)[]
+     *
+     * @psalm-return array{operationId: string, summary: non-falsy-string, description: non-falsy-string, tags: list{string}, security: array<int, array<string, array<int, string>>>, parameters: list{array<string, mixed>}, responses: array<string, array<string, mixed>>}
      */
     private function buildRestoreOperation(
         ModelMetadata $meta,
@@ -465,7 +480,9 @@ final readonly class OpenApiPathGenerator implements Generator
 
     /**
      * @param  array<int, array<string, array<int, string>>>  $security
-     * @return array<string, mixed>
+     * @return (((mixed|string[])[]|string)[]|string)[]
+     *
+     * @psalm-return array{operationId: string, summary: non-falsy-string, description: non-falsy-string, tags: list{string}, security: array<int, array<string, array<int, string>>>, parameters: list{array<string, mixed>}, responses: array<string, array<string, mixed>>}
      */
     private function buildForceDeleteOperation(
         ModelMetadata $meta,
@@ -551,7 +568,9 @@ final readonly class OpenApiPathGenerator implements Generator
     /**
      * Server URLs as declared in config, falling back to app.url.
      *
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return list<non-empty-string>
      */
     private function serverUrls(): array
     {
@@ -607,6 +626,9 @@ final readonly class OpenApiPathGenerator implements Generator
         return $this->stripDoubledPrefix($path, $this->apiBasePath(OpenApiLocator::configuredVersion()));
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     private function normalizeSegment(string $path): string
     {
         $path = (string) preg_replace('#/+#', '/', $path);
@@ -649,6 +671,8 @@ final readonly class OpenApiPathGenerator implements Generator
      * Dots are stripped as well as slashes and braces, so a dotted version
      * segment ("v1.0") cannot produce "api_v1.0_posts.yaml" and a confused
      * extension.
+     *
+     * @psalm-return non-empty-string
      */
     private function pathFileName(string $pathKey): string
     {
@@ -663,7 +687,11 @@ final readonly class OpenApiPathGenerator implements Generator
     // Parameter helpers
     // -----------------------------------------------------------------------
 
-    /** @return array<string, mixed> */
+    /**
+     * @return (array|string|true)[]
+     *
+     * @psalm-return array{name: string, in: 'path', required: true, description: non-falsy-string, schema: array<string, mixed>}
+     */
     private function pkParameter(string $pkParam, ModelMetadata $meta): array
     {
         return [
@@ -683,7 +711,9 @@ final readonly class OpenApiPathGenerator implements Generator
      * as integer/int64. The test is now inverted: integer only when the
      * column type genuinely is one, string otherwise.
      *
-     * @return array<string, mixed>
+     * @return (int|string)[]
+     *
+     * @psalm-return array{type: 'integer', format: 'int64'}|array{type: 'string', format?: 'uuid'}|array{type: 'string', minLength: 26, maxLength: 26, pattern: '^[0-7][0-9A-HJKMNP-TV-Z]{25}$'}
      */
     private function pkSchema(ModelMetadata $meta): array
     {
@@ -720,7 +750,11 @@ final readonly class OpenApiPathGenerator implements Generator
         return ['type' => 'string'];
     }
 
-    /** @return array<int, array<string, mixed>> */
+    /**
+     * @return ((int|string|string[])[]|false|string)[][]
+     *
+     * @psalm-return list{0: array{name: 'page', in: 'query', required: false, description: 'Page number', schema: array{type: 'integer', minimum: 1, default: 1}}, 1: array{name: 'per_page', in: 'query', required: false, description: 'Records per page', schema: array{type: 'integer', minimum: 1, maximum: int<1, max>, default: int<1, max>}}, 2?: array{name: 'trashed', in: 'query', required: false, description: 'Include or isolate soft-deleted records', schema: array{type: 'string', enum: list{'with', 'only'}}}}
+     */
     private function paginationParameters(ModelMetadata $meta): array
     {
         $default = (int) config('anvil.api.pagination', 15);
@@ -778,7 +812,9 @@ final readonly class OpenApiPathGenerator implements Generator
      * authentication.
      *
      * @param  array<string, array<string, mixed>>  $success
-     * @return array<string, array<string, mixed>>
+     * @return array[]
+     *
+     * @psalm-return array<int|string, array<string, mixed>>
      */
     private function responses(
         bool $authenticated,
@@ -824,6 +860,8 @@ final readonly class OpenApiPathGenerator implements Generator
      * to change. Whatever generates the routes must agree with this method —
      * a model with $primaryKey = 'post_id' documents /posts/{post_id}, while
      * Laravel's implicit binding would give /posts/{post}.
+     *
+     * @psalm-return non-empty-string
      */
     private function pkParamName(ModelMetadata $meta): string
     {
@@ -837,6 +875,9 @@ final readonly class OpenApiPathGenerator implements Generator
         return Str::plural(Str::kebab($meta->model));
     }
 
+    /**
+     * @psalm-return non-empty-string
+     */
     private function securityScheme(): string
     {
         $scheme = trim((string) config('anvil.openapi.security', 'sanctum'));
@@ -870,6 +911,8 @@ final readonly class OpenApiPathGenerator implements Generator
      * generator must emit it; set anvil.openapi.patch_request_suffix to an
      * empty string to fall back to the strict request schema instead (which
      * will document PATCH as requiring every field).
+     *
+     * @psalm-return non-falsy-string
      */
     private function patchSchemaRef(string $model): string
     {

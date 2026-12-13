@@ -133,6 +133,8 @@ final class LivewirePropertyMap
      * One property declaration:  public $tenant_id = null;
      *
      * @param  array<string, mixed>  $column
+     *
+     * @psalm-return non-empty-string
      */
     public static function declaration(array $column, string $indent = '    '): string
     {
@@ -181,12 +183,14 @@ final class LivewirePropertyMap
     /**
      * Renders:
      *
-     *     protected array $anvilCasts = [
-     *         'tenant_id' => 'int',
-     *         'amount' => 'decimal?',
-     *     ];
+     * protected array $anvilCasts = [
+     * 'tenant_id' => 'int',
+     * 'amount' => 'decimal?',
+     * ];
      *
      * @param  array<int, array<string, mixed>>  $columns
+     *
+     * @psalm-return non-falsy-string
      */
     public static function renderCastMap(array $columns, string $indent = '    '): string
     {
@@ -248,7 +252,9 @@ final class LivewirePropertyMap
      * rule that is wrong is worse than a missing one.
      *
      * @param  array<string, mixed>  $column
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return list{0: 'nullable'|'required', 1: string, 2?: lowercase-string&non-falsy-string}
      */
     public static function rules(array $column): array
     {
@@ -322,6 +328,8 @@ final class LivewirePropertyMap
      * decimals on a `number` field.
      *
      * @param  array<string, mixed>  $column
+     *
+     * @psalm-return non-falsy-string|null
      */
     public static function inputStep(array $column): ?string
     {
@@ -358,6 +366,8 @@ final class LivewirePropertyMap
      * text waits for blur so every keystroke is not a round trip.
      *
      * @param  array<string, mixed>  $column
+     *
+     * @psalm-return non-falsy-string
      */
     public static function wireModel(array $column, bool $isForeignKey = false): string
     {
@@ -438,6 +448,8 @@ final class LivewirePropertyMap
 
     /**
      * @param  array<string, mixed>  $column
+     *
+     * @psalm-return 'false'|'true'
      */
     private static function boolDefaultLiteral(array $column): string
     {

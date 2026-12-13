@@ -30,17 +30,14 @@ final readonly class GuestLayoutPart implements ScaffoldPart
 {
     public function __construct(private IconSet $icons = new IconSet) {}
 
+    #[\Override]
     public function supports(AuthContext $context): bool
     {
         // Nothing to do when the operator pointed --layout at their own view.
         return $context->generatesGuestLayout();
     }
 
-    public function name(): string
-    {
-        return 'GuestLayout';
-    }
-
+    #[\Override]
     public function emit(AuthContext $context, ScaffoldWriter $writer): void
     {
         $vite = $this->usesVite();
@@ -65,8 +62,11 @@ final readonly class GuestLayoutPart implements ScaffoldPart
     }
 
     /**
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return list{'Import the auth stylesheet from resources/css/app.css:  @import "./anvil-auth.css";  then run npm run build.'|'The guest layout uses the Tailwind Play CDN, which compiles styles in the browser and is not for production. Run  php artisan anvil:frontend --install  and regenerate with anvil.web.frontend.mode=vite.'}
      */
+    #[\Override]
     public function notes(AuthContext $context): array
     {
         if ($this->usesVite()) {
@@ -99,6 +99,9 @@ final readonly class GuestLayoutPart implements ScaffoldPart
 BLADE;
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     private function cdnHead(): string
     {
         $stylesheet = $this->stylesheetBody();
@@ -137,7 +140,11 @@ BLADE;
 BLADE;
     }
 
-    /** Standalone CSS file for the Vite path, with the theme as @theme tokens. */
+    /**
+     * Standalone CSS file for the Vite path, with the theme as @theme tokens.
+     *
+     * @psalm-return non-falsy-string
+     */
     private function stylesheet(): string
     {
         $body = $this->stylesheetBody();
@@ -175,7 +182,11 @@ BLADE;
 CSS;
     }
 
-    /** The @layer blocks, shared by both asset modes so they cannot diverge. */
+    /**
+     * The @layer blocks, shared by both asset modes so they cannot diverge.
+     *
+     * @psalm-return non-falsy-string
+     */
     private function stylesheetBody(): string
     {
         return <<<'CSS'
@@ -233,6 +244,9 @@ CSS;
     // Layout
     // -----------------------------------------------------------------------
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     private function themeToggle(): string
     {
         $moon = $this->icons->render('moon', 'h-5 w-5 dark:hidden');
@@ -249,6 +263,9 @@ CSS;
 BLADE;
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     private function layout(): string
     {
         return <<<'BLADE'

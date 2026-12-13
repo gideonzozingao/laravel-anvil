@@ -286,14 +286,4 @@ final class EnumDetector
 
         return $numbers;
     }
-
-    /**
-     * Test seam, and useful between runs in a long-lived process.
-     */
-    public static function flush(): void
-    {
-        self::$typeLabels = [];
-        self::$checkValues = [];
-        self::$loaded = [];
-    }
 }

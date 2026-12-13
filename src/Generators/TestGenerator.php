@@ -37,12 +37,20 @@ final class TestGenerator implements Generator
         return $options->tests ?? false;
     }
 
+    /**
+     * @psalm-return 'Test'
+     */
     #[\Override]
     public function getName(): string
     {
         return 'Test';
     }
 
+    /**
+     * @return string[]
+     *
+     * @psalm-return array{type: string, name: non-falsy-string, path: '/home/gzozingao/workspace/projects/onzaec-digitals/opensource-projects/laravel-anvil/vendor/orchestra/testbench-core/laravel', status: 'skipped', reason: 'already exists'}|array{type: string, name: non-falsy-string, path: '/home/gzozingao/workspace/projects/onzaec-digitals/opensource-projects/laravel-anvil/vendor/orchestra/testbench-core/laravel', status: 'success'}
+     */
     #[\Override]
     public function generate(ModelMetadata $meta, GenerationOptions $options): array
     {
@@ -78,6 +86,9 @@ final class TestGenerator implements Generator
         ];
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     protected function buildTest(ModelMetadata $meta, string $namespace): string
     {
         $model = $meta->model;
@@ -99,6 +110,9 @@ final class TestGenerator implements Generator
             ->toArray();
 
         $payloadLines = array_map(
+            /**
+             * @psalm-return non-falsy-string
+             */
             fn ($col): string => "            '{$col}' => fake()->sentence(),",
             $fillable
         );

@@ -31,7 +31,7 @@ use Zuqongtech\LaravelAnvil\Support\SchemaManifest;
  * keeps the run fast and stops a formatting pass turning into an unrelated diff
  * across the whole application.
  */
-class PolishCommand extends Command
+final class PolishCommand extends Command
 {
     protected $description = 'Format, modernise and audit the code Anvil generated';
 
@@ -259,7 +259,9 @@ class PolishCommand extends Command
     // -----------------------------------------------------------------------
 
     /**
-     * @return array{findings: array<string, list<array<string, string>>>, models: int, skipped: int}
+     * @return (int|string[][][])[]
+     *
+     * @psalm-return array{findings: array<string, non-empty-list<array{severity: string, check: string, message: string, fix: string}>>, models: int<0, max>, skipped: int<0, max>}
      */
     private function audit(): array
     {
@@ -405,6 +407,9 @@ class PolishCommand extends Command
         return $failed ? self::FAILURE : self::SUCCESS;
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     private function rectorConfig(): string
     {
         return <<<'PHP'
@@ -484,6 +489,8 @@ JSON;
     /**
      * @param  array<string, array<string, mixed>>  $results
      * @param  array<string, list<array<string, string>>>  $findings
+     *
+     * @psalm-return 0|1
      */
     private function exitCode(array $results, array $findings): int
     {

@@ -33,12 +33,20 @@ final class EnumGenerator implements Generator
         return (bool) ($options->enums ?? config('anvil.enums.enabled', true));
     }
 
+    /**
+     * @psalm-return 'Enum'
+     */
     #[\Override]
     public function getName(): string
     {
         return 'Enum';
     }
 
+    /**
+     * @return string[][]
+     *
+     * @psalm-return list<array<string, string>>
+     */
     #[\Override]
     public function generate(ModelMetadata $meta, GenerationOptions $options): array
     {
@@ -58,7 +66,9 @@ final class EnumGenerator implements Generator
     }
 
     /**
-     * @return array<string, string>
+     * @return string[]
+     *
+     * @psalm-return array{type: string, name: string, path: string, reason: non-empty-string, status: 'dry-run'|'failed'|'skipped'}|array{type: string, name: string, path: string, reason: non-empty-string, status: 'success', action: 'created'|'overwritten'}
      */
     protected function write(EnumColumn $enum, GenerationOptions $options): array
     {
@@ -93,6 +103,9 @@ final class EnumGenerator implements Generator
         return $result + ['status' => 'success', 'action' => $exists ? 'overwritten' : 'created'];
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     protected function build(EnumColumn $enum): string
     {
         $namespace = $enum->namespace();

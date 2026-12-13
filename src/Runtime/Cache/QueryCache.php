@@ -6,6 +6,7 @@ namespace Zuqongtech\LaravelAnvil\Runtime\Cache;
 
 use Closure;
 use Illuminate\Contracts\Cache\LockProvider;
+use Illuminate\Contracts\Cache\Repository;
 
 /**
  * Read-through cache for query results.
@@ -36,75 +37,9 @@ final class QueryCache
 
     private bool $bypassRequested = false;
 
-    public function __construct(
-        private readonly CachePolicy $policy = new CachePolicy,
-        private readonly CacheStamps $stamps = new CacheStamps,
-        private readonly ?CacheKey $keys = null,
-    ) {}
-
     private function keys(): CacheKey
     {
         return $this->keys ?? new CacheKey($this->policy, $this->stamps);
-    }
-
-    /**
-     * Resolve a value, from cache when possible.
-     *
-     * @template TValue
-     *
-     * @param  string  $model  FQCN of the primary model
-     * @param  string  $profile  CachePolicy::PROFILE_*
-     * @param  array<string, mixed>  $descriptor  Everything that varies the result
-     * @param  Closure(): TValue  $callback
-     * @param  list<string>  $dependsOn  Other models whose changes must invalidate this
-     * @return TValue
-     */
-    public function remember(
-        string $model,
-        string $profile,
-        array $descriptor,
-        Closure $callback,
-        array $dependsOn = [],
-    ): mixed {
-        if (! $this->shouldCache($model)) {
-            $this->record(self::BYPASS);
-
-            return $callback();
-        }
-
-        $ttl = $this->policy->ttl($model, $profile);
-
-        if ($ttl <= 0) {
-            $this->record(self::BYPASS);
-
-            return $callback();
-        }
-
-        $key = $this->keys()->for($model, $profile, $descriptor, $dependsOn);
-        $store = $this->policy->store();
-
-        // Probed before writing so the outcome can be reported honestly. Two
-        // reads on a miss is cheaper than guessing.
-        $existing = $store->get($key);
-
-        if ($existing !== null) {
-            $this->record(self::HIT);
-
-            return $this->unwrap($existing);
-        }
-
-        $stale = $this->policy->staleSeconds($model, $profile);
-
-        // Laravel 11.23+ serves the old value while one caller refreshes it in the
-        // terminating phase. Guarded by method_exists so the package still runs on
-        // earlier framework versions.
-        if ($stale > 0 && method_exists($store, 'flexible')) {
-            $this->record(self::MISS);
-
-            return $this->unwrap($store->flexible($key, [$ttl, $ttl + $stale], fn (): array => $this->wrap($callback())));
-        }
-
-        return $this->rememberWithLock($store, $key, $ttl, $callback);
     }
 
     /**
@@ -115,10 +50,9 @@ final class QueryCache
      * normally there. If it still is not, computing it directly is correct and
      * merely slower; refusing to answer would not be.
      */
-    private function rememberWithLock(mixed $store, string $key, int $ttl, Closure $callback): mixed
+    private function rememberWithLock(Repository $store, string $key, int $ttl, Closure $callback): mixed
     {
         $seconds = $this->policy->lockSeconds();
-        $lock = null;
 
         try {
             $lock = $store->getStore() instanceof LockProvider
@@ -164,61 +98,6 @@ final class QueryCache
                 // Lock expired on its own; nothing to do.
             }
         }
-    }
-
-    /**
-     * Invalidate everything derived from these models.
-     *
-     * Call this after any write that bypassed Eloquent events — `Model::query()
-     * ->update()`, a raw statement, a bulk insert — because the listener cannot
-     * see those.
-     *
-     * @param  string|list<string>  $models
-     */
-    public function forget(string|array $models): void
-    {
-        $this->stamps->bumpMany(is_array($models) ? $models : [$models]);
-    }
-
-    /** Force the next resolution past the cache, for this request only. */
-    public function bypass(bool $bypass = true): self
-    {
-        $this->bypassRequested = $bypass && $this->policy->allowsBypass();
-
-        return $this;
-    }
-
-    public function lastOutcome(): ?string
-    {
-        return $this->lastOutcome;
-    }
-
-    /** @return array<string, int> */
-    public function stats(): array
-    {
-        return $this->stats;
-    }
-
-    /**
-     * One-line summary for a response header or a log line:
-     * "HIT h=12 m=1 s=0 b=0".
-     */
-    public function summary(): string
-    {
-        return sprintf(
-            '%s h=%d m=%d s=%d b=%d',
-            $this->lastOutcome ?? '-',
-            $this->stats[self::HIT],
-            $this->stats[self::MISS],
-            $this->stats[self::STALE],
-            $this->stats[self::BYPASS],
-        );
-    }
-
-    public function resetStats(): void
-    {
-        $this->stats = [self::HIT => 0, self::MISS => 0, self::STALE => 0, self::BYPASS => 0];
-        $this->lastOutcome = null;
     }
 
     private function shouldCache(string $model): bool

@@ -35,7 +35,7 @@ use Zuqongtech\LaravelAnvil\Support\ScaffoldReport;
  * different tools, and the sequence is deliberate: warnings come after the table
  * so the configuration they refer to is still on screen.
  */
-class ForgeAuth extends Command
+final class ForgeAuth extends Command
 {
     use RendersScaffoldOutput;
 
@@ -179,7 +179,9 @@ class ForgeAuth extends Command
     // -----------------------------------------------------------------------
 
     /**
-     * @return array<string, mixed>
+     * @return (bool|null|string)[]
+     *
+     * @psalm-return array{connection: string, schema: null|string, users_table: string, guard: string, namespace: string, layout: non-falsy-string|null, accent: string, default_role: non-falsy-string|null, roles_table: string, permissions_table: string, two_factor: bool, lockout: bool, verification: bool, dark_mode: bool, force: bool, backup: bool, dry_run: bool}
      */
     private function scaffolderConfig(
         string $connection,
@@ -217,6 +219,9 @@ class ForgeAuth extends Command
      * A guard that is not configured produces components whose attempt() always
      * throws "Auth guard [x] is not defined" — at request time, on a login page,
      * long after this command reported success.
+     *
+     *
+     * @psalm-return non-empty-string|null
      */
     private function checkGuard(string $guard): ?string
     {
@@ -251,7 +256,7 @@ class ForgeAuth extends Command
         if (is_string($model) && ! class_exists($model)) {
             return sprintf(
                 "Auth provider '%s' points at model %s, which does not exist.\n"
-                    .'   Generate it first (anvil:forge --models --tables=%s) or fix config/auth.php.',
+                    .'   Generate it first (anvil:forge:app-scaffold --models --tables=%s) or fix config/auth.php.',
                 $providerName,
                 $model,
                 (string) $this->option('users-table'),
@@ -261,6 +266,9 @@ class ForgeAuth extends Command
         return null;
     }
 
+    /**
+     * @psalm-return non-empty-string|null
+     */
     private function checkUsersTable(
         DatabaseInspector $inspector,
         string $connection,
@@ -292,6 +300,8 @@ class ForgeAuth extends Command
 
     /**
      * @param  list<string>  $columns
+     *
+     * @psalm-return non-empty-string|null
      */
     private function checkRequiredColumns(string $usersTable, array $columns): ?string
     {
@@ -327,7 +337,9 @@ class ForgeAuth extends Command
      * they refer to off the top of a short terminal.
      *
      * @param  list<string>  $columns
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return list{0?: non-empty-string, 1?: non-empty-string, 2?: non-empty-string, 3?: non-empty-string, 4?: non-empty-string, 5?: non-empty-string}
      */
     private function optionalGaps(array $columns): array
     {
@@ -394,7 +406,9 @@ class ForgeAuth extends Command
     // -----------------------------------------------------------------------
 
     /**
-     * @return array<int, array{0: string, 1: string|null}>
+     * @return (null|string)[][]
+     *
+     * @psalm-return list{0: list{'Connection', non-falsy-string}, 1: list{'Users table', string}, 2: list{'Guard', string}, 3: list{'Components', string}, 4: list{'Guest layout', non-falsy-string}, 5: list{'Accent', string}, 6: list{'Dark mode', 'follows system only'|'toggle included'}, 7: list{'Two-factor', 'challenge + setup'|'off'}, 8: list{'Lockout', 'off'|'on (5 attempts, 15 min)'}, 9: list{'Verification', 'off'|'on'}, 10: list{'RBAC', 'not detected — helpers assume Role/Permission models'|'roles + permissions tables detected'}, 11: list{'Skipped', null|string}, 12?: list{'Mode', 'dry run — no files will be written'}}
      */
     private function configRows(
         DatabaseInspector $inspector,
@@ -430,7 +444,9 @@ class ForgeAuth extends Command
     }
 
     /**
-     * @return array<string, string|null>
+     * @return (null|string)[]
+     *
+     * @psalm-return array{Guard: string, 'Users table': string, Components: non-falsy-string, Views: 'resources/views/auth/ (login, register, forgot-password, reset-password, verify-email)', 'Guest layout': non-falsy-string, 'Route file': 'routes/auth.php', Middleware: 'EnsureUserHasRole, EnsureUserHasPermission', Provider: 'App\\Providers\\AnvilAuthServiceProvider', Migrations: 'database/migrations/ (login security and 2FA columns)'|null, Skipped: null|string}
      */
     private function planDetails(
         AuthScaffolder $scaffolder,
@@ -460,6 +476,8 @@ class ForgeAuth extends Command
 
     /**
      * @param  list<array{type: string, name: string, status: string, reason?: string}>  $results
+     *
+     * @psalm-return 0|1
      */
     private function report(array $results, AuthScaffolder $scaffolder, string $guard): int
     {

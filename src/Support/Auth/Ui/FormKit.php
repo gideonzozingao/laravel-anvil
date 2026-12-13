@@ -24,6 +24,8 @@ final readonly class FormKit
     /**
      * The shell every screen shares: icon tile, heading, sub-heading, status
      * region, body, optional footer.
+     *
+     * @psalm-return non-falsy-string
      */
     public function card(string $icon, string $heading, string $subheading, string $body, string $footer = ''): string
     {
@@ -57,7 +59,11 @@ BLADE;
 BLADE;
     }
 
-    /** A text input with an optional leading icon, error state and hint. */
+    /**
+     * A text input with an optional leading icon, error state and hint.
+     *
+     * @psalm-return non-falsy-string
+     */
     public function field(
         string $model,
         string $label,
@@ -95,7 +101,11 @@ BLADE;
 BLADE;
     }
 
-    /** A password input with a reveal toggle and an optional strength meter. */
+    /**
+     * A password input with a reveal toggle and an optional strength meter.
+     *
+     * @psalm-return non-falsy-string
+     */
     public function password(
         string $model,
         string $label,
@@ -135,7 +145,11 @@ BLADE;
 BLADE;
     }
 
-    /** A one-time-code input: monospace, wide tracking, numeric keypad. */
+    /**
+     * A one-time-code input: monospace, wide tracking, numeric keypad.
+     *
+     * @psalm-return non-falsy-string
+     */
     public function otpField(string $model = 'code', string $label = 'Authentication code', int $maxlength = 6): string
     {
         $errorIcon = $this->icon('exclamation', 'mt-0.5 h-3.5 w-3.5 shrink-0');
@@ -157,6 +171,9 @@ BLADE;
 BLADE;
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     public function strengthMeter(string $model): string
     {
         $items = [
@@ -196,7 +213,11 @@ BLADE;
 BLADE;
     }
 
-    /** A submit button with a spinner bound to the given Livewire action. */
+    /**
+     * A submit button with a spinner bound to the given Livewire action.
+     *
+     * @psalm-return non-falsy-string
+     */
     public function submit(string $action, string $label, string $busyLabel, string $class = 'btn-primary'): string
     {
         $spinner = $this->icon('spinner', 'h-4 w-4 animate-spin');
@@ -212,7 +233,11 @@ BLADE;
 BLADE;
     }
 
-    /** An inline alert block. $variant is one of error|ok|info|warn. */
+    /**
+     * An inline alert block. $variant is one of error|ok|info|warn.
+     *
+     * @psalm-return non-falsy-string
+     */
     public function alert(string $variant, string $body, string $icon = 'info', string $extraClass = 'mb-5'): string
     {
         $iconSvg = $this->icon($icon, 'mt-0.5 h-5 w-5 shrink-0');

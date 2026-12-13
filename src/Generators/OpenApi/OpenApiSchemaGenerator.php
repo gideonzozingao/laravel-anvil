@@ -12,7 +12,6 @@ use Zuqongtech\LaravelAnvil\Support\Helpers;
 use Zuqongtech\LaravelAnvil\Support\ModelMetadata;
 use Zuqongtech\LaravelAnvil\Support\OpenApiLocator;
 use Zuqongtech\LaravelAnvil\Support\OpenApiTypeMapper;
-use Zuqongtech\LaravelAnvil\Support\OpenApiYamlSerializer;
 
 /**
  * Generates OpenAPI 3.1 component schemas for a model.
@@ -56,27 +55,26 @@ final readonly class OpenApiSchemaGenerator implements Generator
         'deleted_at',
     ];
 
-    /**
-     * Dependencies are default-constructible so this generator works whether it
-     * is resolved through the container (autowired) or built with a bare `new`.
-     */
-    public function __construct(
-        private OpenApiTypeMapper $mapper = new OpenApiTypeMapper,
-        private OpenApiYamlSerializer $serializer = new OpenApiYamlSerializer,
-    ) {}
-
     #[\Override]
     public function supports(GenerationOptions $options): bool
     {
         return $this->specEnabled($options);
     }
 
+    /**
+     * @psalm-return 'OpenApiSchema'
+     */
     #[\Override]
     public function getName(): string
     {
         return 'OpenApiSchema';
     }
 
+    /**
+     * @return (array|string)[][]
+     *
+     * @psalm-return list{0?: array{type: string, name: string, path: non-falsy-string, status: 'dry-run'|'success'}|array{type: string, name: string, path: non-falsy-string, status: 'skipped', reason: 'already exists'}|array{type: string, name: string, status: 'merged', schema_key: string, schema_def: array<string, mixed>}, ...<array{type: string, name: string, path: non-falsy-string, status: 'dry-run'|'success'}|array{type: string, name: string, path: non-falsy-string, status: 'skipped', reason: 'already exists'}|array{type: string, name: string, status: 'merged', schema_key: string, schema_def: array<string, mixed>}>}
+     */
     #[\Override]
     public function generate(ModelMetadata $meta, GenerationOptions $options): array
     {
@@ -139,7 +137,9 @@ final readonly class OpenApiSchemaGenerator implements Generator
     // -----------------------------------------------------------------------
 
     /**
-     * @return array<string, array<string, mixed>>
+     * @return array[]
+     *
+     * @psalm-return array<string, array<string, mixed>>
      */
     public function buildSchemas(ModelMetadata $meta, ?ApiVersionProfile $profile = null): array
     {
@@ -468,7 +468,9 @@ final readonly class OpenApiSchemaGenerator implements Generator
     /**
      * @param  array<string, mixed>  $properties
      * @param  list<string>  $required
-     * @return array<string, mixed>
+     * @return (array|string)[]
+     *
+     * @psalm-return array{type: 'object', description: string, properties: array<string, mixed>, required?: non-empty-list<string>}
      */
     protected function schema(string $description, array $properties, array $required): array
     {

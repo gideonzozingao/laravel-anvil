@@ -66,7 +66,9 @@ final class KeyCase
      * name, so no column becomes unreachable.
      *
      * @param  list<string>  $columns
-     * @return array<string, string>
+     * @return string[]
+     *
+     * @psalm-return array<string, non-empty-string>
      */
     public static function map(array $columns, string $case): array
     {
@@ -120,33 +122,5 @@ final class KeyCase
         }
 
         return $lossy;
-    }
-
-    /**
-     * Recursively re-key an array. Used by tests and tooling; the generated
-     * runtime classes carry their own inlined version so they have no dependency
-     * on this package.
-     *
-     * @param  array<mixed>  $data
-     * @param  list<string>  $preserve  keys passed through untouched
-     * @return array<mixed>
-     */
-    public static function keys(array $data, string $case, array $preserve = []): array
-    {
-        if (self::normalise($case) === self::NONE) {
-            return $data;
-        }
-
-        $out = [];
-
-        foreach ($data as $key => $value) {
-            $newKey = is_string($key) && ! in_array($key, $preserve, true)
-                ? self::convert($key, $case)
-                : $key;
-
-            $out[$newKey] = is_array($value) ? self::keys($value, $case, $preserve) : $value;
-        }
-
-        return $out;
     }
 }

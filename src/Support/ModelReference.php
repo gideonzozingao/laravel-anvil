@@ -44,17 +44,6 @@ final readonly class ModelReference implements \Stringable
         return $pos === false ? $fqcn : substr($fqcn, $pos + 1);
     }
 
-    /**
-     * Namespace without the class name, e.g. "App\Models\Core". Empty for a global class.
-     */
-    public function namespace(): string
-    {
-        $fqcn = $this->fqcn();
-        $pos = strrpos($fqcn, '\\');
-
-        return $pos === false ? '' : substr($fqcn, 0, $pos);
-    }
-
     public function table(): string
     {
         return $this->table;
@@ -68,40 +57,6 @@ final readonly class ModelReference implements \Stringable
     public function qualifiedTable(): string
     {
         return $this->qualifiedTable ?? $this->table;
-    }
-
-    /**
-     * Whether this model came from a non-default schema.
-     */
-    public function isSchemaQualified(): bool
-    {
-        return $this->schema !== null && $this->schema !== '';
-    }
-
-    /**
-     * Single-instance variable name, e.g. "user" (for `$user`).
-     */
-    public function variable(): string
-    {
-        return lcfirst($this->shortName());
-    }
-
-    /**
-     * Relative path of the class file under the models root, e.g. "Core/User.php".
-     * Only meaningful when $rootNamespace is a prefix of this model's namespace.
-     */
-    public function relativePath(string $rootNamespace): ?string
-    {
-        $root = trim($rootNamespace, '\\');
-        $fqcn = $this->fqcn();
-
-        if ($root !== '' && ! str_starts_with($fqcn.'\\', $root.'\\')) {
-            return null;
-        }
-
-        $tail = $root === '' ? $fqcn : ltrim(substr($fqcn, strlen($root)), '\\');
-
-        return str_replace('\\', DIRECTORY_SEPARATOR, $tail).'.php';
     }
 
     /**
@@ -135,6 +90,7 @@ final readonly class ModelReference implements \Stringable
         );
     }
 
+    #[\Override]
     public function __toString(): string
     {
         return $this->fqcn();

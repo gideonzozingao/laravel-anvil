@@ -46,16 +46,13 @@ final readonly class TwoFactorPart implements ScaffoldPart
 {
     public function __construct(private FormKit $ui = new FormKit) {}
 
+    #[\Override]
     public function supports(AuthContext $context): bool
     {
         return $context->twoFactor;
     }
 
-    public function name(): string
-    {
-        return 'TwoFactor';
-    }
-
+    #[\Override]
     public function emit(AuthContext $context, ScaffoldWriter $writer): void
     {
         $writer->component(
@@ -89,8 +86,11 @@ final readonly class TwoFactorPart implements ScaffoldPart
     }
 
     /**
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return list{'Install the TOTP library:  composer require pragmarx/google2fa', 'Install the QR renderer:  composer require bacon/bacon-qr-code  — without it the enrolment screen falls back to manual secret entry. Nothing is ever sent to a third-party QR service.', 'Link to the setup screen from your account area:  route(\'two-factor.settings\')', 'Cast the columns:  \'two_factor_confirmed_at\' => \'datetime\'  in the User model\'s $casts.', 'Recovery codes are hashed, so they cannot be re-displayed. Regenerating them is the only way to recover a lost list.'}
      */
+    #[\Override]
     public function notes(AuthContext $context): array
     {
         return [
@@ -115,6 +115,9 @@ final readonly class TwoFactorPart implements ScaffoldPart
         ]);
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     private function challengeTemplate(): string
     {
         return <<<'PHP'
@@ -357,6 +360,9 @@ BLADE;
         return (string) config('anvil.web.layout', 'layouts.app');
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     private function settingsTemplate(): string
     {
         return <<<'PHP'
@@ -590,7 +596,10 @@ PHP;
         $okIcon = $this->ui->icon('check-circle', 'mt-0.5 h-5 w-5 shrink-0');
         $infoIcon = $this->ui->icon('info', 'mt-0.5 h-5 w-5 shrink-0');
 
-        $passwordInput = static fn (string $label): string => <<<BLADE
+        $passwordInput = /**
+         * @psalm-return non-falsy-string
+         */
+        static fn (string $label): string => <<<BLADE
             <div>
                 <label class="form-label" for="password">{$label}</label>
                 <div class="relative">
@@ -707,6 +716,9 @@ BLADE;
     // Service
     // -----------------------------------------------------------------------
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     private function service(): string
     {
         return <<<'PHP'
@@ -835,6 +847,9 @@ class TwoFactorAuthenticationService
 PHP;
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     private function migration(): string
     {
         return <<<'PHP'

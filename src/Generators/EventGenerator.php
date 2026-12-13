@@ -31,12 +31,20 @@ final class EventGenerator implements Generator
         return $options->events ?? false;
     }
 
+    /**
+     * @psalm-return 'Event'
+     */
     #[\Override]
     public function getName(): string
     {
         return 'Event';
     }
 
+    /**
+     * @return array[]
+     *
+     * @psalm-return non-empty-list<array>
+     */
     #[\Override]
     public function generate(ModelMetadata $meta, GenerationOptions $options): array
     {
@@ -55,6 +63,11 @@ final class EventGenerator implements Generator
         return $results;
     }
 
+    /**
+     * @return string[]
+     *
+     * @psalm-return array{type: string, name: string, path: '/home/gzozingao/workspace/projects/onzaec-digitals/opensource-projects/laravel-anvil/vendor/orchestra/testbench-core/laravel/app', status: 'skipped', reason: 'already exists'}|array{type: string, name: string, path: '/home/gzozingao/workspace/projects/onzaec-digitals/opensource-projects/laravel-anvil/vendor/orchestra/testbench-core/laravel/app', status: 'success'}
+     */
     protected function generateEvent(ModelMetadata $meta, string $action, GenerationOptions $options): array
     {
         $eventName = $meta->model.$action;
@@ -89,6 +102,9 @@ final class EventGenerator implements Generator
         ];
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     protected function buildEvent(ModelMetadata $meta, string $action, string $namespace, string $eventName): string
     {
         $model = $meta->model;

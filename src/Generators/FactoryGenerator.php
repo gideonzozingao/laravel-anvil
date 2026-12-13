@@ -89,12 +89,20 @@ final class FactoryGenerator implements Generator
         return $options->factories ?? false;
     }
 
+    /**
+     * @psalm-return 'Factory'
+     */
     #[\Override]
     public function getName(): string
     {
         return 'Factory';
     }
 
+    /**
+     * @return string[]
+     *
+     * @psalm-return array{type: string, name: non-falsy-string, path: '/home/gzozingao/workspace/projects/onzaec-digitals/opensource-projects/laravel-anvil/vendor/orchestra/testbench-core/laravel/database', status: 'skipped', reason: 'already exists'}|array{type: string, name: non-falsy-string, path: '/home/gzozingao/workspace/projects/onzaec-digitals/opensource-projects/laravel-anvil/vendor/orchestra/testbench-core/laravel/database', status: 'success'}
+     */
     #[\Override]
     public function generate(ModelMetadata $meta, GenerationOptions $options): array
     {
@@ -130,6 +138,9 @@ final class FactoryGenerator implements Generator
         ];
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     protected function buildFactory(ModelMetadata $meta, string $namespace): string
     {
         $model = $meta->model;
@@ -230,6 +241,9 @@ final class FactoryGenerator implements Generator
         return $this->typeDefinition($col['type'] ?? 'varchar');
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     protected function typeDefinition(string $dbType): string
     {
         $type = strtolower((string) preg_replace('/\(.*\)/', '', $dbType));
@@ -237,6 +251,9 @@ final class FactoryGenerator implements Generator
         if (str_starts_with($type, 'enum')) {
             if (preg_match("/enum\('(.+?)'\)/i", $dbType, $m)) {
                 $values = array_map(
+                    /**
+                     * @psalm-return non-falsy-string
+                     */
                     fn ($v): string => "'".trim($v)."'",
                     explode("','", $m[1])
                 );

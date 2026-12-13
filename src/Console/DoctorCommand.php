@@ -22,7 +22,7 @@ use Zuqongtech\LaravelAnvil\Support\ModelMetadata;
  * from the other end: a fatal redeclaration, an unparseable namespace, a login
  * that throws about bcrypt. The schema knows all of it up front.
  */
-class DoctorCommand extends Command
+final class DoctorCommand extends Command
 {
     protected $description = 'Check the schema for shapes that break code generation';
 
@@ -157,7 +157,9 @@ class DoctorCommand extends Command
     }
 
     /**
-     * @return array<string, ModelMetadata>
+     * @return ModelMetadata[]
+     *
+     * @psalm-return array<non-empty-string, ModelMetadata>
      */
     private function introspect(DatabaseInspector $inspector): array
     {
@@ -595,6 +597,9 @@ class DoctorCommand extends Command
         return $errors > 0 && $this->option('strict') ? self::FAILURE : self::SUCCESS;
     }
 
+    /**
+     * @psalm-return int<0, max>
+     */
     private function countOf(string $severity): int
     {
         return count(array_filter($this->findings, static fn (array $f): bool => $f['severity'] === $severity));

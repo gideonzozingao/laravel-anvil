@@ -28,16 +28,16 @@ final readonly class PasswordResetPart implements ScaffoldPart
 {
     public function __construct(private FormKit $ui = new FormKit) {}
 
+    /**
+     * @return true
+     */
+    #[\Override]
     public function supports(AuthContext $context): bool
     {
         return true;
     }
 
-    public function name(): string
-    {
-        return 'PasswordReset';
-    }
-
+    #[\Override]
     public function emit(AuthContext $context, ScaffoldWriter $writer): void
     {
         $writer->component('ForgotPassword', $this->forgotComponent($writer), $this->forgotView($writer));
@@ -45,8 +45,11 @@ final readonly class PasswordResetPart implements ScaffoldPart
     }
 
     /**
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return list{0: 'Reset revokes the user\'s other sessions. That requires the database session driver — with the file or cookie driver the clean-up is skipped silently.', 1?: 'A reset does NOT clear two-factor enrolment, by design: someone who can read the mailbox should not thereby be able to strip the second factor.'}
      */
+    #[\Override]
     public function notes(AuthContext $context): array
     {
         $notes = [
@@ -171,6 +174,9 @@ BLADE;
         ]);
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     private function resetTemplate(): string
     {
         return <<<'PHP'

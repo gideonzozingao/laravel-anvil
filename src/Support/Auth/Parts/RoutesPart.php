@@ -26,16 +26,16 @@ use Zuqongtech\LaravelAnvil\Support\Auth\ScaffoldWriter;
  */
 final readonly class RoutesPart implements ScaffoldPart
 {
+    /**
+     * @return true
+     */
+    #[\Override]
     public function supports(AuthContext $context): bool
     {
         return true;
     }
 
-    public function name(): string
-    {
-        return 'Routes';
-    }
-
+    #[\Override]
     public function emit(AuthContext $context, ScaffoldWriter $writer): void
     {
         $writer->baseFile(
@@ -51,8 +51,11 @@ final readonly class RoutesPart implements ScaffoldPart
     }
 
     /**
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return list{0: non-empty-string, 1?: 'Apply the \'password.confirm\' middleware to any route that should require recent re-authentication.'}
      */
+    #[\Override]
     public function notes(AuthContext $context): array
     {
         $notes = [];
@@ -76,6 +79,9 @@ final readonly class RoutesPart implements ScaffoldPart
     // Composition
     // -----------------------------------------------------------------------
 
+    /**
+     * @psalm-return non-empty-literal-string
+     */
     private function imports(AuthContext $context): string
     {
         $classes = ['ForgotPassword', 'Login', 'Register', 'ResetPassword'];
@@ -117,6 +123,9 @@ PHP;
         return $routes;
     }
 
+    /**
+     * @psalm-return non-empty-literal-string
+     */
     private function authRoutes(AuthContext $context): string
     {
         $blocks = [];

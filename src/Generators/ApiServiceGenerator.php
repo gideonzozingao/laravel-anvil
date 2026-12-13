@@ -60,12 +60,20 @@ final class ApiServiceGenerator implements Generator
         return (bool) ApiVersionProfile::for($options->apiVersion)->get('versioned_services', false);
     }
 
+    /**
+     * @psalm-return 'ApiService'
+     */
     #[\Override]
     public function getName(): string
     {
         return 'ApiService';
     }
 
+    /**
+     * @return (mixed|string)[][]
+     *
+     * @psalm-return list{0: array<string, string>, 1?: array<string, mixed>}
+     */
     #[\Override]
     public function generate(ModelMetadata $meta, GenerationOptions $options): array
     {
@@ -100,7 +108,9 @@ final class ApiServiceGenerator implements Generator
     /**
      * Warn when an existing versioned service predates the cache wiring.
      *
-     * @return array<string, mixed>|null
+     * @return null|string[]
+     *
+     * @psalm-return array{type: string, name: non-falsy-string, path: non-empty-string, status: 'warning', reason: 'exists without cache wiring; this generator never overwrites, so delete the file and re-run to pick up the cache configuration'}|null
      */
     private function staleFileWarning(
         ModelMetadata $meta,
@@ -134,6 +144,9 @@ final class ApiServiceGenerator implements Generator
         ];
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     private function buildService(
         ModelMetadata $meta,
         ApiVersionProfile $profile,
@@ -198,6 +211,8 @@ PHP;
      * entries, which is correct precisely while this class overrides nothing. The
      * comment is the important part of the output: the first read override makes
      * that line a cross-version data leak.
+     *
+     * @psalm-return non-falsy-string
      */
     private function cacheBlock(ModelMetadata $meta, GenerationOptions $options): string
     {
@@ -280,6 +295,9 @@ PHP;
         sort($models);
 
         return implode("\n", array_map(
+            /**
+             * @psalm-return non-empty-string
+             */
             static fn (string $name): string => sprintf('        \\%s\\%s::class,', $root, $name),
             $models,
         ));

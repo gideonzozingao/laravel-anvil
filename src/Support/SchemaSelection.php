@@ -76,14 +76,6 @@ final readonly class SchemaSelection
     }
 
     /**
-     * @return list<string>
-     */
-    public function schemas(): array
-    {
-        return $this->schemas;
-    }
-
-    /**
      * The selection as DatabaseInspector::resolveSchemas() wants it, or null when
      * nothing was requested (meaning: the connection's default schema).
      */
@@ -108,11 +100,6 @@ final readonly class SchemaSelection
         return $this->rejected;
     }
 
-    public function hasRecovered(): bool
-    {
-        return $this->recovered !== [];
-    }
-
     public function hasRejected(): bool
     {
         return $this->rejected !== [];
@@ -121,14 +108,6 @@ final readonly class SchemaSelection
     public function isEmpty(): bool
     {
         return $this->schemas === [];
-    }
-
-    /**
-     * Whether the selection asks for every schema.
-     */
-    public function isAll(): bool
-    {
-        return array_any($this->schemas, fn ($schema): bool => $schema === 'all' || $schema === '*');
     }
 
     /**

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Zuqongtech\LaravelAnvil\Runtime\Cache;
 
-use Illuminate\Database\Eloquent\Builder;
-
 /**
  * Builds cache keys.
  *
@@ -45,69 +43,6 @@ final readonly class CacheKey
      * generation instead of misreading it.
      */
     private const string SCHEMA = 'v1';
-
-    public function __construct(
-        private CachePolicy $policy = new CachePolicy,
-        private CacheStamps $stamps = new CacheStamps,
-    ) {}
-
-    /**
-     * @param  string  $model  FQCN of the primary model
-     * @param  string  $profile  CachePolicy::PROFILE_*
-     * @param  array<string, mixed>  $descriptor  Everything that varies the result
-     * @param  list<string>  $dependsOn  Additional models this result embeds
-     */
-    public function for(string $model, string $profile, array $descriptor, array $dependsOn = []): string
-    {
-        return implode(':', [
-            $this->policy->prefix(),
-            self::SCHEMA,
-            $this->policy->normaliseModel($model),
-            $profile,
-            $this->stamps->composite([$model, ...$dependsOn]),
-            $this->policy->scope(),
-            $this->digest($descriptor),
-        ]);
-    }
-
-    /**
-     * Stable digest of an arbitrarily nested descriptor.
-     *
-     * Keys are sorted recursively, so ['page' => 1, 'sort' => 'id'] and
-     * ['sort' => 'id', 'page' => 1] are one cache entry rather than two.
-     *
-     * @param  array<string, mixed>  $descriptor
-     */
-    public function digest(array $descriptor): string
-    {
-        $normalised = $this->normalise($descriptor);
-
-        // xxh128 where available: same collision resistance for this purpose,
-        // several times faster than sha1 on the short strings we hash here.
-        $algo = in_array('xxh128', hash_algos(), true) ? 'xxh128' : 'sha1';
-
-        return substr(hash($algo, json_encode(
-            $normalised,
-            JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PARTIAL_OUTPUT_ON_ERROR,
-        ) ?: ''), 0, 32);
-    }
-
-    /**
-     * Describe an Eloquent builder well enough to key off it.
-     *
-     * SQL plus bindings plus eager loads. Without the bindings every
-     * `where('tenant_id', ?)` shares one key.
-     *
-     * @return array<string, mixed>
-     */
-    public function describeQuery(Builder $query): array
-    {
-        return [
-            'sql' => $query->toSql(),
-            'bindings' => array_map($this->scalarise(...), $query->getQuery()->getBindings()),
-            'eager' => array_keys($query->getEagerLoads()),
-        ];
-    }
 
     /**
      * Recursively sort and flatten into JSON-stable values.

@@ -32,6 +32,8 @@ final readonly class ControlDefinition
 
     /**
      * Path of the stub relative to the frontend stub root.
+     *
+     * @psalm-return non-falsy-string
      */
     public function stubPath(): string
     {

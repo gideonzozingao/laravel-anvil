@@ -35,6 +35,8 @@ trait InstallsFrontendAssets
      *
      * SUCCESS is returned after a successful Livewire install — the run stops,
      * but nothing went wrong, and a CI pipeline should not see a failure.
+     *
+     * @psalm-return 0|1|null
      */
     protected function preflightFrontendAssets(string $stack, string $assetsMode, int $tailwindVersion): ?int
     {

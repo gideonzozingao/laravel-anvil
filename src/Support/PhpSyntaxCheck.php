@@ -74,6 +74,8 @@ final class PhpSyntaxCheck
      * @param  string  $path  file to lint
      * @param  string  $stripFromMessage  path to remove from the message, so a temp
      *                                    filename does not leak into command output
+     *
+     * @psalm-return non-falsy-string|null
      */
     private static function lintFile(string $path, string $stripFromMessage): ?string
     {

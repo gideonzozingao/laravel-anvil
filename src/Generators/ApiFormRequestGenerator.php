@@ -44,12 +44,20 @@ final class ApiFormRequestGenerator implements Generator
         return $options->api;
     }
 
+    /**
+     * @psalm-return 'ApiRequest'
+     */
     #[\Override]
     public function getName(): string
     {
         return 'ApiRequest';
     }
 
+    /**
+     * @return string[][]
+     *
+     * @psalm-return list{array<string, string>, array<string, string>, ...<array<string, string>>}
+     */
     #[\Override]
     public function generate(ModelMetadata $meta, GenerationOptions $options): array
     {
@@ -94,6 +102,9 @@ final class ApiFormRequestGenerator implements Generator
     // Base request
     // -----------------------------------------------------------------------
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     protected function buildBaseRequest(ApiVersionProfile $profile): string
     {
         $namespace = $profile->baseRequestNamespace();
@@ -272,6 +283,9 @@ class {$class} extends {$base}
 PHP;
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     protected function buildIndexRequest(
         ModelMetadata $meta,
         ApiVersionProfile $profile,
@@ -376,6 +390,9 @@ PHP;
             $rules = $this->rulesFor($meta, $col, $forUpdate);
 
             $rendered = implode(', ', array_map(
+                /**
+                 * @psalm-return non-empty-string
+                 */
                 static fn (string $rule): string => str_starts_with($rule, 'Rule::') ? $rule : "'{$rule}'",
                 $rules,
             ));

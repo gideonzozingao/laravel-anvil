@@ -56,6 +56,8 @@ trait RunsGenerationPipeline
 
     /**
      * Run the full generation pipeline for the given options.
+     *
+     * @psalm-return 0|1
      */
     protected function runPipeline(GenerationOptions $options): int
     {
@@ -312,7 +314,9 @@ trait RunsGenerationPipeline
      * Generate every model and record its FQCN. Nothing else is emitted here.
      *
      * @param  list<array{schema: ?string, table: string}>  $tables
-     * @return array<string, array<string, mixed>> keyed by display label
+     * @return (array|string)[][] keyed by display label
+     *
+     * @psalm-return array<string, array{table: string, model: array, artifacts: array<never, never>}>
      */
     protected function generateModels(array $tables, GenerationOptions $options): array
     {
@@ -355,7 +359,9 @@ trait RunsGenerationPipeline
      * Build the per-table result rows for a run that did not generate models.
      *
      * @param  list<array{schema: ?string, table: string}>  $tables
-     * @return array<string, array<string, mixed>>
+     * @return (string|string[])[][]
+     *
+     * @psalm-return array<string, array{table: string, model: array{table: string, model: string, fqcn: string, status: 'reused'}|array{table: string, status: 'missing'}, artifacts: array<never, never>}>
      */
     protected function reuseExistingModels(array $tables): array
     {
@@ -391,6 +397,11 @@ trait RunsGenerationPipeline
         return $results;
     }
 
+    /**
+     * @return (int|mixed|string|string[][])[]
+     *
+     * @psalm-return array{table: string, model: string, fqcn: string, status: 'failed'|'success', path: mixed, existed: mixed, message: mixed, columns: int<0, max>, relationships: int<0, max>, inverse_relationships: int<0, max>, indexes: int<0, max>, unique_constraints: int<0, max>, collisions: list<array<string, string>>}|array{table: string, model: string, fqcn: string, status: 'skipped', reason: 'already exists'}
+     */
     protected function generateModel(string $table, GenerationOptions $options, ?string $schema = null): array
     {
         $modelName = Helpers::tableToModelName($table);
@@ -705,7 +716,9 @@ trait RunsGenerationPipeline
      * descending then name, so the biggest ones are suggested first.
      *
      * @param  list<string>  $searched
-     * @return array<string, int>
+     * @return int[]
+     *
+     * @psalm-return array<string, int<1, max>>
      */
     protected function populatedSchemasOutsideSelection(array $searched): array
     {
@@ -734,7 +747,10 @@ trait RunsGenerationPipeline
             }
         }
 
-        uksort($counts, static fn (string $a, string $b): int => $counts[$b] <=> $counts[$a] ?: strcasecmp($a, $b));
+        uksort($counts, /**
+         * @psalm-return int<-1, 1>
+         */
+            static fn (string $a, string $b): int => $counts[$b] <=> $counts[$a] ?: strcasecmp($a, $b));
 
         return $counts;
     }
@@ -742,6 +758,8 @@ trait RunsGenerationPipeline
     /**
      * The artifact flags this invocation actually used, so the suggested command
      * repeats the operator's intent rather than defaulting to --models.
+     *
+     * @psalm-return non-empty-literal-string
      */
     protected function invokedArtifactFlags(): string
     {

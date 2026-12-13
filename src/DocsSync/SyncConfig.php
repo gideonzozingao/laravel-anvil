@@ -4,7 +4,6 @@ namespace Zuqongtech\LaravelAnvil\DocsSync;
 
 use RuntimeException;
 use Zuqongtech\LaravelAnvil\Contracts\ShapeReader;
-use Zuqongtech\LaravelAnvil\Contracts\SpecCodec;
 use Zuqongtech\LaravelAnvil\DocsSync\Codecs\JsonSpecCodec;
 use Zuqongtech\LaravelAnvil\DocsSync\Codecs\YamlSpecCodec;
 
@@ -44,6 +43,8 @@ final class SyncConfig
      * `openapi.api_version` is the version the generators last wrote, so it is the
      * right default: sync should reconcile the spec that exists, not a version that
      * has never been generated.
+     *
+     * @psalm-return non-empty-lowercase-string
      */
     public static function apiVersion(?string $override = null): string
     {
@@ -76,7 +77,7 @@ final class SyncConfig
         return $base.DIRECTORY_SEPARATOR.self::apiVersion($version);
     }
 
-    public static function codec(): SpecCodec
+    public static function codec(): JsonSpecCodec|YamlSpecCodec
     {
         $format = strtolower((string) self::get('openapi.format', 'yaml'));
 
@@ -96,6 +97,8 @@ final class SyncConfig
     /**
      * The manifest sits beside the spec it describes, so a v1 sync cannot
      * invalidate v2's fingerprints.
+     *
+     * @psalm-return non-falsy-string
      */
     public static function manifestPath(?string $version = null): string
     {
@@ -141,7 +144,9 @@ final class SyncConfig
      * this never matters -- the object resolves itself. It matters only in the
      * tokenised fallback, where the source says `VehicleStatus` and nothing else.
      *
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return non-empty-list<string>
      */
     public static function enumNamespaces(): array
     {
@@ -195,11 +200,6 @@ final class SyncConfig
         return $readers;
     }
 
-    public static function prunes(): bool
-    {
-        return (bool) self::get('openapi.sync.prune', true);
-    }
-
     public static function naming(): ComponentNaming
     {
         $overrides = self::get('openapi.sync.schema_names', []);
@@ -233,11 +233,16 @@ final class SyncConfig
      * Best-effort namespace -> filesystem path. Assumes the standard `App\` PSR-4
      * root, and falls back to the conventional location rather than guessing wildly
      * when the namespace is rooted elsewhere.
+     *
+     * @psalm-return non-falsy-string
      */
     private static function pathForNamespace(string $namespace, string $fallback): string
     {
         $namespace = trim(str_replace('/', '\\', $namespace), '\\');
-        $appPath = static fn (string $p): string => function_exists('app_path') ? app_path($p) : 'app/'.$p;
+        $appPath = /**
+         * @psalm-return non-falsy-string
+         */
+        static fn (string $p): string => function_exists('app_path') ? app_path($p) : 'app/'.$p;
 
         if (str_starts_with($namespace, 'App\\')) {
             return $appPath(str_replace('\\', '/', substr($namespace, 4)));
@@ -247,11 +252,18 @@ final class SyncConfig
     }
 
     /**
-     * @return list<array{path: string, kind: string}>
+     * @return string[][]
+     *
+     * @psalm-return list<array{path: string, kind: 'request'|'response'}>
      */
     private static function normaliseRoots(array $roots): array
     {
         return array_values(array_filter(array_map(
+            /**
+             * @return null|string[]
+             *
+             * @psalm-return array{path: string, kind: 'request'|'response'}|null
+             */
             static function (mixed $root): ?array {
                 if (is_string($root)) {
                     return ['path' => $root, 'kind' => CodeShape::RESPONSE];

@@ -2,7 +2,7 @@
 
 namespace Zuqongtech\LaravelAnvil\Support;
 
-class ConstraintAnalyzer
+final class ConstraintAnalyzer
 {
     protected array $tableCache = [];
 
@@ -36,6 +36,10 @@ class ConstraintAnalyzer
 
     /**
      * Analyze primary key configuration
+     *
+     * @return (bool|mixed|string)[]
+     *
+     * @psalm-return array{type: 'composite'|'single', columns: mixed, primary_column: mixed, is_auto_increment: bool, is_uuid: bool}
      */
     protected function analyzePrimaryKey(array $metadata): array
     {
@@ -72,68 +76,100 @@ class ConstraintAnalyzer
 
     /**
      * Analyze foreign keys
+     *
+     * @return (array|bool|mixed|string)[][]
+     *
+     * @psalm-return array<array{column: mixed, references: array{table: mixed, column: mixed}, constraint_name: mixed, is_nullable: bool, has_index: bool, relationship_type: string}>
      */
     protected function analyzeForeignKeys(array $metadata): array
     {
         $foreignKeys = $metadata['foreign_keys'];
 
-        return array_map(fn (array $fk): array => [
-            'column' => $fk['column'],
-            'references' => [
-                'table' => $fk['referenced_table'],
-                'column' => $fk['referenced_column'],
-            ],
-            'constraint_name' => $fk['constraint_name'],
-            'is_nullable' => $this->isColumnNullable($metadata['columns'], $fk['column']),
-            'has_index' => $this->hasIndexOnColumn($metadata['indexes'], $fk['column']),
-            'relationship_type' => $this->determineRelationshipType($fk, $metadata),
-        ], $foreignKeys);
+        return array_map(/**
+         * @return (array|bool|mixed|string)[]
+         *
+         * @psalm-return array{column: mixed, references: array{table: mixed, column: mixed}, constraint_name: mixed, is_nullable: bool, has_index: bool, relationship_type: string}
+         */
+            fn (array $fk): array => [
+                'column' => $fk['column'],
+                'references' => [
+                    'table' => $fk['referenced_table'],
+                    'column' => $fk['referenced_column'],
+                ],
+                'constraint_name' => $fk['constraint_name'],
+                'is_nullable' => $this->isColumnNullable($metadata['columns'], $fk['column']),
+                'has_index' => $this->hasIndexOnColumn($metadata['indexes'], $fk['column']),
+                'relationship_type' => $this->determineRelationshipType($fk, $metadata),
+            ], $foreignKeys);
     }
 
     /**
      * Analyze indexes
+     *
+     * @return (((mixed|string)[]|mixed)[]|bool|int|mixed)[][]
+     *
+     * @psalm-return array<array{name: mixed, columns: array, column_count: int<0, max>, is_composite: bool, is_unique: mixed, is_primary: mixed, type: mixed, column_order: array<array{column: mixed, order: 'ASC'|mixed}>}>
      */
     protected function analyzeIndexes(array $metadata): array
     {
         $indexes = $metadata['indexes'];
 
-        return array_map(function (array $idx): array {
-            $columnCount = count($idx['columns']);
+        return array_map(/**
+         * @return (((mixed|string)[]|mixed)[]|bool|int|mixed)[]
+         *
+         * @psalm-return array{name: mixed, columns: array, column_count: int<0, max>, is_composite: bool, is_unique: mixed, is_primary: mixed, type: mixed, column_order: array<array{column: mixed, order: 'ASC'|mixed}>}
+         */
+            function (array $idx): array {
+                $columnCount = count($idx['columns']);
 
-            return [
-                'name' => $idx['name'],
-                'columns' => array_map(fn (array $col) => $col['name'], $idx['columns']),
-                'column_count' => $columnCount,
-                'is_composite' => $columnCount > 1,
-                'is_unique' => $idx['unique'],
-                'is_primary' => $idx['primary'],
-                'type' => $idx['type'],
-                'column_order' => array_map(fn (array $col): array => [
-                    'column' => $col['name'],
-                    'order' => $col['order'] ?? 'ASC',
-                ], $idx['columns']),
-            ];
-        }, $indexes);
+                return [
+                    'name' => $idx['name'],
+                    'columns' => array_map(fn (array $col) => $col['name'], $idx['columns']),
+                    'column_count' => $columnCount,
+                    'is_composite' => $columnCount > 1,
+                    'is_unique' => $idx['unique'],
+                    'is_primary' => $idx['primary'],
+                    'type' => $idx['type'],
+                    'column_order' => array_map(/**
+                 * @return (mixed|string)[]
+                 *
+                 * @psalm-return array{column: mixed, order: 'ASC'|mixed}
+                 */
+                        fn (array $col): array => [
+                            'column' => $col['name'],
+                            'order' => $col['order'] ?? 'ASC',
+                        ], $idx['columns']),
+                ];
+            }, $indexes);
     }
 
     /**
      * Analyze unique constraints
+     *
+     * @return (array|bool|mixed|null|string)[][]
+     *
+     * @psalm-return array<array{name: mixed, columns: array, is_composite: bool, is_nullable: bool, suggestion: null|string}>
      */
     protected function analyzeUniqueConstraints(array $metadata): array
     {
         $uniqueConstraints = $metadata['unique_constraints'];
 
-        return array_map(function (array $constraint) use ($metadata): array {
-            $columns = array_map(fn (array $col) => $col['name'], $constraint['columns']);
+        return array_map(/**
+         * @return (array|bool|mixed|null|string)[]
+         *
+         * @psalm-return array{name: mixed, columns: array, is_composite: bool, is_nullable: bool, suggestion: null|string}
+         */
+            function (array $constraint) use ($metadata): array {
+                $columns = array_map(fn (array $col) => $col['name'], $constraint['columns']);
 
-            return [
-                'name' => $constraint['name'],
-                'columns' => $columns,
-                'is_composite' => count($columns) > 1,
-                'is_nullable' => $this->areColumnsNullable($metadata['columns'], $columns),
-                'suggestion' => $this->suggestUniqueIndexUsage($columns, $metadata),
-            ];
-        }, $uniqueConstraints);
+                return [
+                    'name' => $constraint['name'],
+                    'columns' => $columns,
+                    'is_composite' => count($columns) > 1,
+                    'is_nullable' => $this->areColumnsNullable($metadata['columns'], $columns),
+                    'suggestion' => $this->suggestUniqueIndexUsage($columns, $metadata),
+                ];
+            }, $uniqueConstraints);
     }
 
     /**
@@ -171,6 +207,8 @@ class ConstraintAnalyzer
 
     /**
      * Determine relationship type from foreign key
+     *
+     * @psalm-return 'one-to-many'|'one-to-one'
      */
     protected function determineRelationshipType(array $fk, array $metadata): string
     {
@@ -191,6 +229,8 @@ class ConstraintAnalyzer
 
     /**
      * Suggest unique index usage
+     *
+     * @psalm-return 'Consider making columns NOT NULL for stricter uniqueness enforcement'|null
      */
     protected function suggestUniqueIndexUsage(array $columns, array $metadata): ?string
     {
@@ -253,6 +293,10 @@ class ConstraintAnalyzer
 
     /**
      * Check for redundant indexes
+     *
+     * @return string[][]
+     *
+     * @psalm-return list<array{type: 'optimization', category: 'redundant_index', message: non-empty-string, suggestion: 'Consider removing the shorter index if the longer one serves both purposes'}>
      */
     protected function checkRedundantIndexes(array $indexes): array
     {
@@ -306,6 +350,10 @@ class ConstraintAnalyzer
 
     /**
      * Get constraint summary for all tables
+     *
+     * @return (array|int)[]
+     *
+     * @psalm-return array{total_tables: int<0, max>, tables_with_pk: 0, tables_without_pk: 0, total_foreign_keys: 0, total_indexes: 0, total_unique_constraints: 0, tables_with_issues: 0, all_recommendations: array<never, never>}|array{total_tables: int<0, max>, tables_with_pk: int<0, max>, tables_without_pk: int<1, max>, total_foreign_keys: int<0, max>, total_indexes: int<0, max>, total_unique_constraints: int<0, max>, tables_with_issues: 0, all_recommendations: array<never, never>}|array{total_tables: int<0, max>, tables_with_pk: int<0, max>, tables_without_pk: int<1, max>, total_foreign_keys: int<0, max>, total_indexes: int<0, max>, total_unique_constraints: int<0, max>, tables_with_issues: int<1, max>, all_recommendations: array<string, non-empty-mixed>}|array{total_tables: int<0, max>, tables_with_pk: int<1, max>, tables_without_pk: int<0, max>, total_foreign_keys: int<0, max>, total_indexes: int<0, max>, total_unique_constraints: int<0, max>, tables_with_issues: 0, all_recommendations: array<never, never>}|array{total_tables: int<0, max>, tables_with_pk: int<1, max>, tables_without_pk: int<0, max>, total_foreign_keys: int<0, max>, total_indexes: int<0, max>, total_unique_constraints: int<0, max>, tables_with_issues: int<1, max>, all_recommendations: array<string, non-empty-mixed>}
      */
     public function getConstraintSummary(array $tables): array
     {
@@ -344,6 +392,10 @@ class ConstraintAnalyzer
 
     /**
      * Validate constraint integrity across tables
+     *
+     * @return (mixed|string)[][]
+     *
+     * @psalm-return list<array{table: string, type: 'missing_referenced_column', foreign_key: mixed, referenced_table: mixed, referenced_column: mixed, message: non-empty-string}|array{table: string, type: 'missing_referenced_table', foreign_key: mixed, referenced_table: mixed, message: non-empty-string}>
      */
     public function validateConstraintIntegrity(array $tables): array
     {

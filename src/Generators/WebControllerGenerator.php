@@ -39,16 +39,27 @@ final class WebControllerGenerator implements Generator
 {
     private const array SENSITIVE = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'];
 
+    #[\Override]
     public function supports(GenerationOptions $options): bool
     {
         return $options->web ?? false;
     }
 
+    /**
+     * @psalm-return 'WebController'
+     */
+    #[\Override]
     public function getName(): string
     {
         return 'WebController';
     }
 
+    /**
+     * @return string[]
+     *
+     * @psalm-return array{type: string, name: non-falsy-string, path: non-falsy-string, status: 'dry-run', action: 'would create'|'would overwrite'}|array{type: string, name: non-falsy-string, path: non-falsy-string, status: 'skipped', reason: 'already exists'}|array{type: string, name: non-falsy-string, path: non-falsy-string, status: 'success', action: 'created'|'overwritten'}
+     */
+    #[\Override]
     public function generate(ModelMetadata $meta, GenerationOptions $options): array
     {
         $controllerName = $meta->model.'Controller';
@@ -294,6 +305,9 @@ class {$model}Controller extends Controller
 PHP;
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     protected function softDeleteMethods(string $model, string $slug, string $title): string
     {
         return <<<PHP
@@ -329,6 +343,8 @@ PHP;
      * Livewire stack: the controller only renders the Blade wrappers that mount
      * the components. All writes happen inside the components, so there are no
      * store/update/destroy actions here (and no write routes).
+     *
+     * @psalm-return non-falsy-string
      */
     protected function buildLivewire(ModelMetadata $meta, GenerationOptions $options): string
     {
@@ -436,7 +452,9 @@ PHP;
      * Everything except sensitive columns can be sorted — including timestamps,
      * which is usually what a user wants.
      *
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return non-empty-list<string>
      */
     protected function sortableColumns(ModelMetadata $meta): array
     {
@@ -467,6 +485,8 @@ PHP;
      * Render a PHP array literal.
      *
      * @param  list<string|int>  $items
+     *
+     * @psalm-return non-falsy-string
      */
     protected function phpList(array $items, bool $quote = true): string
     {
@@ -475,6 +495,9 @@ PHP;
         }
 
         $rendered = array_map(
+            /**
+             * @psalm-return non-empty-string
+             */
             static fn ($item): string => $quote ? "'".addslashes((string) $item)."'" : (string) (int) $item,
             $items,
         );

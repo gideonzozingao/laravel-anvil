@@ -27,12 +27,20 @@ final class ServiceGenerator implements Generator
         return $options->services ?? false;
     }
 
+    /**
+     * @psalm-return 'Service'
+     */
     #[\Override]
     public function getName(): string
     {
         return 'Service';
     }
 
+    /**
+     * @return string[]
+     *
+     * @psalm-return array{type: string, name: non-falsy-string, path: '/home/gzozingao/workspace/projects/onzaec-digitals/opensource-projects/laravel-anvil/vendor/orchestra/testbench-core/laravel/app', status: 'skipped', reason: 'already exists'}|array{type: string, name: non-falsy-string, path: '/home/gzozingao/workspace/projects/onzaec-digitals/opensource-projects/laravel-anvil/vendor/orchestra/testbench-core/laravel/app', status: 'success', action: 'created'|'overwritten'}
+     */
     #[\Override]
     public function generate(ModelMetadata $meta, GenerationOptions $options): array
     {
@@ -69,6 +77,9 @@ final class ServiceGenerator implements Generator
         ];
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     protected function buildService(ModelMetadata $meta, string $namespace): string
     {
         $model = $meta->model;

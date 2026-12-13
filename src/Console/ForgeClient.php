@@ -34,7 +34,7 @@ use Zuqongtech\LaravelAnvil\Support\OpenApiLocator;
  * This is the part that changes how teams work: the frontend has the contract
  * before the endpoint is finished, rather than waiting on a hand-written spec.
  */
-class ForgeClient extends Command
+final class ForgeClient extends Command
 {
     protected $description = 'Generate a typed TypeScript client for the versioned JSON API';
 
@@ -99,7 +99,9 @@ class ForgeClient extends Command
     }
 
     /**
-     * @return array<string, ModelMetadata>
+     * @return ModelMetadata[]
+     *
+     * @psalm-return array<non-empty-string, ModelMetadata>
      */
     private function introspect(DatabaseInspector $inspector): array
     {
@@ -139,6 +141,9 @@ class ForgeClient extends Command
     // client.ts
     // -----------------------------------------------------------------------
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     private function clientFile(ApiVersionProfile $profile): string
     {
         $base = OpenApiLocator::apiBasePath($profile->version);
@@ -314,6 +319,9 @@ export const http = {
 TS;
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     private function paginationMetaType(ApiVersionProfile $profile): string
     {
         $map = $profile->outboundMap(['current_page', 'last_page', 'per_page', 'total', 'from', 'to']);
@@ -337,6 +345,8 @@ TS;
 
     /**
      * @param  array<string, ModelMetadata>  $tables
+     *
+     * @psalm-return non-falsy-string
      */
     private function typesFile(array $tables, ApiVersionProfile $profile): string
     {
@@ -365,6 +375,9 @@ TS;
 TS;
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     private function modelInterface(ModelMetadata $meta, ApiVersionProfile $profile): string
     {
         $model = $meta->model;
@@ -444,14 +457,16 @@ TS;
     // Per-resource modules
     // -----------------------------------------------------------------------
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     private function resourceFile(ModelMetadata $meta, ApiVersionProfile $profile): string
     {
         $model = $meta->model;
         $slug = Str::plural(Str::kebab($model));
         $module = $this->moduleName($meta);
-        $fn = Str::camel($module);
-        $single = Str::camel(Str::singular($module));
-        $key = $meta->primaryKey ?? 'id';
+        Str::camel($module);
+        Str::camel(Str::singular($module));
         $keyType = $this->keyType($meta);
 
         $softDeletes = $meta->softDeletes ? <<<TS
@@ -496,6 +511,8 @@ TS;
 
     /**
      * @param  array<string, ModelMetadata>  $tables
+     *
+     * @psalm-return non-falsy-string
      */
     private function indexFile(array $tables): string
     {
@@ -516,6 +533,8 @@ TS;
 
     /**
      * @param  array<string, ModelMetadata>  $tables
+     *
+     * @psalm-return non-falsy-string
      */
     private function hooksFile(array $tables, ApiVersionProfile $profile): string
     {
@@ -524,7 +543,6 @@ TS;
         foreach ($tables as $meta) {
             $model = $meta->model;
             $module = $this->moduleName($meta);
-            $fnPlural = 'list'.$model.'s';
             $keyType = $this->keyType($meta);
             $queryKey = Str::kebab($module);
 
@@ -626,6 +644,8 @@ TS;
 
     /**
      * @param  array<string, string>  $files
+     *
+     * @psalm-return 0|1
      */
     private function write(string $dir, array $files, ApiVersionProfile $profile, int $tableCount): int
     {

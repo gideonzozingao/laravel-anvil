@@ -61,6 +61,9 @@ final readonly class WebOptions extends OptionBag
      *
      * Returns the message rather than throwing: a console command wants to print
      * it and exit non-zero, not catch an exception to do the same thing.
+     *
+     *
+     * @psalm-return non-empty-string|null
      */
     public function validate(): ?string
     {
@@ -134,7 +137,9 @@ final readonly class WebOptions extends OptionBag
      * value the operator never chose — the kind of detail that only surfaces once
      * somebody uses the feature.
      *
-     * @return list<int>
+     * @return int[]
+     *
+     * @psalm-return non-empty-list<int>
      */
     public function pageSizeChoices(): array
     {
@@ -170,7 +175,9 @@ final readonly class WebOptions extends OptionBag
     /**
      * Advisories worth printing before generation, not after.
      *
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return list{0?: non-empty-string, 1?: 'The Tailwind Play CDN compiles styles in the browser and is not for production. Run `php artisan anvil:frontend --install`, then regenerate with --assets-mode=vite.'|'assets-mode=none: the layout will load no CSS. Generated views render unstyled.', 2?: 'assets-mode=none: the layout will load no CSS. Generated views render unstyled.'}
      */
     public function warnings(): array
     {
@@ -203,7 +210,9 @@ final readonly class WebOptions extends OptionBag
      * Kept here so the projection lives beside the values it projects, rather
      * than in a command method that has to be kept in step with both sides.
      *
-     * @return array<string, mixed>
+     * @return (bool|int|int[]|string)[]
+     *
+     * @psalm-return array{'web.per_page': int, 'web.per_page_options': list<int>, 'web.frontend.mode': string, 'web.frontend.tailwind_version': int, 'web.generate_layout': bool, 'web.generate_nav': bool, 'web.layout'?: string}
      */
     public function runtimeConfig(): array
     {

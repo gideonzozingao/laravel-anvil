@@ -43,6 +43,8 @@ trait ResolvesGeneratedModels
 
     /**
      * Where the manifest lives. Commit it — it is generation input, not a cache.
+     *
+     * @psalm-return '/home/gzozingao/workspace/projects/onzaec-digitals/opensource-projects/laravel-anvil/vendor/orchestra/testbench-core/laravel'|'/home/gzozingao/workspace/projects/onzaec-digitals/opensource-projects/laravel-anvil/vendor/orchestra/testbench-core/laravel/storage/anvil/models.json'
      */
     protected function modelManifestPath(): string
     {
@@ -113,7 +115,7 @@ trait ResolvesGeneratedModels
      * namespaces are read back from the source files rather than recomputed, so
      * a manifest that was never committed still cannot produce a wrong import.
      */
-    protected function loadModelRegistry(GenerationOptions $options, bool $preferDisk = false): ModelRegistry
+    protected function loadModelRegistry(GenerationOptions $options, bool $preferDisk = false): ?ModelRegistry
     {
         $path = $this->modelManifestPath();
 
@@ -189,6 +191,8 @@ trait ResolvesGeneratedModels
      * Rebuild the manifest from the models already on disk, without regenerating
      * anything. This is the migration path for an application whose models were
      * generated before the manifest existed.
+     *
+     * @psalm-return 0|1
      */
     protected function refreshModelManifest(GenerationOptions $options): int
     {
@@ -199,7 +203,7 @@ trait ResolvesGeneratedModels
         if ($registry->isEmpty()) {
             $this->newLine();
             $this->error('❌ No models found to index.');
-            $this->line('   Generate them first: <fg=cyan>php artisan anvil:forge --models'.$this->schemaArgument($options).'</>');
+            $this->line('   Generate them first: <fg=cyan>php artisan anvil:forge:app-scaffold --models'.$this->schemaArgument($options).'</>');
 
             return Command::FAILURE;
         }
@@ -238,7 +242,7 @@ trait ResolvesGeneratedModels
             $this->newLine();
             $this->error('❌ No generated models are known, so no dependent classes can be generated.');
             $this->line('   Generate models first:');
-            $this->line('     <fg=cyan>php artisan anvil:forge --models'.$this->schemaArgument($options).'</>');
+            $this->line('     <fg=cyan>php artisan anvil:forge:app-scaffold --models'.$this->schemaArgument($options).'</>');
 
             return false;
         }
@@ -259,7 +263,7 @@ trait ResolvesGeneratedModels
 
             $this->newLine();
             $this->line('   Generate models first, then re-run this command:');
-            $this->line('     <fg=cyan>php artisan anvil:forge --models'.$this->schemaArgument($options).'</>');
+            $this->line('     <fg=cyan>php artisan anvil:forge:app-scaffold --models'.$this->schemaArgument($options).'</>');
             $this->line('   <fg=gray>Dependent classes are never emitted with a guessed model namespace.</>');
 
             return false;

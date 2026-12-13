@@ -89,7 +89,9 @@ final class QualityRunner
     }
 
     /**
-     * @return array<string, bool>
+     * @return bool[]
+     *
+     * @psalm-return array{pint: bool, rector: bool, phpstan: bool}
      */
     public function availability(): array
     {
@@ -100,6 +102,9 @@ final class QualityRunner
         ];
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     public static function installHint(string $tool): string
     {
         return match ($tool) {
@@ -117,7 +122,9 @@ final class QualityRunner
     /**
      * @param  list<string>  $paths  absolute paths (files or directories)
      * @param  bool  $fix  false = report only
-     * @return array{tool: string, ran: bool, ok: bool, exit: int, output: string, changed: list<string>, reason?: string}
+     * @return (bool|int|string|string[])[]
+     *
+     * @psalm-return array{tool: string, ran: bool, ok: bool, exit: int, output: string, changed: list<string>, reason: string}|array{tool: string, ran: true, ok: bool, exit: int<0, max>, output: string, changed: list<string>}
      */
     public function run(string $tool, array $paths, bool $fix = true, ?callable $onProgress = null): array
     {
@@ -183,7 +190,9 @@ final class QualityRunner
     }
 
     /**
-     * @return array{tool: string, ran: bool, ok: bool, exit: int, output: string, changed: list<string>, reason: string}
+     * @return (array|bool|int|string)[]
+     *
+     * @psalm-return array{tool: string, ran: false, ok: true, exit: 0, output: '', changed: array<never, never>, reason: string}
      */
     private function skipped(string $tool, string $reason): array
     {
@@ -240,7 +249,9 @@ final class QualityRunner
      * confusing way to lose an afternoon. Windows .bat files and global binaries
      * are run as they are.
      *
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return list{non-falsy-string, non-empty-string}|list{string}
      */
     private function launcher(string $binary): array
     {
@@ -261,7 +272,9 @@ final class QualityRunner
      * Hash every PHP file under the given paths.
      *
      * @param  list<string>  $paths
-     * @return array<string, string> path => md5
+     * @return string[] path => md5
+     *
+     * @psalm-return array<string, non-falsy-string>
      */
     private function snapshot(array $paths): array
     {
@@ -282,7 +295,9 @@ final class QualityRunner
 
     /**
      * @param  array<string, string>  $before
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return list<non-empty-string>
      */
     private function diffSnapshot(array $before): array
     {
@@ -329,7 +344,9 @@ final class QualityRunner
      * formats are not stable across versions — so this drives the "N file(s)
      * affected" summary and nothing that writes to disk.
      *
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return list<non-empty-string>
      */
     private function parseChanged(string $tool, string $output): array
     {
@@ -359,7 +376,9 @@ final class QualityRunner
 
     /**
      * @param  list<string>  $paths
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return list<non-empty-string>
      */
     private function existing(array $paths): array
     {
@@ -381,7 +400,9 @@ final class QualityRunner
      * generation" — the tool silently stops maintaining its own output.
      *
      * @param  list<string>  $paths
-     * @return list<string> the files re-stamped
+     * @return string[] the files re-stamped
+     *
+     * @psalm-return list<non-empty-string>
      */
     public function restamp(array $paths, string $version = 'dev'): array
     {

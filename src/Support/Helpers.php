@@ -4,7 +4,7 @@ namespace Zuqongtech\LaravelAnvil\Support;
 
 use Illuminate\Support\Str;
 
-class Helpers
+final class Helpers
 {
     /**
      * Normalize namespace by trimming leading/trailing backslashes
@@ -124,6 +124,8 @@ class Helpers
 
     /**
      * Format PHP DocBlock comment
+     *
+     * @psalm-return non-falsy-string
      */
     public static function formatDocBlock(array $lines, int $indent = 1): string
     {

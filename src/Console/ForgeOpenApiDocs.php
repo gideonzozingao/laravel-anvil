@@ -25,7 +25,7 @@ use Zuqongtech\LaravelAnvil\Support\OpenApiLocator;
  * exactly one implementation of the spec pipeline; this command owns version
  * targeting and reporting.
  */
-class ForgeOpenApiDocs extends Command
+final class ForgeOpenApiDocs extends Command
 {
     protected $description = 'Generate and report the API documentation (OpenAPI spec + Swagger UI) per API version';
 
@@ -55,11 +55,11 @@ class ForgeOpenApiDocs extends Command
      * other silently broke delegation — resolveApiCommand() reported "the
      * anvil:forge:api command is not registered" even though the spec
      * generator was very much registered, just under 'anvil:forge:api'. Both
-     * command names now share the 'anvil:forge-' prefix instead, and
+     * command names now share the 'anvil:forge:api' prefix instead, and
      * resolveApiCommand() still guards against this class of bug regardless
      * of what either name is renamed to next.
      */
-    private const string API_COMMAND = 'anvil:forge-api';
+    private const string API_COMMAND = 'anvil:forge:api';
 
     /** @var list<string> */
     private const array FORMATS = ['yaml', 'json'];
@@ -99,6 +99,9 @@ class ForgeOpenApiDocs extends Command
         $enabled = (bool) config('anvil.openapi.docs.enabled', false);
 
         $report = array_map(
+            /**
+             * @psalm-return array<string, mixed>
+             */
             fn (string $version): array => $this->describe($version, $preferred, $default),
             $targets,
         );
@@ -132,6 +135,8 @@ class ForgeOpenApiDocs extends Command
 
     /**
      * A dry run legitimately leaves nothing on disk, so it never fails --strict.
+     *
+     * @psalm-return 0|1
      */
     protected function exitCode(int $missing, bool $dryRun): int
     {
@@ -142,6 +147,9 @@ class ForgeOpenApiDocs extends Command
         return self::SUCCESS;
     }
 
+    /**
+     * @psalm-return non-empty-string|null
+     */
     protected function validateFlags(): ?string
     {
         $requested = (string) $this->option('api-version');
@@ -162,7 +170,9 @@ class ForgeOpenApiDocs extends Command
     /**
      * Which versions this run covers.
      *
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return non-empty-list<string>
      */
     protected function targets(string $default): array
     {
@@ -197,8 +207,11 @@ class ForgeOpenApiDocs extends Command
      * itself and surface as Symfony's opaque "the --spec-only option does not
      * exist". That exact failure mode is why this method also checks identity,
      * not just registration.
+     *
+     *
+     * @psalm-return SymfonyCommand|non-empty-string
      */
-    protected function resolveApiCommand(): SymfonyCommand|string
+    protected function resolveApiCommand(): string|SymfonyCommand
     {
         $application = $this->getApplication();
 
@@ -266,7 +279,9 @@ class ForgeOpenApiDocs extends Command
     }
 
     /**
-     * @return array<string, mixed>
+     * @return (string|string[]|true)[]
+     *
+     * @psalm-return array{'--spec-only': true, '--api-version': string, '--force': true, '--ui': true, '--single-file': true, '--dry-run': true, '--format': string, '--connection': string, '--schema': string, '--tables': array<string>, '--ignore': array<string>}|array{'--spec-only': true, '--api-version': string, '--force': true, '--ui': true, '--single-file': true, '--dry-run': true, '--format': string, '--connection': string, '--schema': string}|array{'--spec-only': true, '--api-version': string, '--force': true, '--ui': true, '--single-file': true, '--dry-run': true, '--tables': array<string>, '--ignore': array<string>}|array{'--spec-only': true, '--api-version': string, '--force': true, '--ui': true, '--single-file': true, '--dry-run': true}|array{'--spec-only': true, '--api-version': string, '--format': string, '--connection': string, '--schema': string, '--tables': array<string>, '--ignore': array<string>}|array{'--spec-only': true, '--api-version': string, '--format': string, '--connection': string, '--schema': string}|array{'--spec-only': true, '--api-version': string, '--tables': array<string>, '--ignore': array<string>}|array{'--spec-only': true, '--api-version': string}
      */
     protected function delegatedArguments(string $version): array
     {
@@ -308,7 +323,9 @@ class ForgeOpenApiDocs extends Command
      * spec written in the other one — otherwise switching --format makes an
      * existing spec look missing.
      *
-     * @return array<string, mixed>
+     * @return (bool|int|string)[]
+     *
+     * @psalm-return array{version: string, is_default: bool, format: string, docs_url: string, spec_url: string, spec_path: string, spec_exists: bool, api_base_path: string, schema_files: int, path_files: int}
      */
     protected function describe(string $version, string $preferred, string $default): array
     {
@@ -413,6 +430,8 @@ class ForgeOpenApiDocs extends Command
      * the three.
      *
      * @param  array<string, mixed>  $entry
+     *
+     * @psalm-return non-empty-string
      */
     protected function missingHint(array $entry, bool $checkOnly, bool $dryRun): string
     {

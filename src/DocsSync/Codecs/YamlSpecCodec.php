@@ -22,6 +22,7 @@ final class YamlSpecCodec implements SpecCodec
 
     private const int INLINE = 20;
 
+    #[\Override]
     public function decode(string $contents): array
     {
         throw_unless(class_exists(Yaml::class), RuntimeException::class, 'symfony/yaml is required to read YAML specs.');
@@ -31,6 +32,7 @@ final class YamlSpecCodec implements SpecCodec
         return is_array($data) ? $data : [];
     }
 
+    #[\Override]
     public function encode(array $data): string
     {
         throw_unless(class_exists(Yaml::class), RuntimeException::class, 'symfony/yaml is required to write YAML specs.');
@@ -38,6 +40,10 @@ final class YamlSpecCodec implements SpecCodec
         return Yaml::dump($data, self::INLINE, self::INDENT, Yaml::DUMP_EMPTY_ARRAY_AS_SEQUENCE);
     }
 
+    /**
+     * @psalm-return 'yaml'
+     */
+    #[\Override]
     public function extension(): string
     {
         return 'yaml';

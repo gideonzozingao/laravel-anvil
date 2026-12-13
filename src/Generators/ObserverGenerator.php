@@ -42,12 +42,20 @@ final class ObserverGenerator implements Generator
         return $options->observers ?? false;
     }
 
+    /**
+     * @psalm-return 'Observer'
+     */
     #[\Override]
     public function getName(): string
     {
         return 'Observer';
     }
 
+    /**
+     * @return string[]
+     *
+     * @psalm-return array{type: string, name: non-falsy-string, path: '/home/gzozingao/workspace/projects/onzaec-digitals/opensource-projects/laravel-anvil/vendor/orchestra/testbench-core/laravel/app', status: 'skipped', reason: 'already exists'}|array{type: string, name: non-falsy-string, path: '/home/gzozingao/workspace/projects/onzaec-digitals/opensource-projects/laravel-anvil/vendor/orchestra/testbench-core/laravel/app', status: 'success', action: 'created'|'overwritten'}
+     */
     #[\Override]
     public function generate(ModelMetadata $meta, GenerationOptions $options): array
     {
@@ -92,6 +100,9 @@ final class ObserverGenerator implements Generator
     // Builder
     // -----------------------------------------------------------------------
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     protected function buildObserver(ModelMetadata $meta, string $namespace): string
     {
         $model = $meta->model;
@@ -215,6 +226,8 @@ final class ObserverGenerator implements Generator
 
     /**
      * Build the extra soft-delete lifecycle methods.
+     *
+     * @psalm-return non-falsy-string
      */
     protected function buildSoftDeleteMethods(string $model, string $variable): string
     {

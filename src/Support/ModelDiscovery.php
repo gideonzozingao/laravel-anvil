@@ -96,7 +96,9 @@ final class ModelDiscovery
      * Model classes on disk that declare no `protected $table`, and so cannot be
      * mapped to a table. Useful for a warning line in the command output.
      *
-     * @return array<int, string> FQCNs
+     * @return string[] FQCNs
+     *
+     * @psalm-return list<non-empty-string>
      */
     public static function unmappable(string $directory): array
     {
@@ -143,8 +145,9 @@ final class ModelDiscovery
     }
 
     /**
-     * @return array{0: string, 1: string, 2: string|null, 3: bool}|null
-     *                                                                   [namespace, class, table, isAbstract]
+     * @return (bool|null|string)[]|null [namespace, class, table, isAbstract]
+     *
+     * @psalm-return list{string, non-empty-string, non-empty-string|null, bool}|null
      */
     private static function parse(string $contents): ?array
     {

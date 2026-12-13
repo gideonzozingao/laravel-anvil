@@ -46,7 +46,7 @@ use Zuqongtech\LaravelAnvil\Support\GenerationOptions;
  * install cannot take effect in the process that performs it, because the
  * autoloader is already built and the providers already registered.
  */
-class ForgeWebApp extends Command
+final class ForgeWebApp extends Command
 {
     use InstallsFrontendAssets;
     use RunsGenerationPipeline;
@@ -126,7 +126,7 @@ class ForgeWebApp extends Command
         if ($this->option('skip-models')) {
             $this->components->warn(
                 '--skip-models is deprecated and has no effect: this command never generates models. '
-                    .'Generate them with `php artisan anvil:forge --models` first.'
+                    .'Generate them with `php artisan anvil:forge:app-scaffold --models` first.'
             );
         }
 
@@ -154,6 +154,8 @@ class ForgeWebApp extends Command
      * The previous implementation normalised first — `=== 'livewire' ? … :
      * 'blade'` — which made the subsequent in_array() guard unreachable and
      * turned `--stack=lievwire` into a silent fall-through to blade.
+     *
+     * @psalm-return 'blade'|'livewire'|null
      */
     private function resolveStack(): ?string
     {
@@ -215,6 +217,9 @@ class ForgeWebApp extends Command
         return $mode;
     }
 
+    /**
+     * @psalm-return int<min, 500>|null
+     */
     private function resolvePerPage(): ?int
     {
         $raw = trim((string) $this->option('per-page'));
@@ -307,7 +312,9 @@ class ForgeWebApp extends Command
      * custom --per-page has to appear in it or the dropdown opens showing a
      * value the user never chose.
      *
-     * @return list<int>
+     * @return int[]
+     *
+     * @psalm-return non-empty-list<int>
      */
     private function perPageOptions(int $perPage): array
     {
@@ -385,7 +392,7 @@ class ForgeWebApp extends Command
             ['Rows per page', $perPage.' (options: '.implode(', ', $this->perPageOptions($perPage)).')'],
             // Previously "generated", which contradicted the pipeline's own
             // "Phase 1: reuse existing models" two lines later.
-            ['Models', 'resolved from the model manifest (run anvil:forge --models to build them)'],
+            ['Models', 'resolved from the model manifest (run anvil:forge:app-scaffold --models to build them)'],
         ];
 
         if ($this->option('dry-run')) {

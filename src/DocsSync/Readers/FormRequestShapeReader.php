@@ -35,6 +35,7 @@ final readonly class FormRequestShapeReader implements ShapeReader
         private array $enumNamespaces = [],
     ) {}
 
+    #[\Override]
     public function supports(string $class): bool
     {
         return str_ends_with(ComponentNaming::shortName($class), 'Request');
@@ -43,6 +44,7 @@ final readonly class FormRequestShapeReader implements ShapeReader
     /**
      * @param  array<string, mixed>  $context
      */
+    #[\Override]
     public function read(string $class, array $context = []): ?CodeShape
     {
         $file = (string) ($context['file'] ?? '');

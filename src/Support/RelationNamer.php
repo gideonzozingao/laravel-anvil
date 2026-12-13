@@ -175,8 +175,9 @@ final class RelationNamer
      * are the names a developer will expect, so they win any contest with an
      * inverse relation.
      *
-     * @return array{belongsTo: array<string, string>, inverse: array<string, string>}
-     *                                                                                 belongsTo keyed by FK column; inverse keyed by "childTable:column"
+     * @return string[][] belongsTo keyed by FK column; inverse keyed by "childTable:column"
+     *
+     * @psalm-return array{belongsTo: array<non-empty-string, string>, inverse: array<non-falsy-string, string>}
      */
     public function plan(ModelMetadata $meta): array
     {
@@ -312,12 +313,6 @@ final class RelationNamer
         return $this->collisions;
     }
 
-    /** @return list<string> */
-    public function names(): array
-    {
-        return array_keys($this->taken);
-    }
-
     // -----------------------------------------------------------------------
     // Internals
     // -----------------------------------------------------------------------
@@ -357,6 +352,8 @@ final class RelationNamer
 
     /**
      * Record a name, or derive a free one if it is taken.
+     *
+     * @psalm-return non-empty-string
      */
     private function claim(string $wanted, string $column, string $related): string
     {
@@ -401,7 +398,9 @@ final class RelationNamer
      * Eloquent's API plus every column-derived accessor: a "vehicleBookings"
      * column would otherwise collide with the relation of the same name.
      *
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return non-empty-list<string>
      */
     private static function reservedNames(array $columnNames): array
     {
@@ -423,7 +422,9 @@ final class RelationNamer
      * The count per group is what triggers qualification.
      *
      * @param  array<int, array<string, mixed>>  $inverseRelationships
-     * @return array<string, list<array<string, mixed>>>
+     * @return array[][]
+     *
+     * @psalm-return array<non-empty-string, non-empty-list<array<string, mixed>>>
      */
     public static function groupByChildTable(array $inverseRelationships): array
     {
@@ -466,9 +467,9 @@ final class RelationNamer
         return null;
     }
 
-    private static function normaliseStyle(mixed $style): string
+    private static function normaliseStyle(string $style): string
     {
-        return strtolower((string) $style) === self::STYLE_SUFFIX
+        return strtolower($style) === self::STYLE_SUFFIX
             ? self::STYLE_SUFFIX
             : self::STYLE_PREFIX;
     }

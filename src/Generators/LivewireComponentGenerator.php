@@ -35,16 +35,27 @@ final class LivewireComponentGenerator implements Generator
 {
     private const array SENSITIVE = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'];
 
+    #[\Override]
     public function supports(GenerationOptions $options): bool
     {
         return ($options->web ?? false) && $options->isLivewire();
     }
 
+    /**
+     * @psalm-return 'LivewireComponent'
+     */
+    #[\Override]
     public function getName(): string
     {
         return 'LivewireComponent';
     }
 
+    /**
+     * @return array[]
+     *
+     * @psalm-return non-empty-list<array>
+     */
+    #[\Override]
     public function generate(ModelMetadata $meta, GenerationOptions $options): array
     {
         $model = $meta->model;
@@ -110,6 +121,9 @@ final class LivewireComponentGenerator implements Generator
     // Index component
     // -----------------------------------------------------------------------
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     protected function indexComponent(array $c, array $searchable, array $sortable): string
     {
         $searchArr = $this->phpStringList($searchable);
@@ -394,6 +408,9 @@ final class LivewireComponentGenerator implements Generator
     // Form component (create + update)
     // -----------------------------------------------------------------------
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     protected function formComponent(array $c, ModelMetadata $meta, array $formCols): string
     {
         $props = '';
@@ -525,6 +542,9 @@ final class LivewireComponentGenerator implements Generator
     // Show component
     // -----------------------------------------------------------------------
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     protected function showComponent(array $c): string
     {
         return <<<PHP
@@ -603,6 +623,9 @@ final class LivewireComponentGenerator implements Generator
     // Field rendering (wire:model inputs)
     // -----------------------------------------------------------------------
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     protected function formField(array $col): string
     {
         $name = $col['name'];
@@ -643,6 +666,9 @@ final class LivewireComponentGenerator implements Generator
     // Validation rules + PHP property typing (derived from columns)
     // -----------------------------------------------------------------------
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     protected function ruleArray(array $col): string
     {
         $rules = [];
@@ -708,6 +734,9 @@ final class LivewireComponentGenerator implements Generator
     // Column selection / type inference (mirrors ViewGenerator)
     // -----------------------------------------------------------------------
 
+    /**
+     * @psalm-return list<mixed>
+     */
     protected function formColumns(ModelMetadata $meta): array
     {
         $skip = array_merge(
@@ -721,6 +750,11 @@ final class LivewireComponentGenerator implements Generator
         ));
     }
 
+    /**
+     * @return (mixed|string)[]
+     *
+     * @psalm-return list{0?: mixed|string, 1?: mixed, 2?: mixed, 3?: mixed, 4?: mixed, ...<mixed>}
+     */
     protected function tableColumns(ModelMetadata $meta, ?string $pk): array
     {
         $skip = ['deleted_at', 'updated_at'];
@@ -814,6 +848,8 @@ final class LivewireComponentGenerator implements Generator
 
     /**
      * Render a list of strings as a PHP array literal: ['a', 'b', 'c'].
+     *
+     * @psalm-return non-falsy-string
      */
     protected function phpStringList(array $items): string
     {
@@ -821,9 +857,15 @@ final class LivewireComponentGenerator implements Generator
             return '[]';
         }
 
-        return '['.implode(', ', array_map(fn ($i): string => "'".addslashes((string) $i)."'", $items)).']';
+        return '['.implode(', ', array_map(/**
+         * @psalm-return non-falsy-string
+         */
+            fn ($i): string => "'".addslashes((string) $i)."'", $items)).']';
     }
 
+    /**
+     * @psalm-return list<mixed>
+     */
     protected function showColumns(ModelMetadata $meta): array
     {
         return array_values(array_filter(
@@ -909,7 +951,11 @@ final class LivewireComponentGenerator implements Generator
     // Helpers
     // -----------------------------------------------------------------------
 
-    /** Simple-token map shared by all view templates. */
+    /**
+     * Simple-token map shared by all view templates.
+     *
+     * @psalm-return array{'%TITLE%': mixed, '%TITLE_PLURAL%': mixed, '%SLUG%': mixed, '%VAR%': mixed, '%PLURAL_VAR%': mixed}
+     */
     protected function tokens(array $c): array
     {
         return [
@@ -926,6 +972,11 @@ final class LivewireComponentGenerator implements Generator
         return str_replace(array_keys($map), array_values($map), $template);
     }
 
+    /**
+     * @return string[]
+     *
+     * @psalm-return array{type: string, name: string, path: string, status: string, reason?: string}
+     */
     protected function result(string $name, string $path, string $status, ?string $reason = null): array
     {
         $out = ['type' => $this->getName(), 'name' => $name, 'path' => $path, 'status' => $status];

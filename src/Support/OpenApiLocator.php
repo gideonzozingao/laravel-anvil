@@ -31,7 +31,11 @@ namespace Zuqongtech\LaravelAnvil\Support;
  */
 final class OpenApiLocator
 {
-    /** Any of 2, "2", "v2", "V2" → "v2". */
+    /**
+     * Any of 2, "2", "v2", "V2" → "v2".
+     *
+     * @psalm-return non-falsy-string
+     */
     public static function normaliseVersion(int|string|null $version): string
     {
         $digits = preg_replace('/\D/', '', (string) $version) ?? '';
@@ -50,7 +54,11 @@ final class OpenApiLocator
         );
     }
 
-    /** 'yaml' or 'json' — never anything else. */
+    /**
+     * 'yaml' or 'json' — never anything else.
+     *
+     * @psalm-return 'json'|'yaml'
+     */
     public static function format(): string
     {
         return config('anvil.openapi.format', 'yaml') === 'json' ? 'json' : 'yaml';
@@ -61,7 +69,11 @@ final class OpenApiLocator
         return (bool) config('anvil.openapi.versioned_output', true);
     }
 
-    /** The configured output root, e.g. /app/openapi. */
+    /**
+     * The configured output root, e.g. /app/openapi.
+     *
+     * @psalm-return '/home/gzozingao/workspace/projects/onzaec-digitals/opensource-projects/laravel-anvil/vendor/orchestra/testbench-core/laravel'
+     */
     public static function rootPath(): string
     {
         return base_path(trim((string) config('anvil.openapi.output_path', 'openapi'), '/'));
@@ -77,16 +89,25 @@ final class OpenApiLocator
         return self::rootPath().'/'.self::normaliseVersion($version ?? self::configuredVersion());
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     public static function schemasDir(int|string|null $version = null): string
     {
         return self::specDir($version).'/schemas';
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     public static function pathsDir(int|string|null $version = null): string
     {
         return self::specDir($version).'/paths';
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     public static function specFile(int|string|null $version = null, ?string $format = null): string
     {
         return self::specDir($version).'/openapi.'.($format ?? self::format());
@@ -95,7 +116,9 @@ final class OpenApiLocator
     /**
      * Versions that actually have a root spec on disk, ascending.
      *
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return list{0?: string, ...<non-empty-string>}
      */
     public static function availableVersions(): array
     {
@@ -134,7 +157,9 @@ final class OpenApiLocator
     /**
      * Count the split files for a version, for reporting.
      *
-     * @return array{schemas: int, paths: int}
+     * @return int[]
+     *
+     * @psalm-return array{schemas: int<0, max>, paths: int<0, max>}
      */
     public static function fileCounts(int|string|null $version = null, ?string $format = null): array
     {
@@ -160,12 +185,19 @@ final class OpenApiLocator
         return $route.'/'.self::normaliseVersion($version ?? self::configuredVersion());
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     public static function docsUrl(int|string|null $version = null): string
     {
         return self::appUrl().'/'.self::docsRoute($version);
     }
 
-    /** The spec as served by DocsController, e.g. /docs/v1/openapi.yaml. */
+    /**
+     * The spec as served by DocsController, e.g. /docs/v1/openapi.yaml.
+     *
+     * @psalm-return non-falsy-string
+     */
     public static function specUrl(int|string|null $version = null, ?string $format = null): string
     {
         return self::docsUrl($version).'/openapi.'.($format ?? self::format());
@@ -179,6 +211,8 @@ final class OpenApiLocator
      * try_files block then hand the request to the static handler instead of
      * PHP — so /docs returns the web server's own 404 for a directory with no
      * index, and DocsController never runs. Hence a separate default.
+     *
+     * @psalm-return non-falsy-string
      */
     public static function publicDocsDir(int|string|null $version = null): string
     {
@@ -191,19 +225,11 @@ final class OpenApiLocator
         return $dir.'/'.self::normaliseVersion($version ?? self::configuredVersion());
     }
 
-    /** The browser URL of the published static bundle, if any. */
-    public static function staticDocsUrl(int|string|null $version = null): string
-    {
-        $path = trim((string) config('anvil.openapi.docs.public_path', 'api-docs'), '/');
-
-        if (self::versioned()) {
-            $path .= '/'.self::normaliseVersion($version ?? self::configuredVersion());
-        }
-
-        return self::appUrl().'/'.$path.'/index.html';
-    }
-
-    /** The API base path for a version, e.g. /api/v1 — mirrors anvil.api.prefix. */
+    /**
+     * The API base path for a version, e.g. /api/v1 — mirrors anvil.api.prefix.
+     *
+     * @psalm-return non-falsy-string
+     */
     public static function apiBasePath(int|string|null $version = null): string
     {
         $prefix = trim((string) config('anvil.api.prefix', 'api'), '/');

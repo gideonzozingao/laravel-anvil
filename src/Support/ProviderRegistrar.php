@@ -54,6 +54,11 @@ final readonly class ProviderRegistrar
     // 1. bootstrap/providers.php  (Laravel 11+)
     // -----------------------------------------------------------------------
 
+    /**
+     * @return string[]
+     *
+     * @psalm-return array{target: string, status: string, path?: string, reason?: string}
+     */
     private function registerInProvidersArray(string $path, string $fqn): array
     {
         $content = file_get_contents($path);
@@ -79,6 +84,11 @@ final readonly class ProviderRegistrar
         return $this->result('bootstrap/providers.php', 'success', $path);
     }
 
+    /**
+     * @return string[]
+     *
+     * @psalm-return array{target: string, status: string, path?: string, reason?: string}
+     */
     private function createProvidersFile(string $path, string $fqn): array
     {
         $content = <<<PHP
@@ -105,6 +115,11 @@ PHP;
     // 2. bootstrap/app.php  (Laravel 11+, fallback when providers.php absent)
     // -----------------------------------------------------------------------
 
+    /**
+     * @return string[]
+     *
+     * @psalm-return array{target: string, status: string, path?: string, reason?: string}
+     */
     private function registerInBootstrapApp(string $path, string $fqn): array
     {
         $content = file_get_contents($path);
@@ -154,6 +169,11 @@ PHP;
     // 3. config/app.php  (Laravel ≤10)
     // -----------------------------------------------------------------------
 
+    /**
+     * @return string[]
+     *
+     * @psalm-return array{target: string, status: string, path?: string, reason?: string}
+     */
     private function registerInConfigApp(string $path, string $fqn): array
     {
         $content = file_get_contents($path);

@@ -83,25 +83,12 @@ final class SchemaManifest
         return $this->data['generated_at'];
     }
 
-    public function connection(): ?string
-    {
-        return $this->data['connection'];
-    }
-
     /**
      * @return array<string, array<string, mixed>>
      */
     public function tables(): array
     {
         return $this->data['tables'] ?? [];
-    }
-
-    /**
-     * @return array<string, mixed>|null
-     */
-    public function table(string $table): ?array
-    {
-        return $this->data['tables'][$table] ?? null;
     }
 
     // -----------------------------------------------------------------------
@@ -116,21 +103,6 @@ final class SchemaManifest
         $entry['artifacts'] = $this->data['tables'][$meta->table]['artifacts'] ?? [];
 
         $this->data['tables'][$meta->table] = $entry;
-    }
-
-    /**
-     * @param  list<string>  $paths  absolute or base-relative
-     */
-    public function recordArtifacts(string $table, array $paths): void
-    {
-        $relative = array_values(array_unique(array_map(
-            static fn (string $path): string => ltrim(str_replace(base_path(), '', $path), '/\\'),
-            $paths,
-        )));
-
-        sort($relative);
-
-        $this->data['tables'][$table]['artifacts'] = $relative;
     }
 
     public function forget(string $table): void
@@ -163,7 +135,9 @@ final class SchemaManifest
     /**
      * The subset of a table's shape that codegen actually depends on.
      *
-     * @return array<string, mixed>
+     * @return ((mixed|string)[]|bool|null|string)[]
+     *
+     * @psalm-return array{columns: array<string, non-falsy-string>, foreign_keys: list<non-empty-string>, unique: list<string>, primary_key: null|string, composite_key: array, soft_deletes: bool, timestamps: bool, schema: null|string, fingerprint: non-empty-string}
      */
     public static function describe(ModelMetadata $meta): array
     {
@@ -276,7 +250,9 @@ final class SchemaManifest
     /**
      * @param  array<string, string>  $before
      * @param  array<string, string>  $after
-     * @return array<string, array{0: ?string, 1: ?string}> column => [before, after]
+     * @return (null|string)[][] column => [before, after]
+     *
+     * @psalm-return array<string, list{null|string, null|string}>
      */
     private static function columnDelta(array $before, array $after): array
     {
@@ -304,7 +280,9 @@ final class SchemaManifest
     /**
      * @param  list<string>  $before
      * @param  list<string>  $after
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return list<non-falsy-string>
      */
     private static function listDelta(array $before, array $after, string $label): array
     {
@@ -326,7 +304,9 @@ final class SchemaManifest
     /**
      * @param  array<string, mixed>  $before
      * @param  array<string, mixed>  $after
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return list<non-empty-string>
      */
     private static function flagDelta(array $before, array $after): array
     {

@@ -34,7 +34,7 @@ use Zuqongtech\LaravelAnvil\Support\ModelMetadata;
  * Requires nuwave/lighthouse. The command checks and explains rather than
  * emitting a schema nothing can serve.
  */
-class ForgeGraphQL extends Command
+final class ForgeGraphQL extends Command
 {
     protected $description = 'Generate a Lighthouse GraphQL schema (types, inputs, queries, mutations) from the database';
 
@@ -87,7 +87,9 @@ class ForgeGraphQL extends Command
     }
 
     /**
-     * @return array<string, ModelMetadata>
+     * @return ModelMetadata[]
+     *
+     * @psalm-return array<non-empty-string, ModelMetadata>
      */
     private function introspect(DatabaseInspector $inspector): array
     {
@@ -282,6 +284,9 @@ scalar JSON @scalar(class: "MLL\\GraphQLScalars\\JSON")
 GRAPHQL;
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     private function header(string $title): string
     {
         return <<<GRAPHQL

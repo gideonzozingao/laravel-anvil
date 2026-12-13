@@ -31,7 +31,7 @@ use Zuqongtech\LaravelAnvil\Support\Auth\TokenMap;
  * every component class and reads the context's feature flags to decide which
  * imports and route entries to include.
  */
-class AuthScaffolder
+final class AuthScaffolder
 {
     private readonly AuthContext $context;
 
@@ -60,11 +60,6 @@ class AuthScaffolder
             // Last: needs to know which components exist.
             new RoutesPart,
         ];
-    }
-
-    public function context(): AuthContext
-    {
-        return $this->context;
     }
 
     /** Retained for the command's summary table. */
@@ -151,30 +146,6 @@ class AuthScaffolder
     }
 
     /**
-     * Manual steps, collected from the parts that actually ran.
-     *
-     * Previously one hand-maintained list at the bottom of the class tried to
-     * describe everything above it, and drifted from it. Now a part that stops
-     * needing a step stops mentioning it — including the "require auth.php" step,
-     * which belongs to RoutesPart and was hardcoded here even on runs where
-     * RoutesPart was skipped.
-     *
-     * @return list<string>
-     */
-    public function postInstallNotes(): array
-    {
-        $notes = [];
-
-        foreach ($this->postInstallNotesByPart() as $partNotes) {
-            foreach ($partNotes as $note) {
-                $notes[] = $note;
-            }
-        }
-
-        return $notes;
-    }
-
-    /**
      * The same notes, keyed by the part that raised them.
      *
      * Twenty-three consecutive bullets is a wall an operator scrolls past. Grouped
@@ -184,7 +155,9 @@ class AuthScaffolder
      * Deduplication is global and first-writer-wins, so a note two parts both
      * raise (casting a timestamp column, say) appears once, under the earlier part.
      *
-     * @return array<string, list<string>>
+     * @return string[][]
+     *
+     * @psalm-return array<string, non-empty-list<string>>
      */
     public function postInstallNotesByPart(): array
     {
@@ -224,6 +197,8 @@ class AuthScaffolder
     /**
      * Notes are prose and may differ only in whitespace between parts, so compare
      * on collapsed whitespace rather than the raw string.
+     *
+     * @return lowercase-string
      */
     private function noteKey(string $note): string
     {

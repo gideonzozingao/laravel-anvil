@@ -23,16 +23,27 @@ final class WebRouteGenerator implements Generator
 {
     private const string MARKER = '// anvil:web-routes — do not remove this comment';
 
+    #[\Override]
     public function supports(GenerationOptions $options): bool
     {
         return $options->web ?? false;
     }
 
+    /**
+     * @psalm-return 'WebRoute'
+     */
+    #[\Override]
     public function getName(): string
     {
         return 'WebRoute';
     }
 
+    /**
+     * @return string[]
+     *
+     * @psalm-return array{type: string, name: non-falsy-string, status: 'dry-run'}|array{type: string, name: string, path: '/home/gzozingao/workspace/projects/onzaec-digitals/opensource-projects/laravel-anvil/vendor/orchestra/testbench-core/laravel', status: 'success'}|array{type: string, name: string, status: 'skipped', reason: 'route already registered'}
+     */
+    #[\Override]
     public function generate(ModelMetadata $meta, GenerationOptions $options): array
     {
         $slug = Helpers::modelToRouteName($meta->model);
@@ -85,6 +96,9 @@ final class WebRouteGenerator implements Generator
         ];
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     protected function buildRouteBlock(ModelMetadata $meta, string $slug, string $controllerFqn, GenerationOptions $options): string
     {
         $lines = [];
@@ -107,6 +121,9 @@ final class WebRouteGenerator implements Generator
         return implode("\n", $lines);
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     protected function buildManagedGroup(string $firstBlock): string
     {
         $middleware = config('anvil.web.middleware', ['web', 'auth']);

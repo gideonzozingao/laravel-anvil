@@ -25,6 +25,7 @@ final readonly class ResourceShapeReader implements ShapeReader
         private ComponentNaming $naming,
     ) {}
 
+    #[\Override]
     public function supports(string $class): bool
     {
         $short = ComponentNaming::shortName($class);
@@ -35,6 +36,7 @@ final readonly class ResourceShapeReader implements ShapeReader
     /**
      * @param  array<string, mixed>  $context
      */
+    #[\Override]
     public function read(string $class, array $context = []): ?CodeShape
     {
         $file = (string) ($context['file'] ?? '');

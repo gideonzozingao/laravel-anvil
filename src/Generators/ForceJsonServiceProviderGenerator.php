@@ -59,12 +59,20 @@ final class ForceJsonServiceProviderGenerator implements Generator
         return $options->api && (bool) config('anvil.api.force_json', true);
     }
 
+    /**
+     * @psalm-return 'ForceJsonProvider'
+     */
     #[\Override]
     public function getName(): string
     {
         return 'ForceJsonProvider';
     }
 
+    /**
+     * @return array[]
+     *
+     * @psalm-return array<never, never>|list{array<string, mixed>, array<string, mixed>, array<string, mixed>}
+     */
     #[\Override]
     public function generate(ModelMetadata $meta, GenerationOptions $options): array
     {
@@ -106,6 +114,9 @@ final class ForceJsonServiceProviderGenerator implements Generator
         return $this->result('Middleware', 'ForceJsonResponse', $path, 'success', null, $exists ? 'overwritten' : 'created');
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     protected function buildMiddleware(): string
     {
         return <<<'PHP'
@@ -173,6 +184,9 @@ final class ForceJsonServiceProviderGenerator implements Generator
         return $this->result('Provider', 'ForceJsonApiServiceProvider', $path, 'success', null, 'created');
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     protected function buildServiceProvider(string $version): string
     {
         $prefix = trim((string) config('anvil.api.prefix', 'api'), '/');
@@ -360,6 +374,8 @@ final class ForceJsonServiceProviderGenerator implements Generator
      * Read from anvil.api.middleware, which anvil:forge:api populates from
      * --auth, --guard, --throttle and --middleware. The legacy anvil.api_middleware
      * key is honoured as a fallback for configs that predate that block.
+     *
+     * @psalm-return non-falsy-string
      */
     protected function middlewareList(): string
     {
@@ -424,7 +440,9 @@ final class ForceJsonServiceProviderGenerator implements Generator
     // -----------------------------------------------------------------------
 
     /**
-     * @return array<string, mixed>
+     * @return (null|string)[]
+     *
+     * @psalm-return array{type: non-falsy-string, name: string, path: null|string, status: string, reason: null|string}
      */
     protected function ensureBootstrapRegistration(GenerationOptions $options): array
     {
@@ -444,16 +462,6 @@ final class ForceJsonServiceProviderGenerator implements Generator
     // Helpers
     // -----------------------------------------------------------------------
 
-    /**
-     * The base path this generator mounts routes at — the same value the spec
-     * documents. Exposed so a command can report it, and so the two cannot be
-     * computed differently.
-     */
-    public static function apiBasePath(GenerationOptions $options): string
-    {
-        return OpenApiLocator::apiBasePath($options->getApiVersionSlug());
-    }
-
     protected function putFile(string $path, string $content): void
     {
         $dir = dirname($path);
@@ -466,7 +474,9 @@ final class ForceJsonServiceProviderGenerator implements Generator
     }
 
     /**
-     * @return array<string, mixed>
+     * @return string[]
+     *
+     * @psalm-return array{type: string, name: string, path: string, status: string, reason?: string, action?: string}
      */
     protected function result(
         string $suffix,

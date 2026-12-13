@@ -52,75 +52,6 @@ final class PreserveRegions
     private const string HASH_PATTERN = '/@anvil-hash\s+([a-f0-9]{64})/i';
 
     /**
-     * Pull every keep region out of a file.
-     *
-     * @return array<string, string> name => body (without the marker lines)
-     */
-    public static function extract(string $contents): array
-    {
-        if (! preg_match_all(self::START, $contents, $starts, PREG_OFFSET_CAPTURE)) {
-            return [];
-        }
-
-        $regions = [];
-
-        foreach ($starts[0] as $index => [$startMatch, $startOffset]) {
-            $name = trim($starts[1][$index][0]);
-            $bodyStart = $startOffset + strlen($startMatch);
-
-            if (! preg_match(self::END, $contents, $endMatch, PREG_OFFSET_CAPTURE, $bodyStart)) {
-                // An unterminated region is a syntax error waiting to happen;
-                // dropping it is safer than guessing where it ends.
-                continue;
-            }
-
-            // The raw body runs up to the end marker, so it carries the end
-            // marker's own indentation as trailing whitespace. Strip that along
-            // with the final newline; the marker keeps its indent separately.
-            $raw = substr($contents, $bodyStart, $endMatch[0][1] - $bodyStart);
-
-            $regions[$name] = rtrim($raw, "\r\n\t ");
-        }
-
-        return $regions;
-    }
-
-    /**
-     * Splice the existing file's keep regions into freshly generated content.
-     *
-     * @return array{content: string, restored: list<string>, orphaned: array<string, string>}
-     *                                                                                         orphaned = regions with no matching marker in the new template; the
-     *                                                                                         caller decides whether to warn, refuse, or append them.
-     */
-    public static function merge(string $generated, string $existing): array
-    {
-        $regions = self::extract($existing);
-
-        if ($regions === []) {
-            return ['content' => $generated, 'restored' => [], 'orphaned' => []];
-        }
-
-        $restored = [];
-        $slots = self::extract($generated);
-
-        foreach ($regions as $name => $body) {
-            if (! array_key_exists($name, $slots)) {
-                continue;
-            }
-
-            $generated = self::replaceRegion($generated, $name, $body);
-            $restored[] = $name;
-        }
-
-        $orphaned = array_diff_key($regions, $slots);
-
-        // A region whose body is only whitespace was never used; do not report it.
-        $orphaned = array_filter($orphaned, static fn (string $body): bool => trim($body) !== '');
-
-        return ['content' => $generated, 'restored' => $restored, 'orphaned' => $orphaned];
-    }
-
-    /**
      * Replace the body of one named region, keeping the caller's marker lines
      * and the end marker's indentation.
      */
@@ -144,72 +75,6 @@ final class PreserveRegions
     // -----------------------------------------------------------------------
     // Masking, for three-way merge
     // -----------------------------------------------------------------------
-
-    /**
-     * The stand-in for a region body while a merge is running. It must be
-     * byte-identical in base, local and remote, and unambiguous: the closing
-     * `@@` stops `relations` matching inside `relations.extra`.
-     */
-    public static function placeholder(string $name): string
-    {
-        return "@@anvil-keep:{$name}@@";
-    }
-
-    /**
-     * Replace the body of each named region with its placeholder. Regions that
-     * do not exist in this text are left alone.
-     *
-     * @param  list<string>  $names
-     */
-    public static function mask(string $contents, array $names): string
-    {
-        foreach ($names as $name) {
-            $contents = self::replaceRegion($contents, $name, self::placeholder($name));
-        }
-
-        return $contents;
-    }
-
-    /**
-     * Put the given bodies back in place of their placeholders.
-     *
-     * Works on placeholders rather than on region structure, so it still
-     * restores correctly when a conflicted merge has duplicated the markers.
-     *
-     * @param  array<string, string>  $regions  name => body, from extract() on the local file
-     * @return array{content: string, orphaned: array<string, string>}
-     *                                                                 orphaned = non-blank bodies whose placeholder did not survive the merge,
-     *                                                                 i.e. the generator dropped the region. They are returned, never
-     *                                                                 discarded: the caller must not write a file that silently loses them.
-     */
-    public static function unmask(string $merged, array $regions): array
-    {
-        $orphaned = [];
-
-        foreach ($regions as $name => $body) {
-            $token = self::placeholder($name);
-
-            if (! str_contains($merged, $token)) {
-                if (trim($body) !== '') {
-                    $orphaned[$name] = $body;
-                }
-
-                continue;
-            }
-
-            // The placeholder sits on its own line. An empty body must take that
-            // whole line with it, whatever line ending follows (the engine joins
-            // with the file's own, which may be CRLF), or every round trip adds
-            // a blank line.
-            if ($body === '') {
-                $merged = (string) preg_replace('/'.preg_quote($token, '/').'\R/', '', $merged);
-            }
-
-            $merged = str_replace($token, $body, $merged);
-        }
-
-        return ['content' => $merged, 'orphaned' => $orphaned];
-    }
 
     // -----------------------------------------------------------------------
     // Modification detection
@@ -252,6 +117,8 @@ final class PreserveRegions
 
     /**
      * @param  list<string>  $lines
+     *
+     * @psalm-return non-falsy-string
      */
     private static function stampPhp(string $contents, array $lines): string
     {
@@ -265,21 +132,6 @@ final class PreserveRegions
         return $block.$contents;
     }
 
-    /**
-     * Has this file been edited since Anvil wrote it?
-     *
-     * Unstamped files return true: without a recorded hash there is no way to know
-     * the content is Anvil's, and assuming it is risks eating hand-written code.
-     */
-    public static function isModified(string $contents): bool
-    {
-        if (preg_match(self::HASH_PATTERN, $contents, $match) !== 1) {
-            return true;
-        }
-
-        return ! hash_equals($match[1], self::hash(self::withoutHeader($contents)));
-    }
-
     public static function isStamped(string $contents): bool
     {
         return preg_match(self::HASH_PATTERN, $contents) === 1;
@@ -288,6 +140,8 @@ final class PreserveRegions
     /**
      * The hash covers the body only, and ignores line-ending and trailing-newline
      * differences — a checkout on Windows should not read as "edited".
+     *
+     * @psalm-return non-empty-string
      */
     public static function hash(string $contents): string
     {
@@ -334,39 +188,5 @@ final class PreserveRegions
             str_ends_with($name, '.html'), str_ends_with($name, '.htm') => 'html',
             default => 'php',
         };
-    }
-
-    /**
-     * Everything a generator needs to decide what to do with one file.
-     *
-     * @return array{
-     *     exists: bool, modified: bool, stamped: bool,
-     *     content: string, restored: list<string>, orphaned: array<string, string>
-     * }
-     */
-    public static function reconcile(string $path, string $generated, string $version = 'dev'): array
-    {
-        if (! is_file($path)) {
-            return [
-                'exists' => false,
-                'modified' => false,
-                'stamped' => false,
-                'content' => self::stamp($generated, $path, $version),
-                'restored' => [],
-                'orphaned' => [],
-            ];
-        }
-
-        $existing = (string) file_get_contents($path);
-        $merged = self::merge($generated, $existing);
-
-        return [
-            'exists' => true,
-            'modified' => self::isModified($existing),
-            'stamped' => self::isStamped($existing),
-            'content' => self::stamp($merged['content'], $path, $version),
-            'restored' => $merged['restored'],
-            'orphaned' => $merged['orphaned'],
-        ];
     }
 }

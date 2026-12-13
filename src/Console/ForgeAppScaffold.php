@@ -47,7 +47,7 @@ use Zuqongtech\LaravelAnvil\Support\SchemaSelection;
  * major — but note that GenerationOptions::fromCommand() reads those option
  * names, so guard its lookups with $command->hasOption() first.
  */
-class ForgeAppScaffold extends Command
+final class ForgeAppScaffold extends Command
 {
     use RunsGenerationPipeline;
 
@@ -70,7 +70,7 @@ class ForgeAppScaffold extends Command
                             {--services                  : Service classes with lifecycle hooks}
                             {--repositories              : Repository interface + Eloquent implementation}
                             {--gates                     : Gate definitions appended to AuthServiceProvider}
-                            {--api-routes                : Plain apiResource routes appended to routes/api.php (unversioned; see anvil:api for the versioned scaffold)}
+                            {--api-routes                : Plain apiResource routes appended to routes/api.php (unversioned; see anvil:forge:api for the versioned scaffold)}
                             {--factories                 : Model factories with Faker-inferred definitions}
                             {--seeders                   : Database seeders}
                             {--migrations                : Reverse-engineered Schema::create() migrations}
@@ -95,12 +95,12 @@ class ForgeAppScaffold extends Command
                             {--validate-fk               : Validate all foreign key references}
                             {--analyze-constraints       : Show constraint summary before generation}
                             {--show-recommendations      : Show schema optimisation suggestions}
-                            {--api                       : [DEPRECATED] Use anvil:api}
-                            {--api-version=1             : [DEPRECATED] Use anvil:api --api-version}
-                            {--openapi                   : [DEPRECATED] Use anvil:openapi}
-                            {--openapi-format=yaml       : [DEPRECATED] Use anvil:openapi --format}
-                            {--openapi-single-file       : [DEPRECATED] Use anvil:openapi --single-file}
-                            {--openapi-ui                : [DEPRECATED] Use anvil:openapi --ui}';
+                            {--api                       : [DEPRECATED] Use anvil:forge:api}
+                            {--api-version=1             : [DEPRECATED] Use anvil:forge:api --api-version}
+                            {--openapi                   : [DEPRECATED] Use anvil:forge:openapi}
+                            {--openapi-format=yaml       : [DEPRECATED] Use anvil:forge:openapi --format}
+                            {--openapi-single-file       : [DEPRECATED] Use anvil:forge:openapi --single-file}
+                            {--openapi-ui                : [DEPRECATED] Use anvil:forge:openapi --ui}';
 
     private const array DEPRECATED_API_OPTIONS = [
         'api',
@@ -189,8 +189,8 @@ class ForgeAppScaffold extends Command
         if ($selection->hasRejected()) {
             $this->error('❌ Unexpected argument(s): '.implode(', ', $selection->rejected()));
             $this->newLine();
-            $this->line('   anvil:forge takes options only. If you meant a schema list, quote it:');
-            $this->line('     <fg=cyan>php artisan anvil:forge --models --schema="core,admin_db,forms_db"</>');
+            $this->line('   anvil:forge:app-scaffold takes options only. If you meant a schema list, quote it:');
+            $this->line('     <fg=cyan>php artisan anvil:forge:app-scaffold --models --schema="core,admin_db,forms_db"</>');
 
             return false;
         }
@@ -297,8 +297,8 @@ class ForgeAppScaffold extends Command
     {
         $this->newLine();
         $this->components->warn(
-            'The --api / --openapi* flags on anvil:generate are deprecated and will be removed in the next major. '
-                .'Use anvil:api (aliased anvil:openapi) instead — it also exposes --auth, --prefix, --throttle and --security.'
+            'The --api / --openapi* flags on anvil:forge:app-scaffold are deprecated and will be removed in the next major. '
+                .'Use anvil:forge:api (aliased anvil:forge:openapi) instead — it also exposes --auth, --prefix, --throttle and --security.'
         );
 
         $wantsScaffold = (bool) $this->option('api');
@@ -336,6 +336,6 @@ class ForgeAppScaffold extends Command
             $arguments[$flag] = true;
         }
 
-        return $this->call('anvil:api', $arguments);
+        return $this->call('anvil:forge:api', $arguments);
     }
 }

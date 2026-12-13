@@ -15,7 +15,7 @@ namespace Zuqongtech\LaravelAnvil\Support;
  * relationship on a cross-schema child resolves into the parent's namespace and
  * generates a ::class reference to a class that was never written.
  */
-class RelationshipDetector
+final class RelationshipDetector
 {
     /** @var list<array{schema: ?string, table: string}> */
     protected array $tables = [];
@@ -95,7 +95,9 @@ class RelationshipDetector
      * the child table (better pluralisation than the model name), its schema (for
      * cross-schema FQCN resolution) and whether the FK is unique (hasOne vs hasMany).
      *
-     * @return list<array<string, mixed>>
+     * @return (bool|null|string)[][]
+     *
+     * @psalm-return list<array{method: string, model: string, source_table: string, table: string, schema: null|string, source_schema: null|string, foreign_key: non-empty-string, local_key: string, unique: bool, type: 'hasMany'|'hasOne'}>
      */
     public function getInverseRelationships(string $table, ?string $schema = null): array
     {
@@ -195,7 +197,9 @@ class RelationshipDetector
      * A pivot typically has exactly two foreign keys and almost nothing else
      * beyond timestamps.
      *
-     * @return array<string, mixed>
+     * @return (mixed|null|string|string[])[]
+     *
+     * @psalm-return array<never, never>|array{pivot_table: string, pivot_schema: null|string, model1: string, model2: string, foreign_key1: string, foreign_key2: string, table1: string, table2: string, schema1: mixed|null, schema2: mixed|null, extra_columns: list{0?: non-empty-string, 1?: non-empty-string}}
      */
     public function detectManyToMany(string $table, ?string $schema = null): array
     {
@@ -209,6 +213,9 @@ class RelationshipDetector
 
         $columns = $this->metadata($pair)['columns'] ?? [];
         $foreignColumns = array_map(
+            /**
+             * @return lowercase-string
+             */
             static fn (array $fk): string => strtolower((string) ($fk['column'] ?? '')),
             $foreignKeys,
         );
@@ -256,7 +263,9 @@ class RelationshipDetector
     /**
      * All pivot tables in the mapped set.
      *
-     * @return list<array<string, mixed>>
+     * @return array[]
+     *
+     * @psalm-return list<array<string, mixed>>
      */
     public function getPivotTables(): array
     {
@@ -274,45 +283,11 @@ class RelationshipDetector
     }
 
     /**
-     * Detect polymorphic *_type / *_id column pairs.
-     *
-     * @return list<array{name: string, type_column: string, id_column: string}>
-     */
-    public function detectPolymorphic(string $table, ?string $schema = null): array
-    {
-        $pair = $this->resolvePair($table, $schema) ?? ['schema' => $schema, 'table' => $table];
-        $columnNames = array_map(
-            strval(...),
-            array_column($this->metadata($pair)['columns'] ?? [], 'name'),
-        );
-        $lowered = array_map(strtolower(...), $columnNames);
-
-        $polymorphic = [];
-
-        foreach ($columnNames as $columnName) {
-            if (! str_ends_with($columnName, '_type')) {
-                continue;
-            }
-
-            $prefix = substr($columnName, 0, -5);
-            $idColumn = $prefix.'_id';
-
-            if (in_array(strtolower($idColumn), $lowered, true)) {
-                $polymorphic[] = [
-                    'name' => $prefix,
-                    'type_column' => $columnName,
-                    'id_column' => $idColumn,
-                ];
-            }
-        }
-
-        return $polymorphic;
-    }
-
-    /**
      * Validate every mapped foreign key against the tables actually present.
      *
-     * @return list<array<string, mixed>>
+     * @return (null|string)[][]
+     *
+     * @psalm-return list{0?: array{table: string, schema: null|string, column: string, issue: 'Referenced column does not exist', referenced_table: string, referenced_column: non-empty-string}|array{table: string, schema: null|string, column: string, issue: 'Referenced table does not exist (or is outside the selected schema/tables)', referenced_table: string}, ...<array{table: string, schema: null|string, column: string, issue: 'Referenced column does not exist', referenced_table: string, referenced_column: non-empty-string}|array{table: string, schema: null|string, column: string, issue: 'Referenced table does not exist (or is outside the selected schema/tables)', referenced_table: string}>}
      */
     public function validateForeignKeys(): array
     {
@@ -371,23 +346,15 @@ class RelationshipDetector
         return $issues;
     }
 
-    /**
-     * The mapped {schema, table} pairs.
-     *
-     * @return list<array{schema: ?string, table: string}>
-     */
-    public function getTables(): array
-    {
-        return $this->tables;
-    }
-
     // -----------------------------------------------------------------------
     // Internals
     // -----------------------------------------------------------------------
 
     /**
      * @param  mixed  $entry
-     * @return array{schema: ?string, table: string}|null
+     * @return (null|string)[]|null
+     *
+     * @psalm-return array{schema: null|string, table: non-empty-string}|null
      */
     protected function normalizePair($entry): ?array
     {
@@ -421,7 +388,9 @@ class RelationshipDetector
      *
      * @param  array<int, array<string, mixed>>  $foreignKeys
      * @param  array{schema: ?string, table: string}  $source
-     * @return list<array<string, mixed>>
+     * @return (mixed|null|string)[][]
+     *
+     * @psalm-return list<array{referenced_schema: null|string, referenced_column: string, source_table: string, source_schema: null|string, ...<string, mixed>}>
      */
     protected function normalizeForeignKeys(array $foreignKeys, array $source): array
     {
@@ -543,6 +512,9 @@ class RelationshipDetector
         return $this->metadataCache[$key] = is_array($metadata) ? $metadata : [];
     }
 
+    /**
+     * @psalm-return non-empty-lowercase-string
+     */
     protected function key(?string $schema, string $table): string
     {
         return strtolower(($schema ?? '').'.'.$table);
@@ -561,7 +533,9 @@ class RelationshipDetector
      * plain strings, or a single 'column' string.
      *
      * @param  array<string, mixed>  $definition
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return list<non-empty-lowercase-string>
      */
     protected function columnNames(array $definition): array
     {

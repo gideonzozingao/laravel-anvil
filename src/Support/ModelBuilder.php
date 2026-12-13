@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
-class ModelBuilder
+final class ModelBuilder
 {
     protected string $namespace;
 
@@ -422,6 +422,8 @@ class ModelBuilder
 
     /**
      * The token to write in generated code: "Tenant::class".
+     *
+     * @psalm-return non-falsy-string
      */
     protected function classReference(string $fqcn): string
     {
@@ -593,6 +595,8 @@ class ModelBuilder
     /**
      * Resolve a model name to an FQCN, adding a schema segment only when the
      * related table lives in a NON-DEFAULT schema.
+     *
+     * @psalm-return non-falsy-string
      */
     protected function qualifyModel(string $model, ?string $schema): string
     {
@@ -623,11 +627,6 @@ class ModelBuilder
         }
 
         return ReservedNames::namespaceSegment($schema);
-    }
-
-    protected static function isReservedNamespaceSegment(string $segment): bool
-    {
-        return ReservedNames::isReservedNamespaceSegment($segment);
     }
 
     // -----------------------------------------------------------------------
@@ -759,6 +758,9 @@ class ModelBuilder
 
     /**
      * Get constraint information for a column
+     *
+     *
+     * @psalm-return non-empty-string|null
      */
     protected function getColumnConstraintInfo(string $columnName): ?string
     {
@@ -908,6 +910,8 @@ class ModelBuilder
 
     /**
      * Build dates property (for older Laravel versions)
+     *
+     * @psalm-return ''
      */
     protected function buildDates(): string
     {
@@ -1038,10 +1042,12 @@ class ModelBuilder
      * related class and the return type both have to go through the import table,
      * which only this object owns. Output:
      *
-     *     public function tenant(): BelongsTo
-     *     {
-     *         return $this->belongsTo(Tenant::class, 'tenant_id', 'id');
-     *     }
+     * public function tenant(): BelongsTo
+     * {
+     * return $this->belongsTo(Tenant::class, 'tenant_id', 'id');
+     * }
+     *
+     * @psalm-return non-falsy-string
      */
     protected function renderRelationship(
         string $type,
@@ -1090,13 +1096,5 @@ class ModelBuilder
         $out .= "{$indent}}";
 
         return $out;
-    }
-
-    /**
-     * Get model name
-     */
-    public function getModelName(): string
-    {
-        return Helpers::tableToModelName($this->tableName);
     }
 }

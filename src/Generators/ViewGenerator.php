@@ -35,16 +35,27 @@ final class ViewGenerator implements Generator
 {
     private const array SENSITIVE = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'];
 
+    #[\Override]
     public function supports(GenerationOptions $options): bool
     {
         return $options->web ?? false;
     }
 
+    /**
+     * @psalm-return 'View'
+     */
+    #[\Override]
     public function getName(): string
     {
         return 'View';
     }
 
+    /**
+     * @return (mixed|string)[][]
+     *
+     * @psalm-return list{array, array, array<string, string>, ...<array<string, string>>}
+     */
+    #[\Override]
     public function generate(ModelMetadata $meta, GenerationOptions $options): array
     {
         $results = [
@@ -115,6 +126,11 @@ final class ViewGenerator implements Generator
     // Layout (once)
     // -----------------------------------------------------------------------
 
+    /**
+     * @return string[]
+     *
+     * @psalm-return array<string, string>
+     */
     protected function ensureLayout(GenerationOptions $options): array
     {
         $layout = (string) config('anvil.web.layout', 'layouts.anvil');
@@ -147,6 +163,8 @@ final class ViewGenerator implements Generator
      * The shell. Note the @verbatim around the Tailwind block: that stylesheet is
      * full of braces and @-rules, and without it Blade tries to compile
      * `@layer`, `@apply` and every `{ }` inside as directives and expressions.
+     *
+     * @psalm-return non-falsy-string
      */
     protected function layoutTemplate(): string
     {
@@ -284,6 +302,11 @@ final class ViewGenerator implements Generator
     // Navigation partial (once) — resources discovered at runtime
     // -----------------------------------------------------------------------
 
+    /**
+     * @return string[]
+     *
+     * @psalm-return array<string, string>
+     */
     protected function ensureNav(GenerationOptions $options): array
     {
         $layout = (string) config('anvil.web.layout', 'layouts.anvil');
@@ -663,6 +686,8 @@ BLADE;
      * Printing a raw attribute gives "1" for booleans, a full Carbon string for
      * timestamps, an empty cell for null, and an unbounded wall of text for a
      * long column.
+     *
+     * @psalm-return non-falsy-string
      */
     protected function cellExpression(ModelMetadata $meta, string $column): string
     {
@@ -832,6 +857,8 @@ BLADE;
     /**
      * Detail-page rendering: same intent as cellExpression() but unbounded, since
      * a detail view is where you go to read the whole value.
+     *
+     * @psalm-return non-falsy-string
      */
     protected function detailExpression(ModelMetadata $meta, string $column): string
     {
@@ -885,6 +912,8 @@ BLADE;
 
     /**
      * @param  array<string, mixed>  $col
+     *
+     * @psalm-return non-falsy-string
      */
     protected function formField(array $col): string
     {
@@ -1190,7 +1219,9 @@ BLADE;
     }
 
     /**
-     * @return array<string, string>
+     * @return string[]
+     *
+     * @psalm-return array{type: string, name: string, path: string, status: string, reason?: string}
      */
     protected function result(string $name, string $path, string $status, ?string $reason = null): array
     {

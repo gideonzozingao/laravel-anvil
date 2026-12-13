@@ -95,7 +95,9 @@ final class SwaggerUiInstaller
 
     /**
      * @param  list<string>  $strategies  Subset of local|http|npm, in preference order
-     * @return array{ok: bool, strategy: ?string, files: list<string>, bytes: int}
+     * @return (bool|int|null|string|string[])[]
+     *
+     * @psalm-return array{ok: false, strategy: null, files: array<never, never>, bytes: 0}|array{ok: true, strategy: string, files: list<string>, bytes: int}
      */
     public function install(array $strategies = ['local', 'http', 'npm'], bool $force = false): array
     {
@@ -198,7 +200,9 @@ final class SwaggerUiInstaller
      * This is the path that should almost always win: three requests, no
      * dependency resolution, no mutation of the host project.
      *
-     * @return array{ok: bool, strategy: string, files: list<string>, bytes: int}|null
+     * @return (int|string|string[]|true)[]|null
+     *
+     * @psalm-return array{ok: true, strategy: 'http', files: list{0?: string, 1?: string, 2?: string, ...<string>}, bytes: int}|null
      */
     private function fromHttp(): ?array
     {
@@ -419,6 +423,9 @@ final class SwaggerUiInstaller
         );
     }
 
+    /**
+     * @psalm-return non-falsy-string|null
+     */
     private function temporaryPrefix(): ?string
     {
         $base = sys_get_temp_dir().'/anvil-swagger-ui-'.bin2hex(random_bytes(4));
@@ -449,7 +456,9 @@ final class SwaggerUiInstaller
     // -----------------------------------------------------------------------
 
     /**
-     * @return array{ok: bool, strategy: string, files: list<string>, bytes: int}|null
+     * @return (int|string|string[]|true)[]|null
+     *
+     * @psalm-return array{ok: true, strategy: string, files: list{0?: string, 1?: string, 2?: string, ...<string>}, bytes: int}|null
      */
     private function copyFrom(string $source, string $strategy): ?array
     {
@@ -543,6 +552,9 @@ final class SwaggerUiInstaller
         }
     }
 
+    /**
+     * @psalm-return non-empty-string
+     */
     private function firstLine(string $text): string
     {
         $line = trim((string) (preg_split('/\R/', trim($text))[0] ?? ''));
@@ -550,11 +562,17 @@ final class SwaggerUiInstaller
         return $line === '' ? 'no output' : $line;
     }
 
+    /**
+     * @psalm-return non-empty-string
+     */
     private function shortError(\Throwable $e, string $url): string
     {
         return sprintf('miss: %s (%s)', $url, $this->firstLine($e->getMessage()));
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     private function humanBytes(int $bytes): string
     {
         return match (true) {

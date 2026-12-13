@@ -14,9 +14,4 @@ final readonly class SyncTarget
         public string $model,
         public ?string $version = null,
     ) {}
-
-    public function label(): string
-    {
-        return ComponentNaming::shortName($this->class);
-    }
 }

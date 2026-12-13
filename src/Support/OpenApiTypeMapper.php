@@ -140,7 +140,9 @@ final class OpenApiTypeMapper
     // -----------------------------------------------------------------------
 
     /**
-     * @return array<string, mixed>
+     * @return (string|string[])[]
+     *
+     * @psalm-return array{type: 'string', enum?: non-empty-list<string>}
      */
     protected function enumProperty(string $rawType): array
     {
@@ -164,7 +166,9 @@ final class OpenApiTypeMapper
      * Returns a string property with an optional format hint
      * inferred from the column name.
      *
-     * @return array<string, mixed>
+     * @return string[]
+     *
+     * @psalm-return array{type: 'string', format: string}|array{type: 'string', pattern?: '^#[0-9a-fA-F]{6}$'|'^\\+?[0-9\\s\\-\\(\\)]+$'}
      */
     protected function stringWithFormatHint(string $columnName): array
     {
@@ -214,7 +218,9 @@ final class OpenApiTypeMapper
     /**
      * Standard paginated collection wrapper schema.
      *
-     * @return array<string, mixed>
+     * @return ((string|string[])[][]|string)[]
+     *
+     * @psalm-return array{type: 'object', properties: array{data: array{type: 'array', items: array{'$ref': non-falsy-string}}, meta: array{'$ref': '#/components/schemas/PaginationMeta'}, links: array{'$ref': '#/components/schemas/PaginationLinks'}}}
      */
     public static function paginatedCollection(string $modelName): array
     {
@@ -227,96 +233,6 @@ final class OpenApiTypeMapper
                 ],
                 'meta' => ['$ref' => '#/components/schemas/PaginationMeta'],
                 'links' => ['$ref' => '#/components/schemas/PaginationLinks'],
-            ],
-        ];
-    }
-
-    /**
-     * Standard Laravel pagination meta schema (reusable).
-     *
-     * @return array<string, mixed>
-     */
-    public static function paginationMetaSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'properties' => [
-                'current_page' => ['type' => 'integer'],
-                'from' => ['type' => 'integer', 'nullable' => true],
-                'last_page' => ['type' => 'integer'],
-                'per_page' => ['type' => 'integer'],
-                'to' => ['type' => 'integer', 'nullable' => true],
-                'total' => ['type' => 'integer'],
-            ],
-        ];
-    }
-
-    /**
-     * Standard Laravel pagination links schema (reusable).
-     *
-     * @return array<string, mixed>
-     */
-    public static function paginationLinksSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'properties' => [
-                'first' => ['type' => 'string', 'format' => 'uri', 'nullable' => true],
-                'last' => ['type' => 'string', 'format' => 'uri', 'nullable' => true],
-                'prev' => ['type' => 'string', 'format' => 'uri', 'nullable' => true],
-                'next' => ['type' => 'string', 'format' => 'uri', 'nullable' => true],
-            ],
-        ];
-    }
-
-    /**
-     * Standard 422 Validation error response schema (reusable).
-     *
-     * @return array<string, mixed>
-     */
-    public static function validationErrorSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'properties' => [
-                'message' => ['type' => 'string', 'example' => 'The given data was invalid.'],
-                'errors' => [
-                    'type' => 'object',
-                    'additionalProperties' => [
-                        'type' => 'array',
-                        'items' => ['type' => 'string'],
-                    ],
-                ],
-            ],
-        ];
-    }
-
-    /**
-     * Standard 401 Unauthenticated response schema (reusable).
-     *
-     * @return array<string, mixed>
-     */
-    public static function unauthenticatedSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'properties' => [
-                'message' => ['type' => 'string', 'example' => 'Unauthenticated.'],
-            ],
-        ];
-    }
-
-    /**
-     * Standard 404 Not Found response schema (reusable).
-     *
-     * @return array<string, mixed>
-     */
-    public static function notFoundSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'properties' => [
-                'message' => ['type' => 'string', 'example' => 'Record not found.'],
             ],
         ];
     }

@@ -103,7 +103,9 @@ final readonly class ValidationRuleMapper
      * itself tells you to use array syntax for regex; this at least degrades to
      * "keep the rest of the string intact" instead of corrupting it.
      *
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return list<non-empty-string>
      */
     public static function splitRuleString(string $rules): array
     {
@@ -348,7 +350,9 @@ final readonly class ValidationRuleMapper
     }
 
     /**
-     * @return array{0:string,1:string}
+     * @return string[]
+     *
+     * @psalm-return list{string, string}
      */
     private static function divide(string $token): array
     {
@@ -453,7 +457,9 @@ final readonly class ValidationRuleMapper
     /**
      * `Rule::in(['a', 'b'])` in tokenised source.
      *
-     * @return list<string>|null
+     * @return null|string[]
+     *
+     * @psalm-return non-empty-list<string>|null
      */
     private static function inRuleObjectValues(string $token): ?array
     {
@@ -510,7 +516,9 @@ final readonly class ValidationRuleMapper
     }
 
     /**
-     * @return array{table:string,column:string}|null
+     * @return null|string[]
+     *
+     * @psalm-return array{table: non-empty-string, column: string}|null
      */
     private static function parseReference(string $argument, string $field): ?array
     {

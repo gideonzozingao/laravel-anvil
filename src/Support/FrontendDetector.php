@@ -172,7 +172,12 @@ final class FrontendDetector
         return null;
     }
 
-    /** Relative path to the app's CSS entrypoint, following config first. */
+    /**
+     * Relative path to the app's CSS entrypoint, following config first.
+     *
+     *
+     * @psalm-return non-falsy-string|null
+     */
     public function findCssEntrypoint(): ?string
     {
         $configured = (string) config('anvil.web.frontend.css_entrypoint', '');
@@ -217,6 +222,8 @@ final class FrontendDetector
      * Split into its own method rather than a nested ternary: mixing `? :` with
      * `?:` in one expression is a PHP 8 compile error, not a runtime one, so it
      * takes the whole file down the moment the autoloader touches it.
+     *
+     * @psalm-return non-falsy-string
      */
     private function applicationBasePath(): string
     {

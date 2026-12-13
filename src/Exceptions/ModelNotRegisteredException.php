@@ -11,7 +11,7 @@ use RuntimeException;
  * produced. Failing here is the entire point: the alternative is emitting
  * `use App\Models\User;` as a guess and shipping a broken application.
  */
-class ModelNotRegisteredException extends RuntimeException
+final class ModelNotRegisteredException extends RuntimeException
 {
     public static function for(string $table, ?string $schema = null): self
     {
@@ -19,7 +19,7 @@ class ModelNotRegisteredException extends RuntimeException
 
         return new self(sprintf(
             'No generated model is registered for table [%s]. Generate models first '
-                .'(php artisan anvil:generate --models --schema=%s), then re-run this command. '
+                .'(php artisan anvil:forge:app-scaffold --models --schema=%s), then re-run this command. '
                 .'Dependent classes are never emitted with a guessed model namespace.',
             $target,
             $schema !== null && $schema !== '' ? $schema : 'all',

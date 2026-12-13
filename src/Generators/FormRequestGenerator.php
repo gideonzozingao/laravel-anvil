@@ -25,12 +25,20 @@ final class FormRequestGenerator implements Generator
         return $options->formRequests ?? false;
     }
 
+    /**
+     * @psalm-return 'FormRequest'
+     */
     #[\Override]
     public function getName(): string
     {
         return 'FormRequest';
     }
 
+    /**
+     * @return string[][]
+     *
+     * @psalm-return list{array{type: string, name: non-falsy-string, path: '/home/gzozingao/workspace/projects/onzaec-digitals/opensource-projects/laravel-anvil/vendor/orchestra/testbench-core/laravel/app', status: 'skipped', reason: 'already exists'}|array{type: string, name: non-falsy-string, path: '/home/gzozingao/workspace/projects/onzaec-digitals/opensource-projects/laravel-anvil/vendor/orchestra/testbench-core/laravel/app', status: 'success', action: 'created'|'overwritten'}, ...<array{type: string, name: non-falsy-string, path: '/home/gzozingao/workspace/projects/onzaec-digitals/opensource-projects/laravel-anvil/vendor/orchestra/testbench-core/laravel/app', status: 'skipped', reason: 'already exists'}|array{type: string, name: non-falsy-string, path: '/home/gzozingao/workspace/projects/onzaec-digitals/opensource-projects/laravel-anvil/vendor/orchestra/testbench-core/laravel/app', status: 'success', action: 'created'|'overwritten'}>}
+     */
     #[\Override]
     public function generate(ModelMetadata $meta, GenerationOptions $options): array
     {
@@ -80,6 +88,9 @@ final class FormRequestGenerator implements Generator
     // Builders
     // -----------------------------------------------------------------------
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     protected function buildStoreRequest(ModelMetadata $meta, string $className): string
     {
         $rules = $this->buildRules($meta, isUpdate: false);
@@ -116,6 +127,9 @@ final class FormRequestGenerator implements Generator
             PHP;
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     protected function buildUpdateRequest(ModelMetadata $meta, string $className): string
     {
         $rules = $this->buildRules($meta, isUpdate: true);
@@ -159,6 +173,11 @@ final class FormRequestGenerator implements Generator
     // Rule inference
     // -----------------------------------------------------------------------
 
+    /**
+     * @return string[][]
+     *
+     * @psalm-return array<list{'nullable'|'required'|'sometimes', ...<non-falsy-string>}>
+     */
     protected function buildRules(ModelMetadata $meta, bool $isUpdate): array
     {
         $rules = [];
@@ -239,7 +258,7 @@ final class FormRequestGenerator implements Generator
         return $rules;
     }
 
-    protected function inferTypeRule(string $dbType): ?string
+    protected function inferTypeRule(string $dbType): string
     {
         $type = strtolower((string) preg_replace('/\(.*\)/', '', $dbType));
 
@@ -256,6 +275,9 @@ final class FormRequestGenerator implements Generator
         };
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     protected function buildEnumRule(string $dbType): string
     {
         // Extract values from e.g. "enum('active','inactive','pending')"
@@ -272,6 +294,9 @@ final class FormRequestGenerator implements Generator
     // Formatting helpers
     // -----------------------------------------------------------------------
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     protected function formatRulesArray(array $rules, int $indent): string
     {
         if (empty($rules)) {

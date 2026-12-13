@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Zuqongtech\LaravelAnvil\Support;
 
 use Zuqongtech\LaravelAnvil\Exceptions\AmbiguousModelException;
-use Zuqongtech\LaravelAnvil\Exceptions\ModelNotRegisteredException;
 
 /**
  * Authoritative table -> generated model mapping for a generation run.
@@ -67,18 +66,6 @@ final class ModelRegistry
     }
 
     /**
-     * Convenience registration from the values the model phase already has in hand.
-     */
-    public function registerModel(
-        string $fqcn,
-        string $table,
-        ?string $schema = null,
-        ?string $qualifiedTable = null,
-    ): self {
-        return $this->register(new ModelReference($fqcn, $table, $schema, $qualifiedTable));
-    }
-
-    /**
      * Look up a model, returning null when it is not registered.
      *
      * When $schema is null the lookup falls back to a bare-table match, but only
@@ -110,15 +97,6 @@ final class ModelRegistry
         return $this->models[$keys[0]];
     }
 
-    /**
-     * Look up a model or fail loudly. This is what generators should call.
-     */
-    public function resolve(string $table, ?string $schema = null): ModelReference
-    {
-        return $this->find($table, $schema)
-            ?? throw ModelNotRegisteredException::for($this->bareTable($table), $schema);
-    }
-
     public function has(string $table, ?string $schema = null): bool
     {
         try {
@@ -132,7 +110,9 @@ final class ModelRegistry
      * Which of the given {schema, table} pairs have no generated model yet.
      *
      * @param  array<int, array{schema?: string|null, table: string}>  $pairs
-     * @return array<int, string> human-readable "schema.table" identifiers
+     * @return string[] human-readable "schema.table" identifiers
+     *
+     * @psalm-return list<non-empty-string>
      */
     public function missingFor(array $pairs): array
     {
@@ -157,7 +137,9 @@ final class ModelRegistry
     }
 
     /**
-     * @return array<int, ModelReference>
+     * @return ModelReference[]
+     *
+     * @psalm-return list<ModelReference>
      */
     public function all(): array
     {
@@ -165,24 +147,8 @@ final class ModelRegistry
     }
 
     /**
-     * @return array<int, ModelReference>
+     * @psalm-return int<0, max>
      */
-    public function forSchema(?string $schema): array
-    {
-        $normalised = $this->normaliseSchema($schema);
-        $needle = $normalised === null ? null : strtolower($normalised);
-
-        return array_values(array_filter(
-            $this->models,
-            function (ModelReference $ref) use ($needle): bool {
-                $own = $this->normaliseSchema($ref->schema());
-                $own = $own === null ? null : strtolower($own);
-
-                return $own === $needle;
-            },
-        ));
-    }
-
     public function count(): int
     {
         return count($this->models);
@@ -191,22 +157,6 @@ final class ModelRegistry
     public function isEmpty(): bool
     {
         return $this->models === [];
-    }
-
-    /**
-     * Fold another registry into this one; the other registry's entries win.
-     */
-    public function merge(self $other): self
-    {
-        foreach ($other->all() as $reference) {
-            $this->register($reference);
-        }
-
-        $this->connection ??= $other->connection;
-        $this->rootNamespace ??= $other->rootNamespace;
-        $this->defaultSchema ??= $other->defaultSchema;
-
-        return $this;
     }
 
     public function setConnection(?string $connection): self
@@ -248,11 +198,6 @@ final class ModelRegistry
         return $this;
     }
 
-    public function defaultSchema(): ?string
-    {
-        return $this->defaultSchema;
-    }
-
     public function setRootNamespace(?string $rootNamespace): self
     {
         $this->rootNamespace = $rootNamespace === null ? null : trim($rootNamespace, '\\');
@@ -260,29 +205,29 @@ final class ModelRegistry
         return $this;
     }
 
-    public function rootNamespace(): ?string
-    {
-        return $this->rootNamespace;
-    }
-
-    public function generatedAt(): ?string
-    {
-        return $this->generatedAt;
-    }
-
     /**
      * Serialise to the manifest array written between runs.
      *
-     * @return array<string, mixed>
+     * @return ((null|string)[][]|int|null|string)[]
+     *
+     * @psalm-return array{version: 1, generated_at: string, connection: null|string, default_schema: null|string, root_namespace: null|string, models: list<array{fqcn: string, table: string, schema: null|string, qualified_table: string}>}
      */
     public function toArray(): array
     {
         $models = array_map(
+            /**
+             * @return (null|string)[]
+             *
+             * @psalm-return array{fqcn: string, table: string, schema: null|string, qualified_table: string}
+             */
             static fn (ModelReference $ref): array => $ref->toArray(),
             array_values($this->models),
         );
 
-        usort($models, static fn (array $a, array $b): int => strcasecmp($a['fqcn'], $b['fqcn']));
+        usort($models, /**
+         * @psalm-return int<-1, 1>
+         */
+            static fn (array $a, array $b): int => strcasecmp($a['fqcn'], $b['fqcn']));
 
         return [
             'version' => self::MANIFEST_VERSION,
@@ -294,6 +239,9 @@ final class ModelRegistry
         ];
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     public function toJson(): string
     {
         return json_encode(
@@ -355,6 +303,8 @@ final class ModelRegistry
     /**
      * Composite key: schema (or the empty string for the default schema) + table,
      * both lowercased, because catalog identifiers are case-insensitive in practice.
+     *
+     * @psalm-return non-empty-lowercase-string
      */
     private function key(string $table, ?string $schema): string
     {
@@ -364,6 +314,9 @@ final class ModelRegistry
     /**
      * Collapse the connection's default schema onto null so both spellings of
      * "the default schema" produce one key.
+     *
+     *
+     * @psalm-return non-empty-string|null
      */
     private function normaliseSchema(?string $schema): ?string
     {

@@ -47,15 +47,6 @@ final class SyncManifest
         return new self($path, $entries);
     }
 
-    public function sourceChanged(string $component, ?string $fingerprint): bool
-    {
-        if ($fingerprint === null) {
-            return true;
-        }
-
-        return ($this->entries[$component]['source'] ?? null) !== $fingerprint;
-    }
-
     /**
      * True when the spec no longer matches what sync last wrote -- i.e. a human
      * edited it. Not an error, but reportable.
@@ -67,22 +58,12 @@ final class SyncManifest
         return $known !== null && $known !== $specFingerprint;
     }
 
-    public function knows(string $component): bool
-    {
-        return isset($this->entries[$component]);
-    }
-
     public function record(string $component, ?string $sourceFingerprint, string $specFingerprint): void
     {
         $this->entries[$component] = [
             'source' => (string) $sourceFingerprint,
             'spec' => $specFingerprint,
         ];
-    }
-
-    public function forget(string $component): void
-    {
-        unset($this->entries[$component]);
     }
 
     /**
@@ -106,10 +87,5 @@ final class SyncManifest
         }
 
         return @file_put_contents($this->path, $payload."\n") !== false;
-    }
-
-    public function path(): string
-    {
-        return $this->path;
     }
 }

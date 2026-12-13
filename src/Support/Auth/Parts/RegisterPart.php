@@ -19,24 +19,27 @@ final readonly class RegisterPart implements ScaffoldPart
 {
     public function __construct(private FormKit $ui = new FormKit) {}
 
+    /**
+     * @return true
+     */
+    #[\Override]
     public function supports(AuthContext $context): bool
     {
         return true;
     }
 
-    public function name(): string
-    {
-        return 'Register';
-    }
-
+    #[\Override]
     public function emit(AuthContext $context, ScaffoldWriter $writer): void
     {
         $writer->component('Register', $this->component($context, $writer), $this->view($context, $writer));
     }
 
     /**
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return list{0: 'Set the password policy centrally in a service provider:  Password::defaults(fn () => Password::min(12)->mixedCase()->numbers()->symbols()->uncompromised());', 1?: 'No default role is assigned on registration. Pass --default-role=<name> to assign one, or handle it in a Registered event listener.'}
      */
+    #[\Override]
     public function notes(AuthContext $context): array
     {
         $notes = [
@@ -87,6 +90,9 @@ PHP
         ]);
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     private function template(): string
     {
         return <<<'PHP'

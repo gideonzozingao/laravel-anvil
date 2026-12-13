@@ -32,6 +32,8 @@ final readonly class WriteOptions extends OptionBag
      * Returns 'skipped', 'dry-run' or 'write'. The ordering matters: existence is
      * checked before the dry-run branch, so a preview of an existing file reports
      * what the real run would do rather than what it would like to do.
+     *
+     * @psalm-return 'dry-run'|'skipped'|'write'
      */
     public function outcomeFor(bool $exists): string
     {

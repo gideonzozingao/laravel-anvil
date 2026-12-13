@@ -46,12 +46,20 @@ final class ListenerGenerator implements Generator
         return $this->enabled($options);
     }
 
+    /**
+     * @psalm-return 'Listener'
+     */
     #[\Override]
     public function getName(): string
     {
         return 'Listener';
     }
 
+    /**
+     * @return array[]
+     *
+     * @psalm-return non-empty-list<array>
+     */
     #[\Override]
     public function generate(ModelMetadata $meta, GenerationOptions $options): array
     {
@@ -76,6 +84,11 @@ final class ListenerGenerator implements Generator
 
     // ── Per-event listeners ─────────────────────────────────────────────────
 
+    /**
+     * @return string[]
+     *
+     * @psalm-return array<string, string>
+     */
     protected function generateListener(ModelMetadata $meta, string $action, GenerationOptions $options): array
     {
         $namespace = $this->listenerNamespace($options).'\\'.$meta->model;
@@ -89,6 +102,9 @@ final class ListenerGenerator implements Generator
         );
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     protected function buildListener(
         ModelMetadata $meta,
         string $action,
@@ -192,6 +208,9 @@ PHP;
 
     /**
      * @param  list<string>  $actions
+     * @return string[]
+     *
+     * @psalm-return array<string, string>
      */
     protected function generateSubscriber(ModelMetadata $meta, array $actions, GenerationOptions $options): array
     {
@@ -208,6 +227,8 @@ PHP;
 
     /**
      * @param  list<string>  $actions
+     *
+     * @psalm-return non-falsy-string
      */
     protected function buildSubscriber(
         ModelMetadata $meta,
@@ -288,7 +309,9 @@ PHP;
 
     /**
      * @param  callable(): string  $content
-     * @return array<string, string>
+     * @return string[]
+     *
+     * @psalm-return array{type: string, name: string, path: non-empty-string, status: 'skipped', reason: 'already exists'}|array{type: string, name: string, path: string, status: 'success'}
      */
     protected function write(string $namespace, string $class, GenerationOptions $options, callable $content): array
     {
@@ -324,6 +347,8 @@ PHP;
 
     /**
      * Map a PSR-4 namespace under App\ back onto the application path.
+     *
+     * @psalm-return '/home/gzozingao/workspace/projects/onzaec-digitals/opensource-projects/laravel-anvil/vendor/orchestra/testbench-core/laravel/app'
      */
     protected function pathFor(string $namespace, string $class): string
     {

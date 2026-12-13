@@ -70,7 +70,11 @@ final readonly class FrontendState
         return version_compare(ltrim($this->livewireVersion, 'v'), '3.0.0', '>=');
     }
 
-    /** @return list<string> Human-readable notes for `anvil:frontend --check`. */
+    /**
+     * @return string[] Human-readable notes for `anvil:frontend --check`.
+     *
+     * @psalm-return list{0: non-falsy-string, 1: non-falsy-string, 2?: non-falsy-string, 3?: 'Node: dependencies declared but node_modules is missing — run npm install'|'Node: no package.json — this looks like a build-less application'|'Tailwind: installed but not wired into a build — views will render unstyled', 4?: 'Node: dependencies declared but node_modules is missing — run npm install'|'Node: no package.json — this looks like a build-less application'}
+     */
     public function summary(): array
     {
         $notes = [];

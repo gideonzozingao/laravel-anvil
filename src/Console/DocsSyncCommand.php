@@ -18,7 +18,7 @@ use Zuqongtech\LaravelAnvil\DocsSync\SyncReport;
  * command, the `--docs-sync` pipeline flag and the local auto-sync hook cannot
  * drift apart in behaviour.
  */
-class DocsSyncCommand extends Command
+final class DocsSyncCommand extends Command
 {
     protected $description = 'Sync hand-edited request/response payloads back into the OpenAPI spec';
 
@@ -135,11 +135,14 @@ class DocsSyncCommand extends Command
 
         if ($options->check && $report->hasDrift()) {
             $this->newLine();
-            $this->components->error('The OpenAPI spec is out of date. Run: php artisan anvil:docs-sync');
+            $this->components->error('The OpenAPI spec is out of date. Run: php artisan anvil:forge:docs-sync');
         }
     }
 
-    /** @param list<SchemaChange> $changes */
+    /**
+     * @param  list<SchemaChange>  $changes
+     * @return lowercase-string
+     */
     private function severityTag(array $changes): string
     {
         if ($changes === []) {
@@ -153,6 +156,9 @@ class DocsSyncCommand extends Command
             : '<fg=gray>('.count($changes).' additive)</>';
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     private function colourise(SchemaChange $change): string
     {
         $colour = match ($change->severity) {
@@ -184,6 +190,8 @@ class DocsSyncCommand extends Command
     /**
      * Install a pre-commit hook running `--check`, so the spec cannot go stale
      * unnoticed between CI runs.
+     *
+     * @psalm-return 0|1
      */
     private function installHook(): int
     {

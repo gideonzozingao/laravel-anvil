@@ -149,34 +149,18 @@ final class ModelMetadata
     }
 
     /**
-     * Names that had to be altered because the preferred one was taken. Worth
-     * reporting in the run summary — these are the tables a human should look at.
-     *
-     * @return list<array{name: string, wanted: string, column: string, related: string}>
-     */
-    public function relationCollisions(): array
-    {
-        $this->relationNames();
-
-        return $this->relationCollisions;
-    }
-
-    /** Force the next relationNames() call to re-plan. */
-    public function forgetRelationNames(): void
-    {
-        $this->relationNames = null;
-        $this->relationSignature = null;
-        $this->relationCollisions = [];
-    }
-
-    /**
      * Cheap fingerprint of everything the plan depends on.
+     *
+     * @psalm-return non-falsy-string
      */
     private function relationDataSignature(): string
     {
         return md5(serialize([
             $this->table,
             array_map(
+                /**
+                 * @psalm-return array<'column'|'referenced_table', mixed>
+                 */
                 static fn ($fk): array => is_array($fk) ? array_intersect_key($fk, array_flip(['column', 'referenced_table'])) : [],
                 $this->foreignKeys,
             ),
@@ -189,83 +173,4 @@ final class ModelMetadata
     // -----------------------------------------------------------------------
     // Schema qualification
     // -----------------------------------------------------------------------
-
-    /**
-     * True when this table lives in a non-default schema and therefore needs
-     * schema-qualified output (table name, namespace segment, route/view prefix).
-     *
-     * @param  string|null  $defaultSchema  The driver's default (public/dbo/database); pass to suppress qualification for it.
-     */
-    public function isSchemaQualified(?string $defaultSchema = null): bool
-    {
-        if ($this->schema === null || $this->schema === '') {
-            return false;
-        }
-
-        return $defaultSchema === null || ! ReservedNames::isDefaultSchema($this->schema, $defaultSchema);
-    }
-
-    /**
-     * The value for the model's `protected $table`. Schema-qualified when the
-     * table is in a non-default schema (e.g. "auth.users"); bare otherwise.
-     *
-     * Eloquent's grammar quotes a dotted table per driver, so "auth.users"
-     * becomes "auth"."users" (pgsql), `auth`.`users` (mysql), [auth].[users] (sqlsrv).
-     */
-    public function qualifiedTable(?string $defaultSchema = null): string
-    {
-        return $this->isSchemaQualified($defaultSchema)
-            ? $this->schema.'.'.$this->table
-            : $this->table;
-    }
-
-    /**
-     * StudlyCase namespace segment for this table's schema (e.g. "auth" → "Auth").
-     * Returns null when there is nothing to add (no schema, or the default one
-     * when $defaultSchema is supplied).
-     *
-     * NOTE: PHP reserved words are not legal namespace segments. A schema named
-     * "public" would yield App\Models\Public\Tenant, which is a parse error on
-     * older PHP and confuses some static analysers even where it parses — hence
-     * the suffix applied by ReservedNames::namespaceSegment().
-     */
-    public function schemaNamespaceSegment(?string $defaultSchema = null): ?string
-    {
-        if (! $this->isSchemaQualified($defaultSchema)) {
-            return null;
-        }
-
-        return ReservedNames::namespaceSegment($this->schema);
-    }
-
-    /**
-     * The fully-qualified class name of this model under $rootNamespace, with the
-     * schema segment applied only when it is warranted.
-     *
-     * Use this from the resource / OpenAPI / controller generators instead of
-     * concatenating a segment by hand — that is what produced references to
-     * App\Models\PublicSchema\Tenant for a model written to App\Models\Tenant.
-     */
-    public function modelFqn(string $rootNamespace, ?string $defaultSchema = null): string
-    {
-        $rootNamespace = Helpers::normalizeNamespace($rootNamespace);
-        $segment = $this->schemaNamespaceSegment($defaultSchema);
-
-        return $segment === null
-            ? $rootNamespace.'\\'.$this->model
-            : $rootNamespace.'\\'.$segment.'\\'.$this->model;
-    }
-
-    /**
-     * kebab-case schema prefix for routes/views/slugs (e.g. "billing").
-     * Null when not schema-qualified.
-     */
-    public function schemaSlug(?string $defaultSchema = null): ?string
-    {
-        if (! $this->isSchemaQualified($defaultSchema)) {
-            return null;
-        }
-
-        return Str::kebab(str_replace(['.', ' '], '_', $this->schema));
-    }
 }

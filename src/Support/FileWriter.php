@@ -7,9 +7,8 @@ namespace Zuqongtech\LaravelAnvil\Support;
 use Illuminate\Filesystem\Filesystem;
 use InvalidArgumentException;
 use Zuqongtech\LaravelAnvil\Support\Merge\MergeOptOuts;
-use Zuqongtech\LaravelAnvil\Support\Merge\WriteMode;
 
-class FileWriter
+final class FileWriter
 {
     /**
      * Infix of the copies made by backup(). MergeOptOuts::DEFAULTS must match
@@ -31,78 +30,9 @@ class FileWriter
     }
 
     /**
-     * Opt one more path out of merge, for paths only known at generation time:
-     * the configured gate provider, a custom --output directory, the blob store.
-     * Accepts a literal project-relative path or a MergeOptOuts pattern.
-     */
-    public function optOut(string $pattern, string $reason): static
-    {
-        $this->optOuts = $this->optOuts->with($pattern, $reason);
-
-        return $this;
-    }
-
-    /**
-     * Write any project file.
-     *
-     * Models keep their own entry point, writeModel(); everything else comes
-     * through here so there is one place that decides whether merge applies.
-     *
-     * @param  string  $relativePath  project-relative, either separator
-     * @return array{path: string, relative_path: string, existed: bool, written: bool, dry_run: bool, merge_bypass: string|null, message?: string, bytes?: int|false}
-     *                                                                                                                                                                 merge_bypass is the reason merge was skipped, or null when it applies.
-     *
-     * @throws InvalidArgumentException when the path would leave the project
-     */
-    public function write(string $relativePath, string $content, WriteMode $mode = WriteMode::Generated): array
-    {
-        $relative = $this->cleanRelative($relativePath);
-        $filePath = $this->basePath.'/'.$relative;
-
-        $result = [
-            'path' => $filePath,
-            'relative_path' => $relative,
-            'existed' => $this->files->exists($filePath),
-            'written' => false,
-            'dry_run' => $this->dryRun,
-            'merge_bypass' => $this->mergeBypass($relative, $mode),
-        ];
-
-        if ($this->dryRun) {
-            $result['message'] = 'Dry run - file not written';
-
-            return $result;
-        }
-
-        return $this->persist($filePath, $content, $result, 'File');
-    }
-
-    /**
-     * Does three-way merge apply to this write?
-     *
-     * The seam the merge branch plugs into: it runs only when this is true. An
-     * opted-out path wins over the caller's mode, so a generator that forgets to
-     * say Append for routes/api.php is still protected.
-     */
-    public function shouldMerge(string $relativePath, WriteMode $mode = WriteMode::Generated): bool
-    {
-        return $this->mergeBypass($this->cleanRelative($relativePath), $mode) === null;
-    }
-
-    /**
-     * Why merge is skipped for this write, or null when it applies.
-     */
-    protected function mergeBypass(string $relative, WriteMode $mode): ?string
-    {
-        if ($mode === WriteMode::Append) {
-            return 'append mode: the caller owns this content';
-        }
-
-        return $this->optOuts->reason($relative);
-    }
-
-    /**
      * Write model to file
+     *
+     * @psalm-return array<string, mixed>
      */
     public function writeModel(string $content, string $namespace, string $modelName, string $targetPath): array
     {
@@ -128,6 +58,8 @@ class FileWriter
 
     /**
      * Get file path for model
+     *
+     * @psalm-return non-falsy-string
      */
     protected function getFilePath(string $namespace, string $modelName, string $targetPath): string
     {
@@ -153,14 +85,6 @@ class FileWriter
     public function backupModel(string $namespace, string $modelName, string $targetPath): ?string
     {
         return $this->backupFile($this->getFilePath($namespace, $modelName, $targetPath));
-    }
-
-    /**
-     * Backup any existing project file.
-     */
-    public function backup(string $relativePath): ?string
-    {
-        return $this->backupFile($this->basePath.'/'.$this->cleanRelative($relativePath));
     }
 
     /**
@@ -198,7 +122,9 @@ class FileWriter
 
     /**
      * @param  array<string, mixed>  $result
-     * @return array<string, mixed>
+     * @return (bool|int|mixed|string)[]
+     *
+     * @psalm-return array{written: bool, bytes: bool|int, message: non-falsy-string, ...<string, mixed>}
      */
     private function persist(string $filePath, string $content, array $result, string $label): array
     {
@@ -223,6 +149,9 @@ class FileWriter
      * Copy a file aside. On a dry run nothing is copied, but the path that
      * would have been used is still returned so it can be reported; before this,
      * `--dry-run --backup` left real .backup files behind.
+     *
+     *
+     * @psalm-return non-falsy-string|null
      */
     private function backupFile(string $filePath): ?string
     {

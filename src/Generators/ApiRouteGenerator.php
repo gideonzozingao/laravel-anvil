@@ -34,6 +34,9 @@ final class ApiRouteGenerator implements Generator
         return $options->apiRoutes || $options->api;
     }
 
+    /**
+     * @psalm-return 'ApiRoute'
+     */
     #[\Override]
     public function getName(): string
     {
@@ -52,6 +55,11 @@ final class ApiRouteGenerator implements Generator
     // Versioned mode
     // -----------------------------------------------------------------------
 
+    /**
+     * @return (array|string)[]
+     *
+     * @psalm-return array{type: string, name: non-falsy-string, status: 'dry-run'}|array{type: string, name: string, path: non-falsy-string, status: 'success', connection: array<string, mixed>}|array{type: string, name: string, status: 'skipped', reason: 'route already registered'}
+     */
     protected function generateVersioned(ModelMetadata $meta, GenerationOptions $options): array
     {
         $slug = Str::plural(Str::kebab($meta->model));
@@ -100,6 +108,9 @@ final class ApiRouteGenerator implements Generator
         ];
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     protected function buildVersionedRouteBlock(ModelMetadata $meta, string $slug, string $controllerFqn): string
     {
         $softDeleteRoutes = '';
@@ -163,12 +174,14 @@ PHP
 
     /**
      * Guarantee the versioned route file is connected to the application:
-     *   (a) registered in ForceJsonApiServiceProvider::$versions, and
-     *   (b) the provider itself registered in bootstrap/providers.php.
+     * (a) registered in ForceJsonApiServiceProvider::$versions, and
+     * (b) the provider itself registered in bootstrap/providers.php.
      *
      * Both steps are idempotent and complement ForceJsonServiceProviderGenerator.
      *
-     * @return array<string, mixed>
+     * @return string[]
+     *
+     * @psalm-return array{version_map: 'deferred-to-provider-generator'|'linked', bootstrap: string}
      */
     protected function ensureVersionedRouteLoaded(string $versionSlug, GenerationOptions $options): array
     {
@@ -209,6 +222,11 @@ PHP
     // Legacy mode
     // -----------------------------------------------------------------------
 
+    /**
+     * @return string[]
+     *
+     * @psalm-return array{type: string, name: non-falsy-string, status: 'dry-run'}|array{type: string, name: string, path: '/home/gzozingao/workspace/projects/onzaec-digitals/opensource-projects/laravel-anvil/vendor/orchestra/testbench-core/laravel/routes/api.php', status: 'success'}|array{type: string, name: string, status: 'skipped', reason: 'route already registered'}
+     */
     protected function generateLegacy(ModelMetadata $meta, GenerationOptions $options): array
     {
         $slug = Str::plural(Str::kebab($meta->model));

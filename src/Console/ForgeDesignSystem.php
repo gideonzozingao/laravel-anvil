@@ -85,6 +85,8 @@ final class ForgeDesignSystem extends Command
 
     /**
      * Read-only gate for CI.
+     *
+     * @psalm-return 0|1
      */
     private function check(FrontendScaffold $scaffold): int
     {
@@ -105,10 +107,12 @@ final class ForgeDesignSystem extends Command
     /**
      * The token stubs are Tailwind 4 only.
      *
-     * @theme, @utility and @source are v4 at-rules. Under v3 PostCSS drops
+     * @theme , @utility and @source are v4 at-rules. Under v3 PostCSS drops
      * them as unrecognised — no error, exit code 0, and a stylesheet with no
      * design tokens in it. Refusing here is the only way the developer finds
      * out before the browser does.
+     *
+     * @psalm-return 1|null
      */
     private function guardTailwindVersion(): ?int
     {
@@ -129,7 +133,9 @@ final class ForgeDesignSystem extends Command
     }
 
     /**
-     * @return array<string, string>
+     * @return string[]
+     *
+     * @psalm-return array{APP_NAME: string, ACCENT_NAME: string}
      */
     private function tokens(): array
     {
@@ -174,6 +180,8 @@ final class ForgeDesignSystem extends Command
 
     /**
      * @param  list<array{path: string, status: string, detail: string}>  $log
+     *
+     * @psalm-return 0|1
      */
     private function reportSuccess(array $log, FrontendScaffold $scaffold): int
     {
@@ -202,7 +210,7 @@ final class ForgeDesignSystem extends Command
         }
 
         $this->components->info('Design system ready.');
-        $this->line('  Next: <fg=yellow>php artisan anvil:forge-webapp</>, then <fg=yellow>npm run build</>.');
+        $this->line('  Next: <fg=yellow>php artisan anvil:forge:webapp</>, then <fg=yellow>npm run build</>.');
 
         return self::SUCCESS;
     }

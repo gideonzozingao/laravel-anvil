@@ -52,8 +52,14 @@ final readonly class ApiVersionProfile
         ));
     }
 
-    /** Dot-notation access into the merged settings. */
-    public function get(string $key, mixed $default = null): mixed
+    /**
+     * Dot-notation access into the merged settings.
+     *
+     * @param  bool|int|null|string|string[]  $default
+     *
+     * @psalm-param bool|int|list{'id', 'created_at', 'updated_at', 'deleted_at'}|null|string $default
+     */
+    public function get(string $key, array|string|int|bool|null $default = null): mixed
     {
         $cursor = $this->settings;
 
@@ -72,6 +78,9 @@ final readonly class ApiVersionProfile
     // Pagination
     // -----------------------------------------------------------------------
 
+    /**
+     * @psalm-return int<1, max>
+     */
     public function perPageDefault(): int
     {
         return max(1, (int) $this->get('pagination.default', config('anvil.api.pagination', 15)));
@@ -96,6 +105,9 @@ final readonly class ApiVersionProfile
             : KeyCase::convert('per_page', $this->responseCase());
     }
 
+    /**
+     * @psalm-return non-empty-string
+     */
     public function pageParam(): string
     {
         $configured = $this->get('pagination.page_param');
@@ -117,16 +129,6 @@ final readonly class ApiVersionProfile
     public function responseCase(): string
     {
         return KeyCase::normalise($this->get('case.response', KeyCase::SNAKE));
-    }
-
-    public function transformsRequest(): bool
-    {
-        return $this->requestCase() !== KeyCase::SNAKE;
-    }
-
-    public function transformsResponse(): bool
-    {
-        return $this->responseCase() !== KeyCase::SNAKE;
     }
 
     /**
@@ -224,7 +226,11 @@ final readonly class ApiVersionProfile
     // Namespaces & paths
     // -----------------------------------------------------------------------
 
-    /** 'V1' — the StudlyCase segment used in namespaces. */
+    /**
+     * 'V1' — the StudlyCase segment used in namespaces.
+     *
+     * @psalm-return non-falsy-string
+     */
     public function segment(): string
     {
         return 'V'.ltrim($this->version, 'vV');
@@ -260,7 +266,11 @@ final readonly class ApiVersionProfile
         return $this->join((string) $this->get('namespaces.controllers', 'App\\Http\\Controllers\\Api'), $this->segment());
     }
 
-    /** Class name for a request, honouring group_by_model. */
+    /**
+     * Class name for a request, honouring group_by_model.
+     *
+     * @psalm-return non-falsy-string
+     */
     public function requestClass(string $model, string $action): string
     {
         return $this->groupsByModel()
@@ -268,17 +278,27 @@ final readonly class ApiVersionProfile
             : Str::studly($action).$model.'Request';
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     public function resourceClass(string $model): string
     {
         return $model.'Resource';
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     public function collectionClass(string $model): string
     {
         return $model.'Collection';
     }
 
-    /** The shared base classes each version gets, so per-model files stay thin. */
+    /**
+     * The shared base classes each version gets, so per-model files stay thin.
+     *
+     * @psalm-return 'ApiFormRequest'
+     */
     public function baseRequestClass(): string
     {
         return 'ApiFormRequest';
@@ -296,6 +316,8 @@ final readonly class ApiVersionProfile
 
     /**
      * Map a PSR-4 namespace under App\ onto a filesystem path.
+     *
+     * @psalm-return '/home/gzozingao/workspace/projects/onzaec-digitals/opensource-projects/laravel-anvil/vendor/orchestra/testbench-core/laravel/app'
      */
     public function pathFor(string $namespace, string $class): string
     {

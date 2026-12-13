@@ -2,7 +2,7 @@
 
 namespace Zuqongtech\LaravelAnvil\Support;
 
-class StubGenerator
+final class StubGenerator
 {
     public function __construct(protected array $replacements = []) {}
 
@@ -22,6 +22,8 @@ class StubGenerator
 
     /**
      * Get base model stub template
+     *
+     * @psalm-return "<?php\n\nnamespace {namespace};\n\nuse Illuminate\\Database\\Eloquent\\Model;\n{uses}\n\n{docblock}\nclass {class_name} extends Model\n{\n    /**\n     * The table associated with the model.\n     *\n     * @var string\n     *\057\n    protected $table = '{table}';\n{primary_key}\n{timestamps}\n{constraint_comments}\n{fillable}\n{hidden}\n{casts}\n{dates}\n{relationships}\n}\n"
      */
     protected function getModelStub(): string
     {
@@ -53,43 +55,6 @@ class {class_name} extends Model
 }
 
 STUB;
-    }
-
-    /**
-     * Generate relationship method stub
-     */
-    public static function relationshipStub(
-        string $type,
-        string $methodName,
-        string $relatedModel,
-        ?string $foreignKey = null,
-        ?string $localKey = null,
-        bool $withDocBlock = true
-    ): string {
-        $docBlock = '';
-        if ($withDocBlock) {
-            $relationType = ucfirst($type);
-            $docBlock = "    /**\n";
-            $docBlock .= "     * Get the {$methodName} relationship.\n";
-            $docBlock .= "     *\n";
-            $docBlock .= sprintf('     * @return \Illuminate\Database\Eloquent\Relations\%s%s', $relationType, PHP_EOL);
-            $docBlock .= "     */\n";
-        }
-
-        $params = sprintf("'%s'", $relatedModel);
-
-        if ($foreignKey) {
-            $params .= sprintf(", '%s'", $foreignKey);
-        }
-
-        if ($localKey) {
-            $params .= sprintf(", '%s'", $localKey);
-        }
-
-        return $docBlock."    public function {$methodName}()\n".
-               "    {\n".
-               "        return \$this->{$type}({$params});\n".
-               '    }';
     }
 
     /**

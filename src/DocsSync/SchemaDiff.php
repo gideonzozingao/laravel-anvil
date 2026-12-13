@@ -243,7 +243,9 @@ final class SchemaDiff
     /**
      * @param  array<string, mixed>  $code
      * @param  array<string, mixed>  $spec
-     * @return list<SchemaChange>
+     * @return SchemaChange[]
+     *
+     * @psalm-return list{0?: SchemaChange, 1?: SchemaChange}
      */
     private function compareEnum(string $path, array $code, array $spec, bool $isRequest): array
     {
@@ -358,7 +360,11 @@ final class SchemaDiff
         return is_scalar($value) ? (string) $value : (string) json_encode($value);
     }
 
-    /** @return list<string> */
+    /**
+     * @return string[]
+     *
+     * @psalm-return list{'type', 'format', 'enum', 'items', '$ref', 'anyOf', 'oneOf', 'allOf', 'pattern', 'minLength', 'maxLength', 'minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum', 'minItems', 'maxItems', 'properties', 'required', 'additionalProperties'}
+     */
     public static function structuralKeys(): array
     {
         return self::STRUCTURAL;

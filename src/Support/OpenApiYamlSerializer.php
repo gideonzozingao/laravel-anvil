@@ -34,6 +34,9 @@ final class OpenApiYamlSerializer
         return Yaml::dump($data, self::INLINE_DEPTH, self::INDENT, $this->dumpFlags());
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     public function toJson(array $data): string
     {
         return json_encode(
@@ -60,11 +63,13 @@ final class OpenApiYamlSerializer
     /**
      * Build the Symfony YAML dump flags.
      *
-     *  - DUMP_MULTI_LINE_LITERAL_BLOCK: render multi-line strings as correctly
-     *    indented literal blocks (|) instead of breaking the mapping.
-     *  - DUMP_EMPTY_ARRAY_AS_SEQUENCE: render empty arrays as `[]` (a sequence)
-     *    rather than `{}`, which matters for OpenAPI fields like `security: []`
-     *    and empty `scopes`. Guarded with defined() for older symfony/yaml.
+     * - DUMP_MULTI_LINE_LITERAL_BLOCK: render multi-line strings as correctly
+     * indented literal blocks (|) instead of breaking the mapping.
+     * - DUMP_EMPTY_ARRAY_AS_SEQUENCE: render empty arrays as `[]` (a sequence)
+     * rather than `{}`, which matters for OpenAPI fields like `security: []`
+     * and empty `scopes`. Guarded with defined() for older symfony/yaml.
+     *
+     * @psalm-return 128|1152
      */
     private function dumpFlags(): int
     {

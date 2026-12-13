@@ -51,17 +51,14 @@ final class SyncReport
     }
 
     /** @return list<array{status: string, component: string, source: string, reason: string, changes: list<SchemaChange>, notes: list<string>}> */
-    public function entries(): array
-    {
-        return $this->entries;
-    }
-
-    /** @return list<array{status: string, component: string, source: string, reason: string, changes: list<SchemaChange>, notes: list<string>}> */
     public function withStatus(string $status): array
     {
         return array_values(array_filter($this->entries, static fn (array $e): bool => $e['status'] === $status));
     }
 
+    /**
+     * @psalm-return int<0, max>
+     */
     public function count(string $status): int
     {
         return count($this->withStatus($status));
@@ -98,7 +95,9 @@ final class SyncReport
     /**
      * Reasons grouped with counts, so a systemic problem reads as one line.
      *
-     * @return array<string, int>
+     * @return int[]
+     *
+     * @psalm-return array<non-empty-string, int<1, max>>
      */
     public function groupedReasons(string $status): array
     {
@@ -117,6 +116,8 @@ final class SyncReport
     /**
      * Exit code. Non-zero on any failure, and on drift in check mode -- so CI fails
      * when the spec is stale, but a normal sync that fixes drift succeeds.
+     *
+     * @psalm-return 0|1
      */
     public function exitCode(bool $breakingOnly = false): int
     {
@@ -135,6 +136,9 @@ final class SyncReport
         return $this->hasDrift() ? 1 : 0;
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     public function summaryLine(): string
     {
         $parts = [];

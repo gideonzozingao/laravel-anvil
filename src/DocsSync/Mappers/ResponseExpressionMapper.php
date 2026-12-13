@@ -182,7 +182,9 @@ final class ResponseExpressionMapper
      * mistaken for the ternary `?`; likewise `::` cannot be mistaken for `:`.
      * Nested ternaries are matched by counting pending `?` before consuming a `:`.
      *
-     * @return array{0:string,1:string,2:string}|null
+     * @return null|string[]
+     *
+     * @psalm-return list{string, string, string}|null
      */
     private function ternaryBranches(string $expression): ?array
     {

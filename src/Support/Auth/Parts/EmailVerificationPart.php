@@ -24,16 +24,13 @@ final readonly class EmailVerificationPart implements ScaffoldPart
 {
     public function __construct(private FormKit $ui = new FormKit) {}
 
+    #[\Override]
     public function supports(AuthContext $context): bool
     {
         return $context->verification;
     }
 
-    public function name(): string
-    {
-        return 'EmailVerification';
-    }
-
+    #[\Override]
     public function emit(AuthContext $context, ScaffoldWriter $writer): void
     {
         $writer->component('VerifyEmail', $this->component($writer), $this->view($writer));
@@ -50,8 +47,11 @@ final readonly class EmailVerificationPart implements ScaffoldPart
     }
 
     /**
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return list{'Implement MustVerifyEmail on the User model:  class User extends Authenticatable implements MustVerifyEmail  — without it the resend button cannot work.', 'Cast the column:  \'email_verified_at\' => \'datetime\'  in the User model\'s $casts.', 'Protect routes that require a verified address with the \'verified\' middleware.'}
      */
+    #[\Override]
     public function notes(AuthContext $context): array
     {
         return [

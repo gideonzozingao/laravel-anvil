@@ -72,24 +72,6 @@ final readonly class ColumnSchemas
     }
 
     /**
-     * Look a column up on the given model first, then fall back to any model that
-     * defines it identically. The fallback matters for `exists:table,column`
-     * rules, where the referenced entity is not the model being synced.
-     *
-     * @return array<string, mixed>|null
-     */
-    public function resolve(string $model, string $column, ?string $fallbackModel = null): ?array
-    {
-        return $this->for($model, $column)
-            ?? ($fallbackModel !== null ? $this->for($fallbackModel, $column) : null);
-    }
-
-    public function has(string $model): bool
-    {
-        return isset($this->byModel[$model]);
-    }
-
-    /**
      * Guess the entity component name for a table name (`businesses` -> `Business`),
      * used only to resolve `exists:` and `unique:` rules. Returns null rather than a
      * bad guess when nothing matches, so the caller degrades to a safe default.

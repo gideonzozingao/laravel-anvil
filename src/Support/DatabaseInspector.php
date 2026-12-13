@@ -4,7 +4,7 @@ namespace Zuqongtech\LaravelAnvil\Support;
 
 use Illuminate\Support\Facades\DB;
 
-class DatabaseInspector
+final class DatabaseInspector
 {
     protected string $connectionName;
 
@@ -139,16 +139,6 @@ class DatabaseInspector
     // =======================================================================
 
     /**
-     * Get all tables in the default schema (backward-compatible).
-     *
-     * @return list<string>
-     */
-    public function getAllTables(): array
-    {
-        return $this->getTablesInSchema(null);
-    }
-
-    /**
      * Get all base-table names within a single schema.
      *
      * @return list<string>
@@ -206,6 +196,11 @@ class DatabaseInspector
         // SQLite has no real schemas — return its tables with a null schema.
         if (! $this->supportsSchemas()) {
             return array_map(
+                /**
+                 * @return (null|string)[]
+                 *
+                 * @psalm-return array{schema: null, table: string}
+                 */
                 fn (string $t): array => ['schema' => null, 'table' => $t],
                 $this->getTablesInSchema(null),
             );
@@ -225,7 +220,11 @@ class DatabaseInspector
     // Identifier qualification helpers
     // =======================================================================
 
-    /** Qualify a table for a Postgres `::regclass` cast (quoted, schema-aware). */
+    /**
+     * Qualify a table for a Postgres `::regclass` cast (quoted, schema-aware).
+     *
+     * @psalm-return non-falsy-string
+     */
     protected function pgRegclass(string $table, ?string $schema): string
     {
         return $schema !== null
@@ -233,13 +232,21 @@ class DatabaseInspector
             : '"'.$table.'"';
     }
 
-    /** Qualify a table for a SQL Server OBJECT_ID() call. */
+    /**
+     * Qualify a table for a SQL Server OBJECT_ID() call.
+     *
+     * @psalm-return non-falsy-string
+     */
     protected function sqlsrvObject(string $table, ?string $schema): string
     {
         return $schema !== null ? "[{$schema}].[{$table}]" : "[{$table}]";
     }
 
-    /** Backtick-qualify a MySQL table (optionally with its database/schema). */
+    /**
+     * Backtick-qualify a MySQL table (optionally with its database/schema).
+     *
+     * @psalm-return non-falsy-string
+     */
     protected function mysqlQualified(string $table, ?string $schema): string
     {
         return $schema !== null ? "`{$schema}`.`{$table}`" : "`{$table}`";
@@ -260,24 +267,39 @@ class DatabaseInspector
         };
     }
 
+    /**
+     * @return (bool|mixed|null)[][]
+     *
+     * @psalm-return array<array{name: mixed, type: mixed, nullable: bool, default: mixed, extra: mixed, comment: mixed, key: mixed, collation: mixed|null}>
+     */
     protected function getMysqlColumns(string $table, ?string $schema = null): array
     {
         $columns = $this->connection->select(
             sprintf('SHOW FULL COLUMNS FROM %s', $this->mysqlQualified($table, $schema)),
         );
 
-        return array_map(fn ($col): array => [
-            'name' => $col->Field,
-            'type' => $col->Type,
-            'nullable' => $col->Null === 'YES',
-            'default' => $col->Default,
-            'extra' => $col->Extra,
-            'comment' => $col->Comment,
-            'key' => $col->Key,
-            'collation' => $col->Collation ?? null,
-        ], $columns);
+        return array_map(/**
+         * @return (bool|mixed|null)[]
+         *
+         * @psalm-return array{name: mixed, type: mixed, nullable: bool, default: mixed, extra: mixed, comment: mixed, key: mixed, collation: mixed|null}
+         */
+            fn ($col): array => [
+                'name' => $col->Field,
+                'type' => $col->Type,
+                'nullable' => $col->Null === 'YES',
+                'default' => $col->Default,
+                'extra' => $col->Extra,
+                'comment' => $col->Comment,
+                'key' => $col->Key,
+                'collation' => $col->Collation ?? null,
+            ], $columns);
     }
 
+    /**
+     * @return (bool|mixed|string)[][]
+     *
+     * @psalm-return array<array{name: mixed, type: mixed, udt_name: mixed, nullable: bool, default: mixed, extra: ''|'auto_increment', comment: mixed, key: '', max_length: mixed, precision: mixed, scale: mixed}>
+     */
     protected function getPostgresColumns(string $table, ?string $schema = null): array
     {
         $sql = "
@@ -300,36 +322,56 @@ class DatabaseInspector
         $bindings = $schema !== null ? [$table, $schema] : [$table];
         $columns = $this->connection->select($sql, $bindings);
 
-        return array_map(fn ($col): array => [
-            'name' => $col->column_name,
-            'type' => $col->data_type,
-            'udt_name' => $col->udt_name,
-            'nullable' => $col->is_nullable === 'YES',
-            'default' => $col->column_default,
-            'extra' => str_contains($col->column_default ?? '', 'nextval') ? 'auto_increment' : '',
-            'comment' => $col->column_comment,
-            'key' => '',
-            'max_length' => $col->character_maximum_length,
-            'precision' => $col->numeric_precision,
-            'scale' => $col->numeric_scale,
-        ], $columns);
+        return array_map(/**
+         * @return (bool|mixed|string)[]
+         *
+         * @psalm-return array{name: mixed, type: mixed, udt_name: mixed, nullable: bool, default: mixed, extra: ''|'auto_increment', comment: mixed, key: '', max_length: mixed, precision: mixed, scale: mixed}
+         */
+            fn ($col): array => [
+                'name' => $col->column_name,
+                'type' => $col->data_type,
+                'udt_name' => $col->udt_name,
+                'nullable' => $col->is_nullable === 'YES',
+                'default' => $col->column_default,
+                'extra' => str_contains($col->column_default ?? '', 'nextval') ? 'auto_increment' : '',
+                'comment' => $col->column_comment,
+                'key' => '',
+                'max_length' => $col->character_maximum_length,
+                'precision' => $col->numeric_precision,
+                'scale' => $col->numeric_scale,
+            ], $columns);
     }
 
+    /**
+     * @return (bool|mixed|string)[][]
+     *
+     * @psalm-return array<array{name: mixed, type: mixed, nullable: bool, default: mixed, extra: ''|'auto_increment', comment: '', key: ''|'PRI'}>
+     */
     protected function getSqliteColumns(string $table): array
     {
         $columns = $this->connection->select(sprintf('PRAGMA table_info(`%s`)', $table));
 
-        return array_map(fn ($col): array => [
-            'name' => $col->name,
-            'type' => $col->type,
-            'nullable' => $col->notnull == 0,
-            'default' => $col->dflt_value,
-            'extra' => $col->pk == 1 ? 'auto_increment' : '',
-            'comment' => '',
-            'key' => $col->pk == 1 ? 'PRI' : '',
-        ], $columns);
+        return array_map(/**
+         * @return (bool|mixed|string)[]
+         *
+         * @psalm-return array{name: mixed, type: mixed, nullable: bool, default: mixed, extra: ''|'auto_increment', comment: '', key: ''|'PRI'}
+         */
+            fn ($col): array => [
+                'name' => $col->name,
+                'type' => $col->type,
+                'nullable' => $col->notnull == 0,
+                'default' => $col->dflt_value,
+                'extra' => $col->pk == 1 ? 'auto_increment' : '',
+                'comment' => '',
+                'key' => $col->pk == 1 ? 'PRI' : '',
+            ], $columns);
     }
 
+    /**
+     * @return (bool|mixed|string)[][]
+     *
+     * @psalm-return array<array{name: mixed, type: mixed, nullable: bool, default: mixed, extra: ''|'auto_increment', comment: ''|mixed, key: ''}>
+     */
     protected function getSqlServerColumns(string $table, ?string $schema = null): array
     {
         $sql = "
@@ -354,15 +396,20 @@ class DatabaseInspector
         $bindings = $schema !== null ? [$table, $schema] : [$table];
         $columns = $this->connection->select($sql, $bindings);
 
-        return array_map(fn ($col): array => [
-            'name' => $col->column_name,
-            'type' => $col->data_type,
-            'nullable' => $col->is_nullable === 'YES',
-            'default' => $col->column_default,
-            'extra' => $col->is_identity ? 'auto_increment' : '',
-            'comment' => $col->column_comment ?? '',
-            'key' => '',
-        ], $columns);
+        return array_map(/**
+         * @return (bool|mixed|string)[]
+         *
+         * @psalm-return array{name: mixed, type: mixed, nullable: bool, default: mixed, extra: ''|'auto_increment', comment: ''|mixed, key: ''}
+         */
+            fn ($col): array => [
+                'name' => $col->column_name,
+                'type' => $col->data_type,
+                'nullable' => $col->is_nullable === 'YES',
+                'default' => $col->column_default,
+                'extra' => $col->is_identity ? 'auto_increment' : '',
+                'comment' => $col->column_comment ?? '',
+                'key' => '',
+            ], $columns);
     }
 
     // =======================================================================
@@ -450,6 +497,11 @@ class DatabaseInspector
     // Foreign keys (schema-aware, including the referenced schema)
     // =======================================================================
 
+    /**
+     * @return (mixed|null)[][]
+     *
+     * @psalm-return array<array{column: mixed, referenced_table: mixed, referenced_schema: mixed|null, referenced_column: mixed, constraint_name: mixed|null}>
+     */
     public function getForeignKeys(string $table, ?string $schema = null): array
     {
         $foreignKeys = match ($this->driver) {
@@ -518,13 +570,18 @@ class DatabaseInspector
             default => [],
         };
 
-        return array_map(fn ($fk): array => [
-            'column' => $fk->column_name,
-            'referenced_table' => $fk->referenced_table_name,
-            'referenced_schema' => $fk->referenced_table_schema ?? null,
-            'referenced_column' => $fk->referenced_column_name,
-            'constraint_name' => $fk->constraint_name ?? null,
-        ], is_array($foreignKeys) ? $foreignKeys : []);
+        return array_map(/**
+         * @return (mixed|null)[]
+         *
+         * @psalm-return array{column: mixed, referenced_table: mixed, referenced_schema: mixed|null, referenced_column: mixed, constraint_name: mixed|null}
+         */
+            fn ($fk): array => [
+                'column' => $fk->column_name,
+                'referenced_table' => $fk->referenced_table_name,
+                'referenced_schema' => $fk->referenced_table_schema ?? null,
+                'referenced_column' => $fk->referenced_column_name,
+                'constraint_name' => $fk->constraint_name ?? null,
+            ], is_array($foreignKeys) ? $foreignKeys : []);
     }
 
     // =======================================================================
@@ -542,6 +599,11 @@ class DatabaseInspector
         };
     }
 
+    /**
+     * @return ((mixed|string)[][]|bool|mixed)[][]
+     *
+     * @psalm-return list<array{name: mixed, columns: non-empty-list<array{name: mixed, order: 'ASC'|'DESC', length: mixed}>, unique: bool, primary: bool, type: mixed}>
+     */
     protected function getMysqlIndexes(string $table, ?string $schema = null): array
     {
         $rawIndexes = $this->connection->select(
@@ -570,6 +632,11 @@ class DatabaseInspector
         return array_values($grouped);
     }
 
+    /**
+     * @return ((mixed|string)[][]|mixed|string)[][]
+     *
+     * @psalm-return array<array{name: mixed, columns: array<array{name: mixed, order: 'ASC'}>, unique: mixed, primary: mixed, type: string}>
+     */
     protected function getPostgresIndexes(string $table, ?string $schema = null): array
     {
         $sql = '
@@ -593,28 +660,43 @@ class DatabaseInspector
         $bindings = $schema !== null ? [$table, $schema] : [$table];
         $rawIndexes = $this->connection->select($sql, $bindings);
 
-        return array_map(function ($idx): array {
-            $columns = $idx->columns;
+        return array_map(/**
+         * @return ((mixed|string)[][]|mixed|string)[]
+         *
+         * @psalm-return array{name: mixed, columns: array<array{name: mixed, order: 'ASC'}>, unique: mixed, primary: mixed, type: string}
+         */
+            function ($idx): array {
+                $columns = $idx->columns;
 
-            if (is_string($columns)) {
-                $columns = trim($columns, '{}');
-                $columns = $columns !== '' && $columns !== '0' ? explode(',', $columns) : [];
-            }
+                if (is_string($columns)) {
+                    $columns = trim($columns, '{}');
+                    $columns = $columns !== '' && $columns !== '0' ? explode(',', $columns) : [];
+                }
 
-            if (! is_array($columns)) {
-                $columns = [];
-            }
+                if (! is_array($columns)) {
+                    $columns = [];
+                }
 
-            return [
-                'name' => $idx->index_name,
-                'columns' => array_map(fn ($col): array => ['name' => $col, 'order' => 'ASC'], $columns),
-                'unique' => $idx->is_unique,
-                'primary' => $idx->is_primary,
-                'type' => strtoupper((string) $idx->index_type),
-            ];
-        }, $rawIndexes);
+                return [
+                    'name' => $idx->index_name,
+                    'columns' => array_map(/**
+                 * @return (mixed|string)[]
+                 *
+                 * @psalm-return array{name: mixed, order: 'ASC'}
+                 */
+                        fn ($col): array => ['name' => $col, 'order' => 'ASC'], $columns),
+                    'unique' => $idx->is_unique,
+                    'primary' => $idx->is_primary,
+                    'type' => strtoupper((string) $idx->index_type),
+                ];
+            }, $rawIndexes);
     }
 
+    /**
+     * @return ((mixed|string)[][]|bool|mixed|string)[][]
+     *
+     * @psalm-return list<array{name: mixed, columns: array<array{name: mixed, order: 'ASC'}>, unique: bool, primary: bool, type: 'BTREE'}>
+     */
     protected function getSqliteIndexes(string $table): array
     {
         $rawIndexes = $this->connection->select(sprintf('PRAGMA index_list(`%s`)', $table));
@@ -623,10 +705,15 @@ class DatabaseInspector
         foreach ($rawIndexes as $idx) {
             $indexInfo = $this->connection->select(sprintf('PRAGMA index_info(`%s`)', $idx->name));
 
-            $columns = array_map(fn ($col): array => [
-                'name' => $col->name,
-                'order' => 'ASC',
-            ], $indexInfo);
+            $columns = array_map(/**
+             * @return (mixed|string)[]
+             *
+             * @psalm-return array{name: mixed, order: 'ASC'}
+             */
+                fn ($col): array => [
+                    'name' => $col->name,
+                    'order' => 'ASC',
+                ], $indexInfo);
 
             $indexes[] = [
                 'name' => $idx->name,
@@ -640,6 +727,11 @@ class DatabaseInspector
         return $indexes;
     }
 
+    /**
+     * @return (mixed|string[][])[][]
+     *
+     * @psalm-return array<array{name: mixed, columns: non-empty-list<array{name: string, order: 'ASC'}>, unique: mixed, primary: mixed, type: mixed}>
+     */
     protected function getSqlServerIndexes(string $table, ?string $schema = null): array
     {
         $rawIndexes = $this->connection->select('
@@ -656,13 +748,23 @@ class DatabaseInspector
             GROUP BY i.name, i.is_unique, i.is_primary_key, i.type_desc
         ', [$this->sqlsrvObject($table, $schema)]);
 
-        return array_map(fn ($idx): array => [
-            'name' => $idx->index_name,
-            'columns' => array_map(fn ($col): array => ['name' => $col, 'order' => 'ASC'], explode(',', (string) $idx->columns)),
-            'unique' => $idx->is_unique,
-            'primary' => $idx->is_primary_key,
-            'type' => $idx->type_desc,
-        ], $rawIndexes);
+        return array_map(/**
+         * @return (mixed|string[][])[]
+         *
+         * @psalm-return array{name: mixed, columns: non-empty-list<array{name: string, order: 'ASC'}>, unique: mixed, primary: mixed, type: mixed}
+         */
+            fn ($idx): array => [
+                'name' => $idx->index_name,
+                'columns' => array_map(/**
+             * @return string[]
+             *
+             * @psalm-return array{name: string, order: 'ASC'}
+             */
+                    fn ($col): array => ['name' => $col, 'order' => 'ASC'], explode(',', (string) $idx->columns)),
+                'unique' => $idx->is_unique,
+                'primary' => $idx->is_primary_key,
+                'type' => $idx->type_desc,
+            ], $rawIndexes);
     }
 
     public function getUniqueConstraints(string $table, ?string $schema = null): array
@@ -687,6 +789,11 @@ class DatabaseInspector
         };
     }
 
+    /**
+     * @return array[]
+     *
+     * @psalm-return array<array{name: mixed, definition: mixed}>
+     */
     protected function getMysqlCheckConstraints(string $table, ?string $schema = null): array
     {
         try {
@@ -699,15 +806,23 @@ class DatabaseInspector
                 AND TABLE_NAME = ?
             ', [$schema ?? $this->getDatabaseName(), $table]);
 
-            return array_map(fn ($c): array => [
-                'name' => $c->name,
-                'definition' => $c->definition,
-            ], $constraints);
+            return array_map(/**
+             * @psalm-return array{name: mixed, definition: mixed}
+             */
+                fn ($c): array => [
+                    'name' => $c->name,
+                    'definition' => $c->definition,
+                ], $constraints);
         } catch (\Exception) {
             return [];
         }
     }
 
+    /**
+     * @return array[]
+     *
+     * @psalm-return array<array{name: mixed, definition: mixed}>
+     */
     protected function getPostgresCheckConstraints(string $table, ?string $schema = null): array
     {
         $sql = '
@@ -724,12 +839,20 @@ class DatabaseInspector
         $bindings = $schema !== null ? [$table, $schema] : [$table];
         $constraints = $this->connection->select($sql, $bindings);
 
-        return array_map(fn ($c): array => [
-            'name' => $c->name,
-            'definition' => $c->definition,
-        ], $constraints);
+        return array_map(/**
+         * @psalm-return array{name: mixed, definition: mixed}
+         */
+            fn ($c): array => [
+                'name' => $c->name,
+                'definition' => $c->definition,
+            ], $constraints);
     }
 
+    /**
+     * @return array[]
+     *
+     * @psalm-return array<array{name: mixed, definition: mixed}>
+     */
     protected function getSqlServerCheckConstraints(string $table, ?string $schema = null): array
     {
         $sql = '
@@ -745,10 +868,13 @@ class DatabaseInspector
         $bindings = $schema !== null ? [$table, $schema] : [$table];
         $constraints = $this->connection->select($sql, $bindings);
 
-        return array_map(fn ($c): array => [
-            'name' => $c->name,
-            'definition' => $c->definition,
-        ], $constraints);
+        return array_map(/**
+         * @psalm-return array{name: mixed, definition: mixed}
+         */
+            fn ($c): array => [
+                'name' => $c->name,
+                'definition' => $c->definition,
+            ], $constraints);
     }
 
     // =======================================================================
@@ -786,6 +912,10 @@ class DatabaseInspector
     /**
      * Get comprehensive table metadata. Pass $schema to introspect a table in a
      * specific schema; omit it to use the connection's default/search-path.
+     *
+     * @return (array|null|string)[]
+     *
+     * @psalm-return array{name: string, schema: null|string, comment: null|string, columns: array, primary_key: null|string, composite_primary_key: array, foreign_keys: array, indexes: array, unique_constraints: array, check_constraints: array}
      */
     public function getTableMetadata(string $table, ?string $schema = null): array
     {

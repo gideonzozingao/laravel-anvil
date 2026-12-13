@@ -41,6 +41,9 @@ final readonly class MergeResult
         return $this->conflictLines !== [];
     }
 
+    /**
+     * @psalm-return int<0, max>
+     */
     public function conflictCount(): int
     {
         return count($this->conflictLines);

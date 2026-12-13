@@ -23,16 +23,16 @@ use Zuqongtech\LaravelAnvil\Support\Auth\ScaffoldWriter;
  */
 final readonly class AuthorizationPart implements ScaffoldPart
 {
+    /**
+     * @return true
+     */
+    #[\Override]
     public function supports(AuthContext $context): bool
     {
         return true;
     }
 
-    public function name(): string
-    {
-        return 'Authorization';
-    }
-
+    #[\Override]
     public function emit(AuthContext $context, ScaffoldWriter $writer): void
     {
         $tokens = $writer->tokens();
@@ -67,8 +67,11 @@ final readonly class AuthorizationPart implements ScaffoldPart
     }
 
     /**
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return list{0: 'Add  use App\\Models\\Concerns\\InteractsWithAuthorization;  to your User model, and use the trait in the class body.', 1: 'Register the gate provider in bootstrap/providers.php:  App\\Providers\\AnvilAuthServiceProvider::class', 2: 'Alias the middleware in bootstrap/app.php withMiddleware():  $middleware->alias([\'role\' => EnsureUserHasRole::class, \'permission\' => EnsureUserHasPermission::class]);', 3?: non-empty-string, 4?: non-empty-string}
      */
+    #[\Override]
     public function notes(AuthContext $context): array
     {
         $notes = [
@@ -86,7 +89,7 @@ final readonly class AuthorizationPart implements ScaffoldPart
         if (! $context->rbac) {
             $notes[] = sprintf(
                 'Tables %s and %s were not both found — the RBAC helpers assume App\\Models\\Role and '
-                    .'App\\Models\\Permission exist. Generate them with anvil:generate first.',
+                    .'App\\Models\\Permission exist. Generate them with anvil:forge:app-scaffold first.',
                 $context->rolesTable,
                 $context->permissionsTable,
             );
@@ -99,6 +102,9 @@ final readonly class AuthorizationPart implements ScaffoldPart
     // Templates
     // -----------------------------------------------------------------------
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     private function trait(): string
     {
         return <<<'PHP'
@@ -199,6 +205,9 @@ PHP, [
         ]);
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     private function provider(): string
     {
         return <<<'PHP'

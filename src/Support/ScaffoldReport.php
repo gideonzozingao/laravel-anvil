@@ -112,35 +112,9 @@ final class ScaffoldReport
         }
     }
 
-    /**
-     * @return array<string, array<string, int>>
-     */
-    public function groups(): array
-    {
-        return $this->groups;
-    }
-
-    /**
-     * @return array<string, int>
-     */
-    public function totals(): array
-    {
-        return $this->totals;
-    }
-
     public function count(string $status): int
     {
         return $this->totals[$status] ?? 0;
-    }
-
-    public function total(): int
-    {
-        return array_sum($this->totals);
-    }
-
-    public function isEmpty(): bool
-    {
-        return $this->groups === [];
     }
 
     public function hasFailures(): bool
@@ -161,11 +135,13 @@ final class ScaffoldReport
     /**
      * One line per artifact type, in first-seen order:
      *
-     *   "   Component: ✅ 8"
-     *   "   View: ⏭️  8 skipped"
-     *   "   Migration: ✅ 1  ⏭️  1 skipped"
+     * "   Component: ✅ 8"
+     * "   View: ⏭️  8 skipped"
+     * "   Migration: ✅ 1  ⏭️  1 skipped"
      *
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return list<non-falsy-string>
      */
     public function summaryLines(string $indent = '   '): array
     {
@@ -203,6 +179,8 @@ final class ScaffoldReport
     /**
      * The bold one-liner under the itemised list:
      * "12 written   9 skipped   0 previewed   2 failed"
+     *
+     * @psalm-return non-falsy-string
      */
     public function totalsLine(): string
     {
@@ -222,6 +200,9 @@ final class ScaffoldReport
         return $line;
     }
 
+    /**
+     * @return lowercase-string
+     */
     public static function icon(string $status): string
     {
         return trim(self::STATUSES[$status]['icon'] ?? '❓');

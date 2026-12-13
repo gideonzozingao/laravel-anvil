@@ -162,7 +162,9 @@ final readonly class SourceTokens
      * True when the method body contains a construct that can inject properties
      * this class cannot see. Drives CodeShape::$partial, which forbids pruning.
      *
-     * @return list<string> the opaque constructs found, for the drift report
+     * @return string[] the opaque constructs found, for the drift report
+     *
+     * @psalm-return list<string>
      */
     public function opaqueConstructs(string $method): array
     {
@@ -243,7 +245,9 @@ final readonly class SourceTokens
      * Used for both `,` between entries and `=>` within one entry, so it has to
      * be robust against nested arrays, calls, closures, and `?:` in values.
      *
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return non-empty-list<string>
      */
     public static function splitTopLevel(string $source, string $delimiter, int $limit = PHP_INT_MAX): array
     {
@@ -433,6 +437,9 @@ final readonly class SourceTokens
         return null;
     }
 
+    /**
+     * @psalm-return int<0, max>|null
+     */
     private function previousMeaningful(int $from): ?int
     {
         for ($i = $from; $i >= 0; $i--) {

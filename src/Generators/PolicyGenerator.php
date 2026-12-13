@@ -47,12 +47,20 @@ final class PolicyGenerator implements Generator
         return $options->policies ?? false;
     }
 
+    /**
+     * @psalm-return 'Policy'
+     */
     #[\Override]
     public function getName(): string
     {
         return 'Policy';
     }
 
+    /**
+     * @return string[]
+     *
+     * @psalm-return array{type: string, name: non-falsy-string, path: '/home/gzozingao/workspace/projects/onzaec-digitals/opensource-projects/laravel-anvil/vendor/orchestra/testbench-core/laravel/app', status: 'skipped', reason: 'already exists'}|array{type: string, name: non-falsy-string, path: '/home/gzozingao/workspace/projects/onzaec-digitals/opensource-projects/laravel-anvil/vendor/orchestra/testbench-core/laravel/app', status: 'success', action: 'created'|'overwritten'}
+     */
     #[\Override]
     public function generate(ModelMetadata $meta, GenerationOptions $options): array
     {
@@ -97,6 +105,9 @@ final class PolicyGenerator implements Generator
     // Builder
     // -----------------------------------------------------------------------
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     protected function buildPolicy(ModelMetadata $meta, string $namespace): string
     {
         $model = $meta->model;
@@ -194,6 +205,8 @@ final class PolicyGenerator implements Generator
 
     /**
      * Build restore / forceDelete policy methods for SoftDeletes models.
+     *
+     * @psalm-return non-falsy-string
      */
     protected function buildSoftDeleteMethods(string $model, string $variable, string $ownerCheck): string
     {

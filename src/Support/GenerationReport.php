@@ -207,6 +207,8 @@ final readonly class GenerationReport
      *
      * The pipeline previously returned SUCCESS unconditionally, so "35 failed"
      * still exited 0 and nothing downstream noticed.
+     *
+     * @psalm-return 0|1
      */
     public function exitCode(): int
     {
@@ -216,7 +218,9 @@ final readonly class GenerationReport
     /**
      * One line per artifact type, in the existing format.
      *
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return list<non-empty-string>
      */
     public function typeLines(): array
     {

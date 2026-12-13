@@ -273,6 +273,9 @@ final readonly class GeneratorSet
         return $this->isEmpty() ? 'nothing' : implode(', ', $this->names());
     }
 
+    /**
+     * @return lowercase-string
+     */
     private static function normalise(string $name): string
     {
         return strtolower((string) preg_replace('/(?<!^)[A-Z]/', '_$0', str_replace('-', '_', $name)));

@@ -283,7 +283,9 @@ final readonly class SpecMerger
      * and merge conflicts.
      *
      * @param  array<string, mixed>  $existing
-     * @return array<string, mixed>
+     * @return (mixed|string|true)[]
+     *
+     * @psalm-return array{managed: true, source: string, kind: string, ...<string, mixed>}
      */
     private function marker(CodeShape $code, string $component, array $existing): array
     {

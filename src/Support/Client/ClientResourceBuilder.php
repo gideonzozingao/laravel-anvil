@@ -164,7 +164,9 @@ final readonly class ClientResourceBuilder
     }
 
     /**
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return list<non-empty-string>
      */
     private function relatedInterfaces(ModelMetadata $meta): array
     {
@@ -213,6 +215,8 @@ final readonly class ClientResourceBuilder
 
     /**
      * @param  array<string, mixed>  $column
+     *
+     * @psalm-return non-empty-string|null
      */
     private function columnComment(array $column): ?string
     {

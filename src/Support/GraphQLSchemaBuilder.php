@@ -45,6 +45,8 @@ final readonly class GraphQLSchemaBuilder
 
     /**
      * Type, inputs, queries and mutations for one model.
+     *
+     * @psalm-return non-falsy-string
      */
     public function model(ModelMetadata $meta): string
     {
@@ -58,6 +60,9 @@ final readonly class GraphQLSchemaBuilder
         return implode("\n\n", $sections)."\n";
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     private function type(ModelMetadata $meta): string
     {
         $model = $meta->model;
@@ -91,6 +96,8 @@ GRAPHQL;
 
     /**
      * @param  array<string, mixed>  $column
+     *
+     * @psalm-return non-falsy-string
      */
     private function field(ModelMetadata $meta, array $column): string
     {
@@ -111,7 +118,9 @@ GRAPHQL;
     }
 
     /**
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return list<non-empty-string>
      */
     private function relationFields(ModelMetadata $meta): array
     {
@@ -162,6 +171,9 @@ GRAPHQL;
     // Inputs
     // -----------------------------------------------------------------------
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     private function inputs(ModelMetadata $meta): string
     {
         $model = $meta->model;
@@ -187,6 +199,9 @@ GRAPHQL;
             $rename = $graphName !== $name ? " @rename(attribute: \"{$name}\")" : '';
             $rules = $this->rules($meta, $column);
             $rulesDirective = $rules === [] ? '' : ' @rules(apply: ['.implode(', ', array_map(
+                /**
+                 * @psalm-return non-falsy-string
+                 */
                 static fn (string $rule): string => '"'.$rule.'"',
                 $rules,
             )).'])';
@@ -220,7 +235,9 @@ GRAPHQL;
      * Validation runs server-side through @rules, mirroring the form requests.
      *
      * @param  array<string, mixed>  $column
-     * @return list<string>
+     * @return string[]
+     *
+     * @psalm-return list<non-empty-string>
      */
     private function rules(ModelMetadata $meta, array $column): array
     {
@@ -269,6 +286,9 @@ GRAPHQL;
     // Queries & mutations
     // -----------------------------------------------------------------------
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     private function queries(ModelMetadata $meta): string
     {
         $model = $meta->model;
@@ -298,6 +318,9 @@ extend type Query {
 GRAPHQL;
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     private function mutations(ModelMetadata $meta): string
     {
         $model = $meta->model;
@@ -329,6 +352,8 @@ GRAPHQL;
      * Filter arguments for the collection query. Restricted to indexed and
      * low-cardinality columns: every filter is a WHERE a client can trigger, and
      * an unindexed one is a sequential scan on demand.
+     *
+     * @psalm-return non-empty-string
      */
     private function filterArguments(ModelMetadata $meta): string
     {
@@ -366,7 +391,10 @@ GRAPHQL;
         if ($searchable !== []) {
             $arguments[] = sprintf(
                 '        search: String @whereAny(columns: [%s])',
-                implode(', ', array_map(static fn (string $c): string => '"'.$c.'"', $searchable)),
+                implode(', ', array_map(/**
+                 * @psalm-return non-falsy-string
+                 */
+                    static fn (string $c): string => '"'.$c.'"', $searchable)),
             );
         }
 
@@ -513,7 +541,10 @@ GRAPHQL;
             fn (string $name): bool => ! $this->profile->isHidden($name),
         ));
 
-        return implode(', ', array_map(static fn (string $c): string => '"'.$c.'"', $columns));
+        return implode(', ', array_map(/**
+         * @psalm-return non-falsy-string
+         */
+            static fn (string $c): string => '"'.$c.'"', $columns));
     }
 
     /**
@@ -548,11 +579,17 @@ GRAPHQL;
         return true;
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     private function describe(string $text, ModelMetadata $meta): string
     {
         return '"'.$text.' Generated from '.$meta->table.'."';
     }
 
+    /**
+     * @return lowercase-string
+     */
     private function humanise(string $model): string
     {
         return strtolower(Str::headline($model));

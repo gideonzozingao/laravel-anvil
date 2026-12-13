@@ -23,16 +23,16 @@ final readonly class LoginPart implements ScaffoldPart
 {
     public function __construct(private FormKit $ui = new FormKit) {}
 
+    /**
+     * @return true
+     */
+    #[\Override]
     public function supports(AuthContext $context): bool
     {
         return true;
     }
 
-    public function name(): string
-    {
-        return 'Login';
-    }
-
+    #[\Override]
     public function emit(AuthContext $context, ScaffoldWriter $writer): void
     {
         $lockout = new LockoutFragment($context);
@@ -51,6 +51,7 @@ final readonly class LoginPart implements ScaffoldPart
     /**
      * @return list<string>
      */
+    #[\Override]
     public function notes(AuthContext $context): array
     {
         return (new LockoutFragment($context))->notes();
@@ -104,6 +105,9 @@ PHP
         ]);
     }
 
+    /**
+     * @psalm-return non-falsy-string
+     */
     private function template(): string
     {
         return <<<'PHP'

@@ -66,7 +66,7 @@ use Zuqongtech\LaravelAnvil\Support\OpenApiLocator;
  *   it and always pointed at the unpkg CDN regardless). When set, the view
  *   loads swagger-ui.css/js from that local path instead.
  */
-class DocsController
+final class DocsController
 {
     // -----------------------------------------------------------------------
     // Actions
@@ -95,10 +95,15 @@ class DocsController
 
         // Built from the request's own host, never from app.url — that mismatch
         // is what produced the CORS failure.
-        $urls = array_map(fn (string $v): array => [
-            'name' => $v,
-            'url' => $origin.'/'.OpenApiLocator::docsRoute($v).'/openapi.'.$this->formatFor($v),
-        ], $available);
+        $urls = array_map(/**
+         * @return string[]
+         *
+         * @psalm-return array{name: string, url: non-falsy-string}
+         */
+            fn (string $v): array => [
+                'name' => $v,
+                'url' => $origin.'/'.OpenApiLocator::docsRoute($v).'/openapi.'.$this->formatFor($v),
+            ], $available);
 
         return new Response(
             $this->render($urls, $requested),
@@ -311,7 +316,7 @@ class DocsController
         }
     }
 
-    protected function remoteBase(): ?string
+    protected function remoteBase(): null
     {
         $base = config('anvil.openapi.docs.remote_base');
 
@@ -347,7 +352,9 @@ class DocsController
      * Split a leading version segment off a route parameter.
      * "v2/schemas/User.yaml" → ['v2', 'schemas/User.yaml']
      *
-     * @return array{0: string, 1: string}
+     * @return string[]
+     *
+     * @psalm-return list{string, string}
      */
     protected function splitVersion(string $file): array
     {
@@ -448,7 +455,7 @@ class DocsController
             'No OpenAPI specification has been generated yet.',
             '',
             'Expected: '.OpenApiLocator::specFile(),
-            'Generate: php artisan anvil:generate-apidocs --api-version=1 --force',
+            'Generate: php artisan anvil:forge:apidocs --api-version=1 --force',
         ];
 
         return new Response(implode("\n", $lines), 404, ['Content-Type' => 'text/plain']);
@@ -463,7 +470,7 @@ class DocsController
             "No specification found for {$version}.",
             '',
             'Available: '.implode(', ', $available),
-            'Generate:  php artisan anvil:generate-apidocs --api-version='.ltrim($version, 'v').' --force',
+            'Generate:  php artisan anvil:forge:apidocs --api-version='.ltrim($version, 'v').' --force',
         ];
 
         return new Response(implode("\n", $lines), 404, ['Content-Type' => 'text/plain']);
@@ -477,7 +484,7 @@ class DocsController
             "Spec file not found: {$relative}",
             '',
             'Looked in: '.$source,
-            'Generate:  php artisan anvil:generate-apidocs --api-version='.ltrim($version, 'v').' --force',
+            'Generate:  php artisan anvil:forge:apidocs --api-version='.ltrim($version, 'v').' --force',
         ];
 
         return new Response(implode("\n", $lines), 404, ['Content-Type' => 'text/plain']);
