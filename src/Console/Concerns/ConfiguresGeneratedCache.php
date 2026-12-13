@@ -8,8 +8,8 @@ use Illuminate\Console\Command;
 use Zuqongtech\LaravelAnvil\Runtime\Cache\CachePolicy;
 
 /**
- * The --cache family of options, shared by anvil:generate-api,
- * anvil:generate-web and anvil:generate.
+ * The --cache family of options, shared by anvil:forge:api,
+ * anvil:forge:webapp and anvil:forge:app-scaffold.
  *
  * Laravel builds a signature-based command's definition from the $signature
  * string and never calls getOptions(), so the flags themselves cannot be
@@ -247,7 +247,7 @@ trait ConfiguresGeneratedCache
      * The anvil.cache.* values this invocation sets.
      *
      * Only keys the operator actually supplied are returned, so a bare
-     * `anvil:generate-api --cache` does not stomp a carefully tuned config file
+     * `anvil:forge:api --cache` does not stomp a carefully tuned config file
      * with flag defaults — the same discipline versionProfileValues() already
      * applies to the per-version profile.
      *

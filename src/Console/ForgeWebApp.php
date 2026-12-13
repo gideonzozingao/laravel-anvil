@@ -16,18 +16,18 @@ use Zuqongtech\LaravelAnvil\Support\GenerationOptions;
  * routes/web.php. With --stack=livewire it also writes Form and Table components
  * and their views, and create/edit become wrappers around <livewire:...>.
  *
- *   php artisan anvil:forge-webapp --tables=posts --tables=comments
- *   php artisan anvil:forge-webapp                        # every non-ignored table
- *   php artisan anvil:forge-webapp --stack=livewire --install-assets
- *   php artisan anvil:forge-webapp --assets-mode=vite --tailwind-version=4
- *   php artisan anvil:forge-webapp --layout=layouts.app --no-layout --force
+ *   php artisan anvil:forge:webapp --tables=posts --tables=comments
+ *   php artisan anvil:forge:webapp                        # every non-ignored table
+ *   php artisan anvil:forge:webapp --stack=livewire --install-assets
+ *   php artisan anvil:forge:webapp --assets-mode=vite --tailwind-version=4
+ *   php artisan anvil:forge:webapp --layout=layouts.app --no-layout --force
  *
  * MODELS ARE NOT GENERATED HERE. This command resolves them from the model
  * manifest (or by scanning app/Models) and imports them from whatever namespace
  * they were actually written to. Generate them first:
  *
- *   php artisan anvil:forge --models --schema=all
- *   php artisan anvil:forge-webapp --stack=livewire
+ *   php artisan anvil:forge:app-scaffold --models --schema=all
+ *   php artisan anvil:forge:webapp --stack=livewire
  *
  * That split is what stops a schema-namespaced model being re-derived as
  * App\Models\User by the web generators, and it also stops a web run silently
@@ -38,7 +38,7 @@ use Zuqongtech\LaravelAnvil\Support\GenerationOptions;
  * The web scaffold reuses the same Services and FormRequests as the API path, so
  * those are generated alongside it.
  *
- * It shares the entire generation pipeline with anvil:forge via
+ * It shares the entire generation pipeline with anvil:forge:app-scaffold via
  * RunsGenerationPipeline — a separate command, not a separate engine.
  *
  * Frontend dependencies are handled by InstallsFrontendAssets, which runs as a

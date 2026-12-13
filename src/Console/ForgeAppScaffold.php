@@ -18,8 +18,8 @@ use Zuqongtech\LaravelAnvil\Support\SchemaSelection;
  *
  * Generation is two-phase, and the phases are separable on purpose:
  *
- *   php artisan anvil:forge --models --schema=all      # phase 1
- *   php artisan anvil:forge --controllers --resources  # phase 2
+ *   php artisan anvil:forge:app-scaffold --models --schema=all      # phase 1
+ *   php artisan anvil:forge:app-scaffold --controllers --resources  # phase 2
  *
  * Phase 1 writes models into schema-namespaced classes (App\Models\Core\User) and
  * records every FQCN in the model manifest. Phase 2 imports from that manifest
@@ -33,16 +33,16 @@ use Zuqongtech\LaravelAnvil\Support\SchemaSelection;
  *
  * Two things this command no longer does:
  *
- *   • the versioned JSON API and the OpenAPI specification → anvil:api
- *     (aliased as anvil:openapi)
- *   • the web CRUD front end                               → anvil:generate-web
+ *   • the versioned JSON API and the OpenAPI specification → anvil:forge:api
+ *     (aliased as anvil:forge:openapi)
+ *   • the web CRUD front end                               → anvil:forge:webapp
  *
  * All three commands run the identical pipeline via RunsGenerationPipeline, and
- * only this one owns the model phase — anvil:api and anvil:generate-web read the
+ * only this one owns the model phase — anvil:forge:api and anvil:forge:webapp read the
  * manifest and never regenerate models underneath you.
  *
  * The --api / --openapi* flags remain declared below only as a deprecation
- * shim: they print a warning and forward to anvil:api. Delete the DEPRECATED
+ * shim: they print a warning and forward to anvil:forge:api. Delete the DEPRECATED
  * block and the two private methods at the bottom for a clean break in the next
  * major — but note that GenerationOptions::fromCommand() reads those option
  * names, so guard its lookups with $command->hasOption() first.
@@ -52,7 +52,7 @@ class ForgeAppScaffold extends Command
     use RunsGenerationPipeline;
 
     /**
-     * Legacy options now owned by anvil:api. Presence of any of these triggers
+     * Legacy options now owned by anvil:forge:api. Presence of any of these triggers
      * the deprecation path.
      *
      * @var list<string>
@@ -170,7 +170,7 @@ class ForgeAppScaffold extends Command
      * `--schema=core,employers_db, admin_db,forms_db` has a space in it, so the
      * shell hands Symfony `--schema=core,employers_db,` plus a positional argument
      * `admin_db,forms_db`. Without the catch-all argument declared above, Symfony
-     * aborts with "No arguments expected for anvil:forge", which points nowhere
+     * aborts with "No arguments expected for anvil:forge:app-scaffold", which points nowhere
      * near the actual mistake.
      *
      * Fragments shaped like schema names are recovered and reported; anything else
@@ -216,7 +216,7 @@ class ForgeAppScaffold extends Command
      *
      * The API and OpenAPI switches are forced off via withoutApiArtifacts(),
      * so the legacy flags cannot cause this pipeline to generate API artifacts —
-     * that work is delegated to anvil:api afterwards, where it runs with the full
+     * that work is delegated to anvil:forge:api afterwards, where it runs with the full
      * set of API-shaping options.
      */
     private function buildOptions(): GenerationOptions
@@ -248,9 +248,9 @@ class ForgeAppScaffold extends Command
         // withoutApiArtifacts() rather than four hand-merged array keys.
         // toArray() emits 'open_api'; the flag is spelled 'openapi'. Merging the
         // flag spelling left BOTH keys in the array, fromArray() read 'open_api',
-        // and the override was discarded — which is why `anvil:forge --all` still
+        // and the override was discarded — which is why `anvil:forge:app-scaffold --all` still
         // printed "OpenAPI 3.1 — format: YAML" and ran the OpenAPI generators it
-        // means to delegate to anvil:api.
+        // means to delegate to anvil:forge:api.
         return $options->withoutApiArtifacts()->with([
             'events' => $events,
             'listeners' => $listeners,
@@ -288,9 +288,9 @@ class ForgeAppScaffold extends Command
     }
 
     /**
-     * Translate the legacy flags and hand off to anvil:api.
+     * Translate the legacy flags and hand off to anvil:forge:api.
      *
-     * anvil:api does not own the model phase, so it will read the manifest this
+     * anvil:forge:api does not own the model phase, so it will read the manifest this
      * run just wrote rather than regenerating models a second time.
      */
     private function delegateToApiCommand(): int

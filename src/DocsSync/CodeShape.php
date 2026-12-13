@@ -45,7 +45,7 @@ final readonly class CodeShape
      * must send, so sync owns it outright.
      *
      * For responses it is deliberately false, to avoid an unwinnable fight with
-     * `anvil:generate --openapi`. The generator derives an entity's `required` from
+     * `anvil:forge:app-scaffold --openapi`. The generator derives an entity's `required` from
      * database nullability; a resource reader would derive it from payload presence.
      * Both are defensible, they disagree, and if sync claimed ownership the two
      * commands would overwrite each other on every run -- the spec would flip back

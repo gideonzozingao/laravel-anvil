@@ -94,7 +94,7 @@ final class ControlResolver
     private array $map;
 
     /** @var list<string> */
-    private array $omitted;
+    private readonly array $omitted;
 
     /**
      * @param  array<string, string>  $map  overrides merged over DEFAULT_MAP
@@ -155,7 +155,7 @@ final class ControlResolver
      */
     public function isOmitted(ColumnShape $column): bool
     {
-        return in_array(strtolower($column->name), array_map('strtolower', $this->omitted), true);
+        return in_array(strtolower($column->name), array_map(strtolower(...), $this->omitted), true);
     }
 
     /**
@@ -301,7 +301,7 @@ final class ControlResolver
                 'OPTIONS_EXPRESSION' => '$'.$this->optionsPropertyName($column),
                 'PLACEHOLDER' => 'Select '.strtolower($column->label()),
                 'RELATED_TABLE' => (string) $column->foreignTable,
-                'RELATED_COLUMN' => (string) ($column->foreignColumn ?? 'id'),
+                'RELATED_COLUMN' => $column->foreignColumn ?? 'id',
             ],
 
             default => [],

@@ -41,7 +41,7 @@ use Zuqongtech\LaravelAnvil\Support\ModelMetadata;
  * on the first read override — see CachesQueries for the full explanation.
  *
  * Enable with: anvil.api.versions.{v}.versioned_services => true
- *              or --versioned-services on anvil:generate-api
+ *              or --versioned-services on anvil:forge:api
  */
 final class ApiServiceGenerator implements Generator
 {

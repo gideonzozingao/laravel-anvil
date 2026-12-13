@@ -31,7 +31,7 @@ use Zuqongtech\LaravelAnvil\Support\ModelMetadata;
  * the per-event style only; a subscriber's methods are plain callbacks and
  * cannot be queued as a unit.
  *
- * Listeners are useless without their events, so anvil:generate implies
+ * Listeners are useless without their events, so anvil:forge:app-scaffold implies
  * --events whenever --listeners is passed.
  */
 final class ListenerGenerator implements Generator
@@ -346,7 +346,7 @@ PHP;
 
     /**
      * Read from the options DTO when it carries the field, otherwise fall back
-     * to config — which anvil:generate populates at runtime from its flags.
+     * to config — which anvil:forge:app-scaffold populates at runtime from its flags.
      * Once GenerationOptions declares $listeners / $listenerStyle /
      * $queuedListeners, the config fallbacks become dead weight and can go.
      */

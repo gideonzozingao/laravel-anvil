@@ -40,7 +40,7 @@ final class OpenApiLocator
     }
 
     /**
-     * The version currently being generated or reported on. anvil:generate-api
+     * The version currently being generated or reported on. anvil:forge:api
      * writes this at runtime from --api-version; otherwise it comes from config.
      */
     public static function configuredVersion(): string

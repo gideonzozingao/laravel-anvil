@@ -12,16 +12,16 @@ use Zuqongtech\LaravelAnvil\Support\OpenApiLocator;
  * Generates the API documentation for one or more API versions, then reports
  * where each version lives.
  *
- *   php artisan anvil:forge-apidocs                        # default version
- *   php artisan anvil:forge-apidocs --api-version=2        # just v2
- *   php artisan anvil:forge-apidocs --api-version=2 --force --ui
- *   php artisan anvil:forge-apidocs --all-versions --force  # refresh every version on disk
- *   php artisan anvil:forge-apidocs --check                 # report only, no writes
- *   php artisan anvil:forge-apidocs --check --strict         # CI gate: non-zero if a spec is missing
- *   php artisan anvil:forge-apidocs --json                  # implies --check
- *   php artisan anvil:forge-apidocs --open
+ *   php artisan anvil:forge:apidocs                        # default version
+ *   php artisan anvil:forge:apidocs --api-version=2        # just v2
+ *   php artisan anvil:forge:apidocs --api-version=2 --force --ui
+ *   php artisan anvil:forge:apidocs --all-versions --force  # refresh every version on disk
+ *   php artisan anvil:forge:apidocs --check                 # report only, no writes
+ *   php artisan anvil:forge:apidocs --check --strict         # CI gate: non-zero if a spec is missing
+ *   php artisan anvil:forge:apidocs --json                  # implies --check
+ *   php artisan anvil:forge:apidocs --open
  *
- * Generation itself is delegated to anvil:forge-api --spec-only, so there is
+ * Generation itself is delegated to anvil:forge:api --spec-only, so there is
  * exactly one implementation of the spec pipeline; this command owns version
  * targeting and reporting.
  */
@@ -50,11 +50,11 @@ class ForgeOpenApiDocs extends Command
      * The command this one delegates spec generation to.
      *
      * Careful with find-and-replace across the package: this value used to be
-     * a strict PREFIX of this command's own name ('anvil:generate-api' vs.
-     * 'anvil:generate-apidocs'), and a rename that touched one but not the
+     * a strict PREFIX of this command's own name ('anvil:forge:api' vs.
+     * 'anvil:forge:apidocs'), and a rename that touched one but not the
      * other silently broke delegation — resolveApiCommand() reported "the
-     * anvil:generate-api command is not registered" even though the spec
-     * generator was very much registered, just under 'anvil:forge-api'. Both
+     * anvil:forge:api command is not registered" even though the spec
+     * generator was very much registered, just under 'anvil:forge:api'. Both
      * command names now share the 'anvil:forge-' prefix instead, and
      * resolveApiCommand() still guards against this class of bug regardless
      * of what either name is renamed to next.
@@ -72,7 +72,7 @@ class ForgeOpenApiDocs extends Command
             return self::FAILURE;
         }
 
-        // Captured before delegating: anvil:forge-api overwrites
+        // Captured before delegating: anvil:forge:api overwrites
         // anvil.openapi.api_version at runtime, which would otherwise move the
         // "(default)" marker to whichever version was generated last.
         $default = OpenApiLocator::configuredVersion();

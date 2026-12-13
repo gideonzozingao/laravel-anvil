@@ -11,7 +11,7 @@ namespace Zuqongtech\LaravelAnvil\Frontend;
  * state on ControlResolver, and that is deliberate.
  *
  * LaravelAnvilServiceProvider::GENERATORS runs ViewGenerator and
- * LivewireComponentGenerator in the same pipeline, so one `anvil:forge-webapp
+ * LivewireComponentGenerator in the same pipeline, so one `anvil:forge:webapp
  * --web` run emits plain Blade forms AND Livewire components. A resolver
  * holding a binding attribute could only be correct for one of them, and a
  * container singleton would be pinned to whichever ran first — the same class

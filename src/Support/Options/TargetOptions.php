@@ -8,8 +8,8 @@ namespace Zuqongtech\LaravelAnvil\Support\Options;
  * WHAT to generate from: the connection, the schemas, the table selection, and
  * where the resulting models live.
  *
- * Every command shares these — anvil:generate, anvil:generate-api,
- * anvil:forge-webapp and anvil:forge-auth all take the same six values, and each
+ * Every command shares these — anvil:forge:app-scaffold, anvil:forge:api,
+ * anvil:forge:webapp and anvil:forge:auth all take the same six values, and each
  * currently re-implements the merge of --tables with --only and the coercion of
  * --schema into a list.
  */

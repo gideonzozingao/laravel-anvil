@@ -6,7 +6,7 @@ namespace Zuqongtech\LaravelAnvil\Support;
 
 /**
  * Groups scaffold results by artifact type and renders the summary block that
- * anvil:forge, anvil:forge-webapp and anvil:forge-auth all print.
+ * anvil:forge:app-scaffold, anvil:forge:webapp and anvil:forge:auth all print.
  *
  * The counting logic lived inline in each command's report method, which is why
  * they drifted: the web pipeline grouped by type and the auth scaffolder listed

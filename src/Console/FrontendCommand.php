@@ -15,7 +15,7 @@ use Zuqongtech\LaravelAnvil\Support\FrontendInstaller;
  * with a generation run. The recommended sequence on a fresh project is:
  *
  *     php artisan anvil:frontend --install --stack=livewire
- *     php artisan anvil:generate-web --stack=livewire
+ *     php artisan anvil:forge:webapp --stack=livewire
  *
  * `--check` is read-only and exits non-zero when something is missing, which
  * makes it usable as a CI guard.

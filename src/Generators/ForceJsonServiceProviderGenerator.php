@@ -357,7 +357,7 @@ final class ForceJsonServiceProviderGenerator implements Generator
     /**
      * The middleware stack, rendered as PHP array entries.
      *
-     * Read from anvil.api.middleware, which anvil:generate-api populates from
+     * Read from anvil.api.middleware, which anvil:forge:api populates from
      * --auth, --guard, --throttle and --middleware. The legacy anvil.api_middleware
      * key is honoured as a fallback for configs that predate that block.
      */

@@ -133,8 +133,8 @@ class InstallSwaggerUi extends Command
      * Wrapped: a spec-generation failure should not surface as an unrelated stack
      * trace from inside the asset installer.
      *
-     * Delegates to 'anvil:forge-api' — GenerateOpenApiCommand's registered
-     * signature name. This previously called 'anvil:generate-api', a name left
+     * Delegates to 'anvil:forge:api' — GenerateOpenApiCommand's registered
+     * signature name. This previously called 'anvil:forge:api', a name left
      * over from before that command was renamed; since it was never
      * registered under that name, has() always returned false, this method
      * always took the "not registered" branch, and --skip-generate was

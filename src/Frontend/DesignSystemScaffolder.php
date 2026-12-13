@@ -35,7 +35,7 @@ final class DesignSystemScaffolder
     private array $log = [];
 
     /** @var null|callable(string): void */
-    private $onOutput = null;
+    private $onOutput;
 
     public function __construct(
         private readonly StubLocator $stubs,

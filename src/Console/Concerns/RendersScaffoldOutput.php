@@ -11,7 +11,7 @@ use Zuqongtech\LaravelAnvil\Support\ScaffoldReport;
 /**
  * The house style for every Anvil scaffold command.
  *
- * anvil:forge-webapp and anvil:forge-auth were each rendering their own preamble,
+ * anvil:forge:webapp and anvil:forge:auth were each rendering their own preamble,
  * table, summary and tail, so the two looked like different tools: the web command
  * printed a connection line, a generation plan, a progress bar and a grouped
  * summary; the auth command printed a table, twenty-three flat lines and a wall of

@@ -33,13 +33,9 @@ final readonly class ColumnShape
         public string|int|float|bool|null $default = null,
         public ?string $comment = null,
     ) {
-        if ($name === '') {
-            throw new InvalidArgumentException('A column shape requires a non-empty name.');
-        }
+        throw_if($name === '', InvalidArgumentException::class, 'A column shape requires a non-empty name.');
 
-        if ($type === '') {
-            throw new InvalidArgumentException("Column [{$name}] requires a non-empty type.");
-        }
+        throw_if($type === '', InvalidArgumentException::class, "Column [{$name}] requires a non-empty type.");
     }
 
     /**

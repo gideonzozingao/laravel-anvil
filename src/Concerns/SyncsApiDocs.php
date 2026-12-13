@@ -17,7 +17,7 @@ use Zuqongtech\LaravelAnvil\DocsSync\SyncReport;
  *
  * The flag exists so the common case is one command:
  *
- *     php artisan anvil:generate --api --openapi --docs-sync
+ *     php artisan anvil:forge:app-scaffold --api --openapi --docs-sync
  *
  * which regenerates from the database, then folds hand edits that survived back
  * into the spec.

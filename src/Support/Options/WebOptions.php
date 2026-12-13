@@ -13,8 +13,8 @@ namespace Zuqongtech\LaravelAnvil\Support\Options;
  * config, and a summarise() that re-derives descriptions of them. The value
  * object collapses that to one: resolve once, pass the object, read properties.
  *
- * Validation lives here rather than in the command, so anvil:generate --web and
- * anvil:forge-webapp cannot disagree about what a valid stack or page size is.
+ * Validation lives here rather than in the command, so anvil:forge:app-scaffold --web and
+ * anvil:forge:webapp cannot disagree about what a valid stack or page size is.
  */
 final readonly class WebOptions extends OptionBag
 {

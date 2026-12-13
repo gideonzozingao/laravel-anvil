@@ -15,9 +15,9 @@ use Zuqongtech\LaravelAnvil\Support\OpenApiLocator;
 /**
  * Generates a typed TypeScript client for the versioned API.
  *
- *   php artisan anvil:generate-client
- *   php artisan anvil:generate-client --api-version=2 --output=resources/js/api
- *   php artisan anvil:generate-client --hooks         # React Query hooks too
+ *   php artisan anvil:forge:client
+ *   php artisan anvil:forge:client --api-version=2 --output=resources/js/api
+ *   php artisan anvil:forge:client --hooks         # React Query hooks too
  *
  * Output:
  *

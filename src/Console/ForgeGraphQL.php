@@ -15,10 +15,10 @@ use Zuqongtech\LaravelAnvil\Support\ModelMetadata;
 /**
  * Generates a Lighthouse GraphQL schema from the database.
  *
- *   php artisan anvil:generate-graphql
- *   php artisan anvil:generate-graphql --tables=vehicles --tables=users
- *   php artisan anvil:generate-graphql --guard=sanctum --policies
- *   php artisan anvil:generate-graphql --single-file --no-mutations
+ *   php artisan anvil:forge:graphql
+ *   php artisan anvil:forge:graphql --tables=vehicles --tables=users
+ *   php artisan anvil:forge:graphql --guard=sanctum --policies
+ *   php artisan anvil:forge:graphql --single-file --no-mutations
  *
  * Output:
  *

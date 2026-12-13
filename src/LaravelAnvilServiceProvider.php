@@ -71,7 +71,7 @@ class LaravelAnvilServiceProvider extends ServiceProvider
      * anvil:doctor reports schema shapes that break codegen before they do, and
      * anvil:diff reports drift between the database and what was last generated.
      *
-     * anvil:docs-sync is a third kind: it reports drift between the database-derived
+     * anvil:forge:docs-sync is a third kind: it reports drift between the database-derived
      * spec and the payload code a developer hand-edited afterwards, and can close it.
      *
      * @var list<class-string<Command>>
@@ -79,11 +79,11 @@ class LaravelAnvilServiceProvider extends ServiceProvider
     private const array COMMANDS = [
         // ── Generation ──────────────────────────────────────────────────────
         ForgeAppScaffold::class,   // anvil:forge:app-scaffold
-        ForgeOpenApi::class,       // anvil:forge-api
-        ForgeOpenApiDocs::class,   // anvil:forge-apidocs
-        ForgeWebApp::class,        // anvil:forge-webapp
-        ForgeAuth::class,          // anvil:forge-auth
-        ForgeClient::class,        // anvil:forge-client
+        ForgeOpenApi::class,       // anvil:forge:api
+        ForgeOpenApiDocs::class,   // anvil:forge:apidocs
+        ForgeWebApp::class,        // anvil:forge:webapp
+        ForgeAuth::class,          // anvil:forge:auth
+        ForgeClient::class,        // anvil:forge:client
 
         // anvil:forge-design-system writes the MD3 token stylesheets and the
         // Blade primitives every generated view composes. It is generation,
@@ -91,7 +91,7 @@ class LaravelAnvilServiceProvider extends ServiceProvider
         // than a flag on anvil:frontend — that command deliberately keeps
         // dependency installation out of generation runs.
         //
-        // ORDERING: must run BEFORE anvil:forge-webapp. Generated views
+        // ORDERING: must run BEFORE anvil:forge:webapp. Generated views
         // reference <x-field> and <x-button>; without them Blade throws at
         // render time, not generation time, so a run that skipped this step
         // still reports success. FrontendScaffold is the guard.
@@ -100,7 +100,7 @@ class LaravelAnvilServiceProvider extends ServiceProvider
         // ── Inspection ──────────────────────────────────────────────────────
         DiffCommand::class,        // anvil:diff
         DoctorCommand::class,      // anvil:doctor
-        DocsSyncCommand::class,    // anvil:docs-sync
+        DocsSyncCommand::class,    // anvil:forge:docs-sync
 
         // ── Installation helpers ────────────────────────────────────────────
         InstallSwaggerUi::class,   // anvil:install:swagger-ui
@@ -114,7 +114,7 @@ class LaravelAnvilServiceProvider extends ServiceProvider
         FrontendCommand::class,    // anvil:frontend
 
         PolishCommand::class,      // anvil:polish
-        ForgeGraphQL::class,       // anvil:forge-graphql
+        ForgeGraphQL::class,       // anvil:forge:graphql
     ];
 
     /**
@@ -156,7 +156,7 @@ class LaravelAnvilServiceProvider extends ServiceProvider
         // Requests and resources before the controller that imports them.
         // Nothing reads another generator's output — each only writes files — so
         // the ordering is for a readable run summary rather than correctness.
-        // All four gate on $options->api, and anvil:forge-api sets
+        // All four gate on $options->api, and anvil:forge:api sets
         // formRequests/resources to false, so the unversioned FormRequest and
         // Resource generators above never produce a competing second set.
         ApiFormRequestGenerator::class,     // Requests/Api/V{n}/{Model}/*Request
@@ -323,7 +323,7 @@ class LaravelAnvilServiceProvider extends ServiceProvider
          * It is built per invocation by SyncConfig::synchronizer($version), because
          * the spec directory it reads is fixed at construction. A singleton would be
          * pinned to whichever version was current when the container first resolved
-         * it, and `anvil:docs-sync --api-version=v2` would then silently reconcile
+         * it, and `anvil:forge:docs-sync --api-version=v2` would then silently reconcile
          * v1's spec — wrong output, exit code 0, no warning.
          *
          * Custom readers therefore go in config, alongside custom_generators above:
@@ -372,7 +372,7 @@ class LaravelAnvilServiceProvider extends ServiceProvider
          * falling back to the package. Stateless and filesystem-only, so a
          * singleton costs nothing and saves re-reading config per column.
          */
-        $this->app->singleton(StubLocator::class, static function (): StubLocator {
+        $this->app->singleton(static function (): StubLocator {
             $configured = config('anvil.web.frontend.stub_path');
 
             return StubLocator::make(

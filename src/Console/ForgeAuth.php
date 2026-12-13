@@ -29,7 +29,7 @@ use Zuqongtech\LaravelAnvil\Support\ScaffoldReport;
  * generated code imports must be installed. Generating code that cannot possibly
  * run is worse than refusing.
  *
- * Output follows the same shape as anvil:forge-webapp — pre-flight, configuration
+ * Output follows the same shape as anvil:forge:webapp — pre-flight, configuration
  * table, warnings, connection, generation plan, progress, grouped summary, tail,
  * next steps — via RendersScaffoldOutput. The two commands previously looked like
  * different tools, and the sequence is deliberate: warnings come after the table

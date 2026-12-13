@@ -21,7 +21,7 @@ use Zuqongtech\LaravelAnvil\Frontend\StubLocator;
  *
  *     php artisan anvil:frontend --install --stack=livewire
  *     php artisan anvil:forge-design-system
- *     php artisan anvil:forge-webapp --stack=livewire
+ *     php artisan anvil:forge:webapp --stack=livewire
  *     npm run build
  *
  * The middle step is not optional. Generated views compose <x-field> and

@@ -489,7 +489,7 @@ GRAPHQL;
     }
 
     /**
-     * @can maps straight onto the policies anvil:generate already produces.
+     * @can maps straight onto the policies anvil:forge:app-scaffold already produces.
      */
     private function canDirective(string $ability, ?string $findKey = null): string
     {

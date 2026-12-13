@@ -163,7 +163,7 @@ final readonly class GeneratorSet
     }
 
     /**
-     * What anvil:forge-webapp turns on.
+     * What anvil:forge:webapp turns on.
      *
      * Services and form requests are not optional here — the generated
      * controllers depend on both — which is a constraint the command currently
@@ -180,7 +180,7 @@ final readonly class GeneratorSet
         return self::of($names);
     }
 
-    /** What anvil:generate-api turns on. */
+    /** What anvil:forge:api turns on. */
     public static function apiScaffold(bool $withSpec = true, bool $withTests = true): self
     {
         $names = [self::API, self::SERVICES];

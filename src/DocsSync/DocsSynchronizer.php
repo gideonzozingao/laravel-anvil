@@ -23,7 +23,7 @@ use Zuqongtech\LaravelAnvil\DocsSync\Readers\ResourceShapeReader;
  *   - --check never writes anything at all
  *
  * What it deliberately does NOT do: rewrite `paths`. Endpoint structure comes from
- * routes and controllers, which `anvil:generate --openapi` already owns. Growing a
+ * routes and controllers, which `anvil:forge:app-scaffold --openapi` already owns. Growing a
  * second, subtly different path generator here would be a bug factory, so sync
  * reports missing components and tells you to regenerate instead.
  */

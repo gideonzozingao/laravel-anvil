@@ -16,11 +16,11 @@ use Zuqongtech\LaravelAnvil\Support\OpenApiLocator;
 /**
  * Generates the versioned JSON API scaffold and the OpenAPI 3.1 specification.
  *
- *   php artisan anvil:generate-api                             # scaffold + spec
- *   php artisan anvil:generate-api --no-spec                   # scaffold only
- *   php artisan anvil:generate-openapi --spec-only             # spec only
- *   php artisan anvil:generate-api --api-version=2 --case=camel --pagination=25
- *   php artisan anvil:generate-api --auth=passport --throttle=120,1 --ui
+ *   php artisan anvil:forge:api                             # scaffold + spec
+ *   php artisan anvil:forge:api --no-spec                   # scaffold only
+ *   php artisan anvil:forge:openapi --spec-only             # spec only
+ *   php artisan anvil:forge:api --api-version=2 --case=camel --pagination=25
+ *   php artisan anvil:forge:api --auth=passport --throttle=120,1 --ui
  *
  * Everything the version needs is produced under a version-scoped namespace:
  *
@@ -284,7 +284,7 @@ class ForgeOpenApi extends Command
 
     /**
      * The per-version shape settings, written only when the flag was actually
-     * supplied — otherwise a bare `anvil:generate-api --api-version=2` would
+     * supplied — otherwise a bare `anvil:forge:api --api-version=2` would
      * overwrite v2's configured profile with this command's flag defaults.
      *
      * @return array<string, mixed>
@@ -390,7 +390,7 @@ class ForgeOpenApi extends Command
             'resources' => false,
             'tests' => $scaffold && ! $this->option('no-tests'),
 
-            // ── Explicitly not this command's job: anvil:generate owns these ─
+            // ── Explicitly not this command's job: anvil:forge:app-scaffold owns these ─
             'all' => false,
             'models' => false,
             'controllers' => false,

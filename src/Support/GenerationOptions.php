@@ -46,7 +46,7 @@ use RuntimeException;
  *
  * produced an array carrying BOTH 'open_api' => true and 'openapi' => false.
  * fromArray() read 'open_api' and the override was silently discarded, which is
- * why `anvil:forge --all` still ran the OpenAPI generators it intended to
+ * why `anvil:forge:app-scaffold --all` still ran the OpenAPI generators it intended to
  * delegate. Use with() instead of hand-merging: it canonicalises the incoming
  * keys first, so the override lands on the key fromArray() actually reads.
  */
@@ -153,7 +153,7 @@ final class GenerationOptions implements \Stringable
         $apiVersion = max(1, (int) ltrim(strtolower((string) $rawVersion), 'v'));
 
         // hasOption() guards throughout: these flags are being removed from
-        // anvil:generate, and an undeclared option makes option() throw.
+        // anvil:forge:app-scaffold, and an undeclared option makes option() throw.
         $api = (bool) self::opt($command, 'api');
         $web = (bool) self::opt($command, 'web');
 
@@ -310,7 +310,7 @@ final class GenerationOptions implements \Stringable
     /**
      * A copy with every API and OpenAPI artifact switched off.
      *
-     * anvil:forge delegates that work to anvil:api, and expressing the intent as a
+     * anvil:forge:app-scaffold delegates that work to anvil:forge:api, and expressing the intent as a
      * named method removes the chance of the override missing its key — which is
      * exactly what happened when it was four hand-merged array entries.
      */

@@ -10,7 +10,7 @@ use Composer\InstalledVersions;
  * Read-only probe of the host application's frontend tooling.
  *
  * Deliberately side-effect free: it never installs, never writes, never shells
- * out. That keeps `anvil:generate-web` safe to run against an unknown project,
+ * out. That keeps `anvil:forge:webapp` safe to run against an unknown project,
  * and makes the detection independently testable.
  */
 final class FrontendDetector

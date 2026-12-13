@@ -16,7 +16,7 @@ use Zuqongtech\LaravelAnvil\Support\ReservedNames;
 use Zuqongtech\LaravelAnvil\Support\WebStack;
 
 /**
- * Shared generation pipeline used by anvil:forge, anvil:api and anvil:generate-web.
+ * Shared generation pipeline used by anvil:forge:app-scaffold, anvil:forge:api and anvil:forge:webapp.
  *
  * A consuming command is responsible only for (a) validating config and
  * (b) building a GenerationOptions instance, then calling runPipeline().
@@ -35,7 +35,7 @@ use Zuqongtech\LaravelAnvil\Support\WebStack;
  * controllers, form requests and Livewire components.
  *
  * Phase 1 runs only when the command owns the model phase (see
- * shouldGenerateModels()). anvil:api and anvil:generate-web do not: they load the
+ * shouldGenerateModels()). anvil:forge:api and anvil:forge:webapp do not: they load the
  * registry instead, so a web or API run never regenerates models.
  *
  * @mixin Command
@@ -157,13 +157,13 @@ trait RunsGenerationPipeline
     /**
      * Whether this command owns the model phase.
      *
-     * Only a command that declares --models does. anvil:api and anvil:generate-web
+     * Only a command that declares --models does. anvil:forge:api and anvil:forge:webapp
      * deliberately do not, so a web or API run reads the registry rather than
      * rewriting models underneath it — which was also silently reverting any hand
      * edits made to a generated model between runs.
      *
      * A bare invocation with no artifact flags still means "models", preserving
-     * the previous default behaviour of anvil:forge.
+     * the previous default behaviour of anvil:forge:app-scaffold.
      */
     protected function shouldGenerateModels(GenerationOptions $options): bool
     {
@@ -182,11 +182,11 @@ trait RunsGenerationPipeline
         }
 
         // A bare invocation — no dependent artifact requested — still means
-        // "models", preserving anvil:forge's previous default.
+        // "models", preserving anvil:forge:app-scaffold's previous default.
         //
         // This deliberately does NOT ask hasAnyArtifacts(): $models defaults to
         // true, so that method is true for every invocation and the fallback never
-        // fired. `php artisan anvil:forge` with no flags therefore took the load
+        // fired. `php artisan anvil:forge:app-scaffold` with no flags therefore took the load
         // path and generated nothing.
         return ! $this->needsOrchestrator($options);
     }

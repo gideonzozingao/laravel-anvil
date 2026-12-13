@@ -69,9 +69,7 @@ final readonly class StubLocator
         $path = $this->path($relative);
         $contents = file_get_contents($path);
 
-        if ($contents === false) {
-            throw new RuntimeException("Frontend stub [{$path}] could not be read.");
-        }
+        throw_if($contents === false, RuntimeException::class, "Frontend stub [{$path}] could not be read.");
 
         return $contents;
     }
@@ -80,13 +78,7 @@ final readonly class StubLocator
     {
         $relative = ltrim($relative, '/\\');
 
-        foreach ($this->roots as $root) {
-            if (is_file($root.DIRECTORY_SEPARATOR.$relative)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($this->roots, fn ($root): bool => is_file($root.DIRECTORY_SEPARATOR.$relative));
     }
 
     /**
