@@ -92,7 +92,13 @@
     "scripts": {
         "test": "vendor/bin/phpunit --colors=always",
         "test-coverage": "vendor/bin/phpunit --coverage-html coverage",
-        "lint": "vendor/bin/pint",
+        "lint": [
+        "vendor/bin/pint",
+        "@php -l src",
+        "@php bin/verify-file-placement.php",
+        "@php bin/verify-self-calls.php",
+        "@php bin/verify-command-names.php src --ignore='/^anvil:(keep:|v[0-9]+:|merge$)/'"
+        ],
         "lint-check": "vendor/bin/pint --test",
         "refactor": "vendor/bin/rector process",
         "refactor-dry": "vendor/bin/rector process --dry-run",
