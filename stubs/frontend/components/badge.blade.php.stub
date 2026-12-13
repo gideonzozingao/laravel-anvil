@@ -1,0 +1,15 @@
+{{-- <x-badge> — MD3 assist-chip proportions, non-interactive. --}}
+@props(['variant' => 'neutral'])
+
+<span {{ $attributes->class([
+    'inline-flex items-center rounded-xs px-2 py-0.5 text-label-small',
+
+    match ($variant) {
+        'neutral' => 'bg-surface-container-highest text-on-surface-variant',
+        'accent'  => 'bg-primary-container text-on-primary-container',
+        'success' => 'bg-success-container text-on-success-container',
+        'warning' => 'bg-warning-container text-on-warning-container',
+        'danger'  => 'bg-error-container text-on-error-container',
+        default   => 'bg-surface-container-highest text-on-surface-variant',
+    },
+]) }}>{{ $slot }}</span>

@@ -1,0 +1,59 @@
+{{--
+    <x-toggle> — MD3 switch, backed by a real checkbox input.
+
+    The checkbox is visually hidden rather than replaced, so keyboard focus,
+    form submission and screen-reader semantics are native.
+
+    MD3 switch geometry: 52x32 track, 16px handle unselected growing to 24px
+    selected. The handle size change is the spec's own affordance for state,
+    which is why it is not simply a translate.
+
+    Bind to a property defaulting to false, never null: a null bound to a
+    checkbox renders indeterminate, which users read as "off" but which
+    submits nothing.
+--}}
+@props([
+    'name',
+    'label' => null,
+    'hint' => null,
+])
+
+<div class="flex items-start gap-3">
+    <label class="relative inline-flex shrink-0 cursor-pointer items-center">
+        <input
+            type="checkbox"
+            id="{{ $name }}"
+            name="{{ $name }}"
+            value="1"
+            class="peer sr-only"
+            {{ $attributes }}
+        />
+
+        <span
+            aria-hidden="true"
+            class="h-8 w-[52px] rounded-full border-2 border-outline bg-surface-container-highest
+                   transition-colors duration-short-4 ease-standard
+                   peer-checked:border-primary peer-checked:bg-primary
+                   peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-secondary
+                   peer-disabled:opacity-38"
+        ></span>
+
+        <span
+            aria-hidden="true"
+            class="pointer-events-none absolute left-2 size-4 rounded-full bg-outline
+                   transition-all duration-short-4 ease-emphasized
+                   peer-checked:left-[26px] peer-checked:size-6 peer-checked:bg-on-primary
+                   peer-checked:-translate-x-1"
+        ></span>
+    </label>
+
+    @if ($label)
+        <div class="space-y-0.5 pt-1.5">
+            <label for="{{ $name }}" class="block cursor-pointer text-body-medium text-on-surface">{{ $label }}</label>
+
+            @if ($hint)
+                <p id="{{ $name }}-hint" class="text-body-small text-on-surface-variant">{{ $hint }}</p>
+            @endif
+        </div>
+    @endif
+</div>

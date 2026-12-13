@@ -1,0 +1,23 @@
+@props([
+    'name',
+    'rows' => 4,
+    'hint' => false,
+])
+
+@php
+    $invalid = $errors->has($name);
+
+    $describedBy = collect([
+        $invalid ? $name.'-error' : null,
+        $hint && ! $invalid ? $name.'-hint' : null,
+    ])->filter()->implode(' ');
+@endphp
+
+<textarea
+    id="{{ $name }}"
+    name="{{ $name }}"
+    rows="{{ $rows }}"
+    @if ($invalid) aria-invalid="true" @endif
+    @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif
+    {{ $attributes->class(['anvil-field-frame anvil-focusable px-4 py-4 resize-y']) }}
+>{{ $slot }}</textarea>

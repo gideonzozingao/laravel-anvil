@@ -1,0 +1,13 @@
+{{--
+    Options come from the column's enum type or CHECK constraint, resolved at
+    generation time. Regenerating after an ALTER TYPE picks up new members;
+    members added by hand here will be overwritten.
+--}}
+<x-field name="%FIELD_NAME%" label="%FIELD_LABEL%"%REQUIRED_ATTR%%HINT_ATTR%>
+    <x-select
+        name="%FIELD_NAME%"
+        :options="%OPTIONS_EXPRESSION%"
+        placeholder="%PLACEHOLDER%"
+        %BINDING%%REQUIRED_ATTR%
+    />
+</x-field>

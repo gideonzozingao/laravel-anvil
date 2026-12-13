@@ -1,0 +1,12 @@
+{{--
+    <x-label> — standalone label for controls not wrapped in <x-field>.
+--}}
+@props(['for' => null, 'required' => false])
+
+<label @if ($for) for="{{ $for }}" @endif {{ $attributes->class(['block text-body-medium text-on-surface']) }}>
+    {{ $slot }}
+    @if ($required)
+        <span class="text-error" aria-hidden="true">*</span>
+        <span class="sr-only">(required)</span>
+    @endif
+</label>

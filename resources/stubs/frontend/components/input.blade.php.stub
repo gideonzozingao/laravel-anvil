@@ -1,0 +1,29 @@
+{{--
+    <x-input> — single-line text control, MD3 outlined style.
+
+    Pair with <x-field>, which owns the label, hint and error. This component
+    owns only the control and its ARIA state.
+--}}
+@props([
+    'name',
+    'type' => 'text',
+    'hint' => false,
+])
+
+@php
+    $invalid = $errors->has($name);
+
+    $describedBy = collect([
+        $invalid ? $name.'-error' : null,
+        $hint && ! $invalid ? $name.'-hint' : null,
+    ])->filter()->implode(' ');
+@endphp
+
+<input
+    type="{{ $type }}"
+    id="{{ $name }}"
+    name="{{ $name }}"
+    @if ($invalid) aria-invalid="true" @endif
+    @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif
+    {{ $attributes->class(['anvil-field-frame anvil-focusable h-14 px-4']) }}
+/>

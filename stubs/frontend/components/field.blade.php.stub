@@ -1,0 +1,51 @@
+{{--
+    <x-field> — label, control, hint and error as one unit.
+
+    Every generated form field goes through this component. That is the
+    point: accessibility wiring lives in exactly one file, so fixing it once
+    fixes every generated screen.
+
+    ID convention — controls rely on it, do not change one side only:
+        label  for = {name}
+        hint   id  = {name}-hint
+        error  id  = {name}-error
+
+    Material Design 3: the supporting text below a field is body-small in
+    on-surface-variant, and is REPLACED by the error rather than joined by
+    it. Two lines of small text under one control is noise, and a screen
+    reader announces both.
+--}}
+@props([
+    'name',
+    'label' => null,
+    'hint' => null,
+    'error' => null,
+    'required' => false,
+])
+
+@php
+    $message = $error ?? $errors->first($name);
+    $hasError = filled($message);
+@endphp
+
+<div {{ $attributes->class(['space-y-1.5']) }}>
+    @if ($label)
+        <label for="{{ $name }}" class="block text-body-medium text-on-surface">
+            {{ $label }}
+            @if ($required)
+                <span class="text-error" aria-hidden="true">*</span>
+                <span class="sr-only">(required)</span>
+            @endif
+        </label>
+    @endif
+
+    {{ $slot }}
+
+    @if ($hint && ! $hasError)
+        <p id="{{ $name }}-hint" class="px-4 text-body-small text-on-surface-variant">{{ $hint }}</p>
+    @endif
+
+    @if ($hasError)
+        <p id="{{ $name }}-error" class="px-4 text-body-small text-error" role="alert">{{ $message }}</p>
+    @endif
+</div>

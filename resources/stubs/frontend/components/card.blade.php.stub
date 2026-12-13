@@ -1,0 +1,54 @@
+{{--
+    <x-card> — the three MD3 card variants.
+
+    elevated  surface-container-low + elevation 1
+    filled    surface-container-highest, no shadow
+    outlined  surface + 1px outline-variant
+
+    Elevation in MD3 is a (tonal surface + shadow) PAIR. The variants below
+    change both together; applying md-elevation-* to a plain `surface`
+    background gives a card that casts a shadow while sitting at the same
+    tonal depth as the page behind it, which reads as wrong without being
+    obviously wrong.
+--}}
+@props([
+    'variant' => 'outlined',
+    'title' => null,
+    'description' => null,
+    'padded' => true,
+])
+
+<section {{ $attributes->class([
+    'rounded-md',
+
+    match ($variant) {
+        'elevated' => 'bg-surface-container-low md-elevation-1',
+        'filled'   => 'bg-surface-container-highest',
+        'outlined' => 'border border-outline-variant bg-surface',
+        default    => 'border border-outline-variant bg-surface',
+    },
+]) }}>
+    @if ($title || isset($actions))
+        <header class="flex items-start justify-between gap-4 px-4 pt-4 pb-2">
+            <div class="space-y-1">
+                @if ($title)
+                    <h2 class="text-title-medium text-on-surface">{{ $title }}</h2>
+                @endif
+
+                @if ($description)
+                    <p class="text-body-medium text-on-surface-variant">{{ $description }}</p>
+                @endif
+            </div>
+
+            @isset ($actions)
+                <div class="flex shrink-0 items-center gap-2">{{ $actions }}</div>
+            @endisset
+        </header>
+    @endif
+
+    <div @class(['px-4 py-4' => $padded])>{{ $slot }}</div>
+
+    @isset ($footer)
+        <footer class="flex items-center justify-end gap-2 px-4 pb-4 pt-2">{{ $footer }}</footer>
+    @endisset
+</section>

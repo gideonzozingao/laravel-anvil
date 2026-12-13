@@ -1,0 +1,18 @@
+{{--
+    Foreign key -> %RELATED_TABLE%.%RELATED_COLUMN%
+
+    Options are passed in from the component rather than queried here: a query
+    in a Blade view runs once per render and once per Livewire round-trip,
+    which is how N+1s reach production.
+
+    Over roughly 50 rows, replace with a searchable control; a native select
+    stops being usable long before it stops being correct.
+--}}
+<x-field name="%FIELD_NAME%" label="%FIELD_LABEL%"%REQUIRED_ATTR%%HINT_ATTR%>
+    <x-select
+        name="%FIELD_NAME%"
+        :options="%OPTIONS_EXPRESSION%"
+        placeholder="%PLACEHOLDER%"
+        %BINDING%%REQUIRED_ATTR%
+    />
+</x-field>

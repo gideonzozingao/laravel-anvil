@@ -1,0 +1,50 @@
+{{--
+    <x-select> — native select in MD3 outlined dress.
+
+    Native rather than a JS menu on purpose: it is keyboard- and
+    screen-reader-correct for free, works without JavaScript, and is the right
+    control for the option counts database enums produce. Swap in a searchable
+    control for genuinely large sets (FK pickers over ~50 rows).
+
+    The caret is an inline SVG using currentColor via a CSS variable, so it
+    follows the on-surface role into dark mode. A hard-coded hex here is the
+    usual reason a themed select has an invisible arrow at night.
+--}}
+@props([
+    'name',
+    'options' => [],
+    'placeholder' => null,
+    'selected' => null,
+    'hint' => false,
+])
+
+@php
+    $invalid = $errors->has($name);
+
+    $describedBy = collect([
+        $invalid ? $name.'-error' : null,
+        $hint && ! $invalid ? $name.'-hint' : null,
+    ])->filter()->implode(' ');
+
+    $current = old($name, $selected);
+@endphp
+
+<select
+    id="{{ $name }}"
+    name="{{ $name }}"
+    @if ($invalid) aria-invalid="true" @endif
+    @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif
+    {{ $attributes->class([
+        'anvil-field-frame anvil-focusable anvil-select-caret h-14 px-4 pr-12 appearance-none',
+    ]) }}
+>
+    @if ($placeholder)
+        <option value="">{{ $placeholder }}</option>
+    @endif
+
+    @foreach ($options as $value => $label)
+        <option value="{{ $value }}" @selected((string) $current === (string) $value)>{{ $label }}</option>
+    @endforeach
+
+    {{ $slot }}
+</select>

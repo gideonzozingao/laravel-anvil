@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Zuqongtech\LaravelAnvil;
 
+use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Zuqongtech\LaravelAnvil\Console\DiffCommand;
@@ -12,6 +13,7 @@ use Zuqongtech\LaravelAnvil\Console\DoctorCommand;
 use Zuqongtech\LaravelAnvil\Console\ForgeAppScaffold;
 use Zuqongtech\LaravelAnvil\Console\ForgeAuth;
 use Zuqongtech\LaravelAnvil\Console\ForgeClient;
+use Zuqongtech\LaravelAnvil\Console\ForgeDesignSystem;
 use Zuqongtech\LaravelAnvil\Console\ForgeGraphQL;
 use Zuqongtech\LaravelAnvil\Console\ForgeOpenApi;
 use Zuqongtech\LaravelAnvil\Console\ForgeOpenApiDocs;
@@ -19,6 +21,10 @@ use Zuqongtech\LaravelAnvil\Console\ForgeWebApp;
 use Zuqongtech\LaravelAnvil\Console\FrontendCommand;
 use Zuqongtech\LaravelAnvil\Console\InstallSwaggerUi;
 use Zuqongtech\LaravelAnvil\Console\PolishCommand;
+use Zuqongtech\LaravelAnvil\Frontend\ControlResolver;
+use Zuqongtech\LaravelAnvil\Frontend\DesignSystemScaffolder;
+use Zuqongtech\LaravelAnvil\Frontend\FrontendScaffold;
+use Zuqongtech\LaravelAnvil\Frontend\StubLocator;
 use Zuqongtech\LaravelAnvil\Generators\ApiControllerGenerator;
 use Zuqongtech\LaravelAnvil\Generators\ApiFormRequestGenerator;
 use Zuqongtech\LaravelAnvil\Generators\ApiResourceGenerator;
@@ -72,24 +78,43 @@ class LaravelAnvilServiceProvider extends ServiceProvider
      */
     private const array COMMANDS = [
         // ── Generation ──────────────────────────────────────────────────────
-        ForgeAppScaffold::class,   // anvil:generate
-        ForgeOpenApi::class,       // anvil:generate-api  (alias anvil:generate-openapi)
-        ForgeOpenApiDocs::class,   // anvil:generate-apidocs
-        ForgeWebApp::class,           // anvil:generate-web
-        ForgeAuth::class,          // anvil:generate-auth
-        ForgeClient::class,        // anvil:generate-client
+        ForgeAppScaffold::class,   // anvil:forge:app-scaffold
+        ForgeOpenApi::class,       // anvil:forge-api
+        ForgeOpenApiDocs::class,   // anvil:forge-apidocs
+        ForgeWebApp::class,        // anvil:forge-webapp
+        ForgeAuth::class,          // anvil:forge-auth
+        ForgeClient::class,        // anvil:forge-client
+
+        // anvil:forge-design-system writes the MD3 token stylesheets and the
+        // Blade primitives every generated view composes. It is generation,
+        // not installation, which is why it is a command of its own rather
+        // than a flag on anvil:frontend — that command deliberately keeps
+        // dependency installation out of generation runs.
+        //
+        // ORDERING: must run BEFORE anvil:forge-webapp. Generated views
+        // reference <x-field> and <x-button>; without them Blade throws at
+        // render time, not generation time, so a run that skipped this step
+        // still reports success. FrontendScaffold is the guard.
+        ForgeDesignSystem::class,  // anvil:forge-design-system
 
         // ── Inspection ──────────────────────────────────────────────────────
-        DiffCommand::class,                  // anvil:diff
-        DoctorCommand::class,                // anvil:doctor
-        DocsSyncCommand::class,              // anvil:docs-sync
+        DiffCommand::class,        // anvil:diff
+        DoctorCommand::class,      // anvil:doctor
+        DocsSyncCommand::class,    // anvil:docs-sync
 
         // ── Installation helpers ────────────────────────────────────────────
-        InstallSwaggerUi::class,
+        InstallSwaggerUi::class,   // anvil:install:swagger-ui
 
-        PolishCommand::class,
-        ForgeGraphQL::class,
-        FrontendCommand::class,
+        // anvil:frontend detects and installs the frontend DEPENDENCIES the
+        // web scaffold expects — Livewire, Tailwind, the asset config. It
+        // writes no application source and generates no views, so it belongs
+        // with the installers, not the generation family.
+        //
+        // It does NOT scaffold the design system. See registerFrontend().
+        FrontendCommand::class,    // anvil:frontend
+
+        PolishCommand::class,      // anvil:polish
+        ForgeGraphQL::class,       // anvil:forge-graphql
     ];
 
     /**
@@ -131,7 +156,7 @@ class LaravelAnvilServiceProvider extends ServiceProvider
         // Requests and resources before the controller that imports them.
         // Nothing reads another generator's output — each only writes files — so
         // the ordering is for a readable run summary rather than correctness.
-        // All four gate on $options->api, and anvil:generate-api sets
+        // All four gate on $options->api, and anvil:forge-api sets
         // formRequests/resources to false, so the unversioned FormRequest and
         // Resource generators above never produce a competing second set.
         ApiFormRequestGenerator::class,     // Requests/Api/V{n}/{Model}/*Request
@@ -145,6 +170,12 @@ class LaravelAnvilServiceProvider extends ServiceProvider
         OpenApiRootGenerator::class,        // --openapi
 
         // Web scaffold (--web)
+        //
+        // ViewGenerator and LivewireComponentGenerator both emit form controls
+        // through ControlResolver, with DIFFERENT binding attributes — plain
+        // Blade takes value="", Livewire takes wire:model="". Because they run
+        // in the same pipeline, the binding mode is a parameter of each
+        // resolve() call rather than resolver state. See Frontend\BindingMode.
         WebControllerGenerator::class,
         WebRouteGenerator::class,
         ViewGenerator::class,
@@ -170,11 +201,20 @@ class LaravelAnvilServiceProvider extends ServiceProvider
          * This is why every anvil.openapi.sync.* key has a code-side default in
          * SyncConfig: an install whose published config predates docs-sync has no
          * 'sync' key at all, and the shallow merge will not supply one.
+         *
+         * The design-system keys live under the EXISTING anvil.web.frontend
+         * subtree, alongside tailwind_version, which FrontendCommand already
+         * reads. That is the worst case for the shallow merge: any published
+         * config carrying a 'web' key replaces the whole subtree, so these
+         * keys will NOT be supplied to an existing install. ControlResolver
+         * therefore carries a code-side default for every key it reads,
+         * exactly as SyncConfig does for anvil.openapi.sync.*.
          */
         $this->mergeConfigFrom(__DIR__.'/../config/anvil.php', 'anvil');
         $this->mergeConfigFrom(__DIR__.'/../config/anvil.php', 'laravel-anvil');
 
         $this->registerGenerators();
+        $this->registerFrontend();
     }
 
     public function boot(): void
@@ -197,7 +237,8 @@ class LaravelAnvilServiceProvider extends ServiceProvider
         // serving the stale value until its TTL expired. Console commands are the
         // one context where invalidation matters least.
         if (config('anvil.cache.enabled', true)) {
-            $this->app->make(CacheInvalidationListener::class)->subscribe($this->app['events']);
+            $this->app->make(CacheInvalidationListener::class)
+                ->subscribe($this->app['events']);
         }
 
         if (! $this->app->runningInConsole()) {
@@ -219,6 +260,16 @@ class LaravelAnvilServiceProvider extends ServiceProvider
                 __DIR__.'/../stubs' => base_path('stubs/anvil'),
             ], $tag);
         }
+
+        // Frontend stubs on their own tag as well as within anvil-stubs above.
+        // Overriding one component stub is a far more common need than
+        // overriding the whole stub tree, and publishing the whole tree to get
+        // at one Blade primitive means inheriting every future stub change by
+        // hand. StubLocator prefers whatever lands here over the package copy,
+        // so no config change is needed after publishing.
+        $this->publishes([
+            __DIR__.'/../stubs/frontend' => base_path('stubs/anvil/frontend'),
+        ], 'anvil-frontend-stubs');
 
         // Lets a consumer run `php artisan vendor:publish --tag=anvil-views` to
         // get an editable copy under resources/views/vendor/anvil/docs/…
@@ -282,6 +333,80 @@ class LaravelAnvilServiceProvider extends ServiceProvider
          * SyncConfig resolves them through the container, so they may take
          * constructor dependencies, and it keeps pace with the DocsSynchronizer
          * constructor so no call site has to repeat its arguments.
+         */
+    }
+
+    /**
+     * Frontend design-system bindings.
+     *
+     * Three collaborators, each a singleton for a reason worth stating.
+     */
+    protected function registerFrontend(): void
+    {
+        /*
+         * ControlResolver — single authority for the column-type -> control
+         * decision, in the same sense as ApiVersionProfile or KeyCase.
+         * Duplicating its branching in a generator is a defect: the
+         * decimal-as-string and boolean-defaults-false rules live here and
+         * nowhere else.
+         *
+         * SAFE as a singleton, unlike DocsSynchronizer, precisely because it
+         * holds no binding attribute. ViewGenerator and
+         * LivewireComponentGenerator run in the same pipeline and need
+         * value="" and wire:model="" respectively; each passes its
+         * Frontend\BindingMode to resolve(). Had the mode been constructor
+         * state, the first generator to resolve the container would have
+         * fixed it for the second — a silent wrong-output bug with exit
+         * code 0, which is the failure shape this codebase has already been
+         * bitten by twice.
+         */
+        $this->app->singleton(
+            ControlResolver::class,
+            static fn (): ControlResolver => ControlResolver::fromArray(
+                (array) config('anvil.web.frontend', [])
+            ),
+        );
+
+        /*
+         * StubLocator — resolves a stub path through consumer overrides before
+         * falling back to the package. Stateless and filesystem-only, so a
+         * singleton costs nothing and saves re-reading config per column.
+         */
+        $this->app->singleton(StubLocator::class, static function (): StubLocator {
+            $configured = config('anvil.web.frontend.stub_path');
+
+            return StubLocator::make(
+                is_string($configured) && $configured !== '' ? $configured : null,
+                base_path('stubs/anvil/frontend'),
+                __DIR__.'/../stubs/frontend',
+            );
+        });
+
+        /*
+         * FrontendScaffold — the ordering guard.
+         *
+         * ViewGenerator and LivewireComponentGenerator should call missing()
+         * before writing and report through GenerationReport; DoctorCommand
+         * should call it as a standing check. Without it, a --web run that
+         * skipped anvil:frontend writes views referencing components that do
+         * not exist, Blade throws at RENDER time rather than generation time,
+         * and the run reports success. That is the one failure mode in this
+         * subsystem that reaches production rather than the developer.
+         */
+        $this->app->singleton(
+            FrontendScaffold::class,
+            static fn (): FrontendScaffold => FrontendScaffold::make(resource_path()),
+        );
+
+        /*
+         * DesignSystemScaffolder is deliberately NOT bound.
+         *
+         * Its force and dry-run flags are fixed at construction, so a
+         * singleton would carry whichever flags the first caller passed —
+         * the same shape as the DocsSynchronizer-pinned-to-v1 bug. It is
+         * cheap to build and takes only StubLocator from the container, so
+         * ForgeDesignSystem constructs it per invocation with the flags for
+         * that run.
          */
     }
 

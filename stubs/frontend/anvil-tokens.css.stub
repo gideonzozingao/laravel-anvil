@@ -1,0 +1,773 @@
+/*
+|--------------------------------------------------------------------------
+| %APP_NAME% — design tokens (Material Design 3)
+|--------------------------------------------------------------------------
+|
+| Three tiers, which is what makes MD3 a system rather than a palette:
+|
+|   Reference  --md-ref-{palette}-{tone}
+|              Six tonal palettes, each thirteen-plus tones of a single
+|              hue. Fixed values. Nothing outside this file reads them.
+|
+|   System     --color-{role}
+|              The roles a component asks for: primary, on-primary,
+|              primary-container, surface-container-high, outline. Each
+|              points at a reference tone. This is the layer a theme
+|              remaps, and the only layer components may name.
+|
+|   Component  the Blade primitives in ../components
+|              Compose system roles. Never a reference tone.
+|
+| The pairing rule is the whole point of the role names: every `x` role
+| has an `on-x` role guaranteed to meet 4.5:1 against it. Put `text-on-
+| primary` on `bg-primary` and contrast is correct in both themes with no
+| further thought. Mixing across pairs (`text-on-surface` on `bg-primary`)
+| is how MD3 schemes break.
+|
+| Tones are CIELAB L*, expressed here in OKLCH so a ramp stays perceptually
+| even and the browser interpolates it correctly.
+|
+| REBRANDING: change the hue and chroma curve of --md-ref-primary-* only.
+| Every role, both themes, every state layer and every elevation surface
+| follows, because they are all derived. Do not edit the system tier to
+| rebrand — that unpicks the pairing guarantee.
+|
+| TAILWIND: utility class names are matched as literal text by the
+| scanner. `bg-primary-container` works. `bg-{{ $role }}` does not — the
+| class will not exist in the built CSS. Vary a token's *value*, never the
+| class name.
+|
+*/
+
+@theme {
+    /* ===============================================================
+     | REFERENCE — tonal palettes
+     =============================================================== */
+
+    /* Primary — %ACCENT_NAME%. The brand hue, and the source colour for
+     | the whole scheme: change its hue and chroma curve and every role,
+     | both schemes, every state layer and every elevation surface
+     | follows, because they are all derived from it. */
+    --md-ref-primary-0:                oklch(0.00% 0.000 250);
+    --md-ref-primary-4:                oklch(16.42% 0.045 250);
+    --md-ref-primary-6:                oklch(18.80% 0.055 250);
+    --md-ref-primary-10:               oklch(22.41% 0.090 250);
+    --md-ref-primary-12:               oklch(24.14% 0.098 250);
+    --md-ref-primary-17:               oklch(28.45% 0.118 250);
+    --md-ref-primary-20:               oklch(31.03% 0.130 250);
+    --md-ref-primary-22:               oklch(32.76% 0.136 250);
+    --md-ref-primary-24:               oklch(34.48% 0.142 250);
+    --md-ref-primary-30:               oklch(39.66% 0.155 250);
+    --md-ref-primary-40:               oklch(48.28% 0.170 250);
+    --md-ref-primary-50:               oklch(56.90% 0.175 250);
+    --md-ref-primary-60:               oklch(65.52% 0.160 250);
+    --md-ref-primary-70:               oklch(74.14% 0.130 250);
+    --md-ref-primary-80:               oklch(82.76% 0.100 250);
+    --md-ref-primary-87:               oklch(88.79% 0.070 250);
+    --md-ref-primary-90:               oklch(91.38% 0.055 250);
+    --md-ref-primary-92:               oklch(93.10% 0.045 250);
+    --md-ref-primary-94:               oklch(94.83% 0.036 250);
+    --md-ref-primary-95:               oklch(95.69% 0.030 250);
+    --md-ref-primary-96:               oklch(96.55% 0.024 250);
+    --md-ref-primary-98:               oklch(98.28% 0.012 250);
+    --md-ref-primary-99:               oklch(99.14% 0.006 250);
+    --md-ref-primary-100:              oklch(100.00% 0.000 250);
+
+    /* Secondary — desaturated primary, for quieter emphasis. */
+    --md-ref-secondary-0:              oklch(0.00% 0.000 250);
+    --md-ref-secondary-4:              oklch(16.42% 0.018 250);
+    --md-ref-secondary-6:              oklch(18.80% 0.020 250);
+    --md-ref-secondary-10:             oklch(22.41% 0.030 250);
+    --md-ref-secondary-12:             oklch(24.14% 0.032 250);
+    --md-ref-secondary-17:             oklch(28.45% 0.038 250);
+    --md-ref-secondary-20:             oklch(31.03% 0.040 250);
+    --md-ref-secondary-22:             oklch(32.76% 0.041 250);
+    --md-ref-secondary-24:             oklch(34.48% 0.042 250);
+    --md-ref-secondary-30:             oklch(39.66% 0.045 250);
+    --md-ref-secondary-40:             oklch(48.28% 0.048 250);
+    --md-ref-secondary-50:             oklch(56.90% 0.048 250);
+    --md-ref-secondary-60:             oklch(65.52% 0.045 250);
+    --md-ref-secondary-70:             oklch(74.14% 0.038 250);
+    --md-ref-secondary-80:             oklch(82.76% 0.030 250);
+    --md-ref-secondary-87:             oklch(88.79% 0.022 250);
+    --md-ref-secondary-90:             oklch(91.38% 0.018 250);
+    --md-ref-secondary-92:             oklch(93.10% 0.015 250);
+    --md-ref-secondary-94:             oklch(94.83% 0.012 250);
+    --md-ref-secondary-95:             oklch(95.69% 0.011 250);
+    --md-ref-secondary-96:             oklch(96.55% 0.009 250);
+    --md-ref-secondary-98:             oklch(98.28% 0.005 250);
+    --md-ref-secondary-99:             oklch(99.14% 0.003 250);
+    --md-ref-secondary-100:            oklch(100.00% 0.000 250);
+
+    /* Tertiary — hue-shifted from primary, for contrasting accents. */
+    --md-ref-tertiary-0:               oklch(0.00% 0.000 318);
+    --md-ref-tertiary-4:               oklch(16.42% 0.025 318);
+    --md-ref-tertiary-6:               oklch(18.80% 0.030 318);
+    --md-ref-tertiary-10:              oklch(22.41% 0.048 318);
+    --md-ref-tertiary-12:              oklch(24.14% 0.052 318);
+    --md-ref-tertiary-17:              oklch(28.45% 0.062 318);
+    --md-ref-tertiary-20:              oklch(31.03% 0.068 318);
+    --md-ref-tertiary-22:              oklch(32.76% 0.071 318);
+    --md-ref-tertiary-24:              oklch(34.48% 0.074 318);
+    --md-ref-tertiary-30:              oklch(39.66% 0.082 318);
+    --md-ref-tertiary-40:              oklch(48.28% 0.090 318);
+    --md-ref-tertiary-50:              oklch(56.90% 0.092 318);
+    --md-ref-tertiary-60:              oklch(65.52% 0.085 318);
+    --md-ref-tertiary-70:              oklch(74.14% 0.070 318);
+    --md-ref-tertiary-80:              oklch(82.76% 0.055 318);
+    --md-ref-tertiary-87:              oklch(88.79% 0.038 318);
+    --md-ref-tertiary-90:              oklch(91.38% 0.030 318);
+    --md-ref-tertiary-92:              oklch(93.10% 0.025 318);
+    --md-ref-tertiary-94:              oklch(94.83% 0.020 318);
+    --md-ref-tertiary-95:              oklch(95.69% 0.018 318);
+    --md-ref-tertiary-96:              oklch(96.55% 0.014 318);
+    --md-ref-tertiary-98:              oklch(98.28% 0.007 318);
+    --md-ref-tertiary-99:              oklch(99.14% 0.004 318);
+    --md-ref-tertiary-100:             oklch(100.00% 0.000 318);
+
+    /* Neutral — surfaces and text. */
+    --md-ref-neutral-0:                oklch(0.00% 0.000 250);
+    --md-ref-neutral-4:                oklch(16.42% 0.006 250);
+    --md-ref-neutral-6:                oklch(18.80% 0.006 250);
+    --md-ref-neutral-10:               oklch(22.41% 0.006 250);
+    --md-ref-neutral-12:               oklch(24.14% 0.006 250);
+    --md-ref-neutral-17:               oklch(28.45% 0.006 250);
+    --md-ref-neutral-20:               oklch(31.03% 0.006 250);
+    --md-ref-neutral-22:               oklch(32.76% 0.006 250);
+    --md-ref-neutral-24:               oklch(34.48% 0.006 250);
+    --md-ref-neutral-30:               oklch(39.66% 0.006 250);
+    --md-ref-neutral-40:               oklch(48.28% 0.006 250);
+    --md-ref-neutral-50:               oklch(56.90% 0.006 250);
+    --md-ref-neutral-60:               oklch(65.52% 0.006 250);
+    --md-ref-neutral-70:               oklch(74.14% 0.006 250);
+    --md-ref-neutral-80:               oklch(82.76% 0.006 250);
+    --md-ref-neutral-87:               oklch(88.79% 0.006 250);
+    --md-ref-neutral-90:               oklch(91.38% 0.004 250);
+    --md-ref-neutral-92:               oklch(93.10% 0.004 250);
+    --md-ref-neutral-94:               oklch(94.83% 0.004 250);
+    --md-ref-neutral-95:               oklch(95.69% 0.004 250);
+    --md-ref-neutral-96:               oklch(96.55% 0.004 250);
+    --md-ref-neutral-98:               oklch(98.28% 0.004 250);
+    --md-ref-neutral-99:               oklch(99.14% 0.004 250);
+    --md-ref-neutral-100:              oklch(100.00% 0.000 250);
+
+    /* Neutral variant — outlines and lower-emphasis surfaces. */
+    --md-ref-neutral-variant-0:        oklch(0.00% 0.000 250);
+    --md-ref-neutral-variant-4:        oklch(16.42% 0.016 250);
+    --md-ref-neutral-variant-6:        oklch(18.80% 0.016 250);
+    --md-ref-neutral-variant-10:       oklch(22.41% 0.016 250);
+    --md-ref-neutral-variant-12:       oklch(24.14% 0.016 250);
+    --md-ref-neutral-variant-17:       oklch(28.45% 0.016 250);
+    --md-ref-neutral-variant-20:       oklch(31.03% 0.016 250);
+    --md-ref-neutral-variant-22:       oklch(32.76% 0.016 250);
+    --md-ref-neutral-variant-24:       oklch(34.48% 0.016 250);
+    --md-ref-neutral-variant-30:       oklch(39.66% 0.016 250);
+    --md-ref-neutral-variant-40:       oklch(48.28% 0.016 250);
+    --md-ref-neutral-variant-50:       oklch(56.90% 0.016 250);
+    --md-ref-neutral-variant-60:       oklch(65.52% 0.016 250);
+    --md-ref-neutral-variant-70:       oklch(74.14% 0.016 250);
+    --md-ref-neutral-variant-80:       oklch(82.76% 0.016 250);
+    --md-ref-neutral-variant-87:       oklch(88.79% 0.016 250);
+    --md-ref-neutral-variant-90:       oklch(91.38% 0.010 250);
+    --md-ref-neutral-variant-92:       oklch(93.10% 0.010 250);
+    --md-ref-neutral-variant-94:       oklch(94.83% 0.010 250);
+    --md-ref-neutral-variant-95:       oklch(95.69% 0.010 250);
+    --md-ref-neutral-variant-96:       oklch(96.55% 0.010 250);
+    --md-ref-neutral-variant-98:       oklch(98.28% 0.010 250);
+    --md-ref-neutral-variant-99:       oklch(99.14% 0.010 250);
+    --md-ref-neutral-variant-100:      oklch(100.00% 0.000 250);
+
+    /* Error — fixed hue; never follows the brand. */
+    --md-ref-error-0:                  oklch(0.00% 0.000 27);
+    --md-ref-error-4:                  oklch(16.42% 0.055 27);
+    --md-ref-error-6:                  oklch(18.80% 0.065 27);
+    --md-ref-error-10:                 oklch(22.41% 0.105 27);
+    --md-ref-error-12:                 oklch(24.14% 0.112 27);
+    --md-ref-error-17:                 oklch(28.45% 0.135 27);
+    --md-ref-error-20:                 oklch(31.03% 0.148 27);
+    --md-ref-error-22:                 oklch(32.76% 0.155 27);
+    --md-ref-error-24:                 oklch(34.48% 0.162 27);
+    --md-ref-error-30:                 oklch(39.66% 0.178 27);
+    --md-ref-error-40:                 oklch(48.28% 0.195 27);
+    --md-ref-error-50:                 oklch(56.90% 0.205 27);
+    --md-ref-error-60:                 oklch(65.52% 0.190 27);
+    --md-ref-error-70:                 oklch(74.14% 0.158 27);
+    --md-ref-error-80:                 oklch(82.76% 0.120 27);
+    --md-ref-error-87:                 oklch(88.79% 0.085 27);
+    --md-ref-error-90:                 oklch(91.38% 0.065 27);
+    --md-ref-error-92:                 oklch(93.10% 0.054 27);
+    --md-ref-error-94:                 oklch(94.83% 0.043 27);
+    --md-ref-error-95:                 oklch(95.69% 0.036 27);
+    --md-ref-error-96:                 oklch(96.55% 0.029 27);
+    --md-ref-error-98:                 oklch(98.28% 0.014 27);
+    --md-ref-error-99:                 oklch(99.14% 0.007 27);
+    --md-ref-error-100:                oklch(100.00% 0.000 27);
+
+    /* ===============================================================
+     | SYSTEM — colour roles
+     |
+     | Each role is declared once, with its light and dark tone side by
+     | side via light-dark(). The browser picks by the root's
+     | color-scheme, so there is no second copy of the scheme to keep in
+     | sync and no `dark:` variant on any component.
+     |
+     | The tone pairs are the MD3 defaults, and they are deliberately
+     | asymmetrical: an accent moves 40 -> 80 while its container moves
+     | 90 -> 30. A dark scheme needs a lighter accent on a darker
+     | container to hold the same contrast; darkening everything
+     | uniformly does not work and is the usual reason a hand-rolled
+     | dark mode fails WCAG on exactly the buttons that matter.
+     =============================================================== */
+
+    /* Accent roles */
+    --color-primary:                    light-dark(var(--md-ref-primary-40),  var(--md-ref-primary-80));
+    --color-on-primary:                 light-dark(var(--md-ref-primary-100), var(--md-ref-primary-20));
+    --color-primary-container:          light-dark(var(--md-ref-primary-90),  var(--md-ref-primary-30));
+    --color-on-primary-container:       light-dark(var(--md-ref-primary-10),  var(--md-ref-primary-90));
+
+    --color-secondary:                  light-dark(var(--md-ref-secondary-40),  var(--md-ref-secondary-80));
+    --color-on-secondary:               light-dark(var(--md-ref-secondary-100), var(--md-ref-secondary-20));
+    --color-secondary-container:        light-dark(var(--md-ref-secondary-90),  var(--md-ref-secondary-30));
+    --color-on-secondary-container:     light-dark(var(--md-ref-secondary-10),  var(--md-ref-secondary-90));
+
+    --color-tertiary:                   light-dark(var(--md-ref-tertiary-40),  var(--md-ref-tertiary-80));
+    --color-on-tertiary:                light-dark(var(--md-ref-tertiary-100), var(--md-ref-tertiary-20));
+    --color-tertiary-container:         light-dark(var(--md-ref-tertiary-90),  var(--md-ref-tertiary-30));
+    --color-on-tertiary-container:      light-dark(var(--md-ref-tertiary-10),  var(--md-ref-tertiary-90));
+
+    --color-error:                      light-dark(var(--md-ref-error-40),  var(--md-ref-error-80));
+    --color-on-error:                   light-dark(var(--md-ref-error-100), var(--md-ref-error-20));
+    --color-error-container:            light-dark(var(--md-ref-error-90),  var(--md-ref-error-30));
+    --color-on-error-container:         light-dark(var(--md-ref-error-10),  var(--md-ref-error-90));
+
+    /* Surface roles.
+     | MD3 replaced opacity-based elevation overlays with five discrete
+     | container tones: a raised surface is a *different colour*, not the
+     | same colour under a translucent white film. That is why a card on
+     | a card still reads as two layers in dark mode, where an overlay
+     | approach collapses into one. */
+    --color-surface:                    light-dark(var(--md-ref-neutral-98), var(--md-ref-neutral-6));
+    --color-on-surface:                 light-dark(var(--md-ref-neutral-10), var(--md-ref-neutral-90));
+    --color-surface-variant:            light-dark(var(--md-ref-neutral-variant-90), var(--md-ref-neutral-variant-30));
+    --color-on-surface-variant:         light-dark(var(--md-ref-neutral-variant-30), var(--md-ref-neutral-variant-80));
+
+    --color-surface-dim:                light-dark(var(--md-ref-neutral-87),  var(--md-ref-neutral-6));
+    --color-surface-bright:             light-dark(var(--md-ref-neutral-98),  var(--md-ref-neutral-24));
+    --color-surface-container-lowest:   light-dark(var(--md-ref-neutral-100), var(--md-ref-neutral-4));
+    --color-surface-container-low:      light-dark(var(--md-ref-neutral-96),  var(--md-ref-neutral-10));
+    --color-surface-container:          light-dark(var(--md-ref-neutral-94),  var(--md-ref-neutral-12));
+    --color-surface-container-high:     light-dark(var(--md-ref-neutral-92),  var(--md-ref-neutral-17));
+    --color-surface-container-highest:  light-dark(var(--md-ref-neutral-90),  var(--md-ref-neutral-22));
+
+    --color-inverse-surface:            light-dark(var(--md-ref-neutral-20), var(--md-ref-neutral-90));
+    --color-inverse-on-surface:         light-dark(var(--md-ref-neutral-95), var(--md-ref-neutral-20));
+    --color-inverse-primary:            light-dark(var(--md-ref-primary-80), var(--md-ref-primary-40));
+
+    --color-outline:                    light-dark(var(--md-ref-neutral-variant-50), var(--md-ref-neutral-variant-60));
+    --color-outline-variant:            light-dark(var(--md-ref-neutral-variant-80), var(--md-ref-neutral-variant-30));
+
+    --color-scrim:                      var(--md-ref-neutral-0);
+    --color-shadow:                     var(--md-ref-neutral-0);
+
+    /* ===============================================================
+     | SYSTEM — state layers
+     |
+     | MD3 expresses interaction as a translucent layer of the *content*
+     | colour over the container, not as a second background colour. One
+     | set of opacities covers every component, which is why a hovered
+     | filled button and a hovered text button feel like the same
+     | gesture at different weights.
+     =============================================================== */
+    --md-state-hover:    0.08;
+    --md-state-focus:    0.10;
+    --md-state-pressed:  0.10;
+    --md-state-dragged:  0.16;
+    --md-state-disabled-content: 0.38;
+    --md-state-disabled-container: 0.12;
+
+    /* ===============================================================
+     | SYSTEM — shape scale
+     |
+     | Seven steps, each with a job. MD3 reads shape as a signal: a
+     | fully-rounded shape is an action, a 12px shape is a container, a
+     | 28px shape is a surface that floats above the page.
+     =============================================================== */
+    --radius-none:  0px;
+    --radius-xs:    0.25rem;   /* 4px  — chips, small badges */
+    --radius-sm:    0.5rem;    /* 8px  — text fields, menus */
+    --radius-md:    0.75rem;   /* 12px — cards, list containers */
+    --radius-lg:    1rem;      /* 16px — large cards */
+    --radius-xl:    1.75rem;   /* 28px — dialogs, bottom sheets */
+    --radius-full:  9999px;    /* buttons, FABs, switches */
+
+    /* ===============================================================
+     | SYSTEM — elevation
+     |
+     | Six levels. In MD3 a level is a (tonal surface + shadow) pair;
+     | the shadow alone is not elevation. Use `md-elevation-2` with
+     | `bg-surface-container-high`, not with `bg-surface`.
+     =============================================================== */
+    --shadow-elevation-0: none;
+    --shadow-elevation-1: 0 1px 2px 0 color-mix(in srgb, var(--color-shadow) 30%, transparent),
+                          0 1px 3px 1px color-mix(in srgb, var(--color-shadow) 15%, transparent);
+    --shadow-elevation-2: 0 1px 2px 0 color-mix(in srgb, var(--color-shadow) 30%, transparent),
+                          0 2px 6px 2px color-mix(in srgb, var(--color-shadow) 15%, transparent);
+    --shadow-elevation-3: 0 1px 3px 0 color-mix(in srgb, var(--color-shadow) 30%, transparent),
+                          0 4px 8px 3px color-mix(in srgb, var(--color-shadow) 15%, transparent);
+    --shadow-elevation-4: 0 2px 3px 0 color-mix(in srgb, var(--color-shadow) 30%, transparent),
+                          0 6px 10px 4px color-mix(in srgb, var(--color-shadow) 15%, transparent);
+    --shadow-elevation-5: 0 4px 4px 0 color-mix(in srgb, var(--color-shadow) 30%, transparent),
+                          0 8px 12px 6px color-mix(in srgb, var(--color-shadow) 15%, transparent);
+
+    /* ===============================================================
+     | SYSTEM — typography
+     |
+     | The full fifteen-role MD3 scale. Roles, not sizes: `title-medium`
+     | stays the right choice for a card heading even if its size
+     | changes. Letter-spacing is part of each role — MD3 tightens
+     | display sizes and opens up the small label sizes, and dropping
+     | that is the commonest way an MD3 implementation stops looking
+     | like one.
+     |
+     | Roboto Flex is the MD3 reference face. The fallback stack is
+     | system-first so a generated app renders correctly before any
+     | webfont loads, and keeps working if none is installed.
+     =============================================================== */
+    --font-sans: "Roboto Flex", Roboto, ui-sans-serif, system-ui, -apple-system,
+                 "Segoe UI", "Noto Sans", Arial, sans-serif;
+    --font-brand: var(--font-sans);
+    --font-plain: var(--font-sans);
+    --font-mono: "Roboto Mono", ui-monospace, "SF Mono", "Cascadia Mono",
+                 Menlo, Consolas, monospace;
+
+    --text-display-large: 3.5625rem;
+    --text-display-large--line-height: 4rem;
+    --text-display-large--letter-spacing: -0.015625rem;
+    --text-display-large--font-weight: 400;
+
+    --text-display-medium: 2.8125rem;
+    --text-display-medium--line-height: 3.25rem;
+    --text-display-medium--letter-spacing: 0rem;
+    --text-display-medium--font-weight: 400;
+
+    --text-display-small: 2.25rem;
+    --text-display-small--line-height: 2.75rem;
+    --text-display-small--letter-spacing: 0rem;
+    --text-display-small--font-weight: 400;
+
+    --text-headline-large: 2rem;
+    --text-headline-large--line-height: 2.5rem;
+    --text-headline-large--letter-spacing: 0rem;
+    --text-headline-large--font-weight: 400;
+
+    --text-headline-medium: 1.75rem;
+    --text-headline-medium--line-height: 2.25rem;
+    --text-headline-medium--letter-spacing: 0rem;
+    --text-headline-medium--font-weight: 400;
+
+    --text-headline-small: 1.5rem;
+    --text-headline-small--line-height: 2rem;
+    --text-headline-small--letter-spacing: 0rem;
+    --text-headline-small--font-weight: 400;
+
+    --text-title-large: 1.375rem;
+    --text-title-large--line-height: 1.75rem;
+    --text-title-large--letter-spacing: 0rem;
+    --text-title-large--font-weight: 400;
+
+    --text-title-medium: 1rem;
+    --text-title-medium--line-height: 1.5rem;
+    --text-title-medium--letter-spacing: 0.009375rem;
+    --text-title-medium--font-weight: 500;
+
+    --text-title-small: 0.875rem;
+    --text-title-small--line-height: 1.25rem;
+    --text-title-small--letter-spacing: 0.00625rem;
+    --text-title-small--font-weight: 500;
+
+    --text-body-large: 1rem;
+    --text-body-large--line-height: 1.5rem;
+    --text-body-large--letter-spacing: 0.03125rem;
+    --text-body-large--font-weight: 400;
+
+    --text-body-medium: 0.875rem;
+    --text-body-medium--line-height: 1.25rem;
+    --text-body-medium--letter-spacing: 0.015625rem;
+    --text-body-medium--font-weight: 400;
+
+    --text-body-small: 0.75rem;
+    --text-body-small--line-height: 1rem;
+    --text-body-small--letter-spacing: 0.025rem;
+    --text-body-small--font-weight: 400;
+
+    --text-label-large: 0.875rem;
+    --text-label-large--line-height: 1.25rem;
+    --text-label-large--letter-spacing: 0.00625rem;
+    --text-label-large--font-weight: 500;
+
+    --text-label-medium: 0.75rem;
+    --text-label-medium--line-height: 1rem;
+    --text-label-medium--letter-spacing: 0.03125rem;
+    --text-label-medium--font-weight: 500;
+
+    --text-label-small: 0.6875rem;
+    --text-label-small--line-height: 1rem;
+    --text-label-small--letter-spacing: 0.03125rem;
+    --text-label-small--font-weight: 500;
+
+    /* ===============================================================
+     | SYSTEM — motion
+     |
+     | MD3 motion is defined by easing first and duration second. The
+     | emphasized curve is the signature one: a slow, decisive start
+     | and a long settle. Standard is for small, frequent changes.
+     =============================================================== */
+    --ease-emphasized:            cubic-bezier(0.2, 0, 0, 1);
+    --ease-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+    --ease-emphasized-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
+    --ease-standard:              cubic-bezier(0.2, 0, 0, 1);
+    --ease-standard-decelerate:   cubic-bezier(0, 0, 0, 1);
+    --ease-standard-accelerate:   cubic-bezier(0.3, 0, 1, 1);
+
+    /* Namespaced --transition-duration-* rather than --duration-*: the
+     | duration utility reads that namespace, and a bare --duration-*
+     | token compiles silently while emitting no class at all. */
+    --transition-duration-short-1:  50ms;
+    --transition-duration-short-2:  100ms;
+    --transition-duration-short-3:  150ms;
+    --transition-duration-short-4:  200ms;
+    --transition-duration-medium-1: 250ms;
+    --transition-duration-medium-2: 300ms;
+    --transition-duration-medium-3: 350ms;
+    --transition-duration-medium-4: 400ms;
+    --transition-duration-long-1:   450ms;
+    --transition-duration-long-2:   500ms;
+    --transition-duration-long-3:   550ms;
+    --transition-duration-long-4:   600ms;
+
+    /* Spacing rhythm. MD3 lays out on a 4dp grid. */
+    --spacing-field: 1.5rem;
+    --spacing-section: 2.5rem;
+
+    /* ===============================================================
+     | COMPATIBILITY ALIASES
+     |
+     | The pre-MD3 Anvil role names, retained so the existing component
+     | stubs keep working unchanged. New components should use the MD3
+     | roles above; these exist so adopting MD3 is not a rewrite of
+     | every generated view.
+     |
+     | They are aliases, not a second system: each points at the MD3
+     | role that now carries the meaning. Delete the block once the
+     | component stubs have been migrated.
+     =============================================================== */
+    --color-accent:          var(--color-primary);
+    --color-accent-hover:    var(--color-primary);
+    --color-accent-content:  var(--color-on-primary);
+    --color-accent-subtle:   var(--color-primary-container);
+
+    --color-content:         var(--color-on-surface);
+    --color-content-muted:   var(--color-on-surface-variant);
+    --color-content-subtle:  var(--color-outline);
+    --color-content-inverse: var(--color-inverse-on-surface);
+
+    --color-surface-raised:  var(--color-surface-container-low);
+    --color-surface-sunken:  var(--color-surface-container-high);
+    --color-surface-inverse: var(--color-inverse-surface);
+
+    --color-border:          var(--color-outline-variant);
+    --color-border-strong:   var(--color-outline);
+
+    --color-danger:          var(--color-error);
+    --color-danger-content:  var(--color-on-error);
+    --color-danger-50:       light-dark(var(--md-ref-error-95), var(--md-ref-error-20));
+    --color-danger-100:      light-dark(var(--md-ref-error-90), var(--md-ref-error-30));
+    --color-danger-500:      light-dark(var(--md-ref-error-50), var(--md-ref-error-80));
+    --color-danger-600:      light-dark(var(--md-ref-error-40), var(--md-ref-error-80));
+    --color-danger-700:      light-dark(var(--md-ref-error-30), var(--md-ref-error-90));
+
+    /* Warning and success have no MD3 role: the spec ships `error` only
+     | and expects an application to extend the scheme with its own
+     | custom colours. These are fixed hues rather than a borrowed role,
+     | so that rebranding to a red or green primary cannot turn
+     | "success" into the brand colour or "warning" into an error. */
+    --color-warning:              light-dark(oklch(58.00% 0.135 70), oklch(82.76% 0.105 75));
+    --color-on-warning:           light-dark(oklch(100.00% 0.000 70), oklch(31.03% 0.090 70));
+    --color-warning-container:    light-dark(oklch(91.38% 0.070 75), oklch(39.66% 0.100 70));
+    --color-on-warning-container: light-dark(oklch(22.41% 0.080 70), oklch(91.38% 0.070 75));
+    --color-warning-50:           light-dark(oklch(95.69% 0.035 75), oklch(24.14% 0.060 70));
+    --color-warning-100:          light-dark(oklch(91.38% 0.070 75), oklch(31.03% 0.075 70));
+    --color-warning-500:          light-dark(oklch(66.00% 0.145 72), oklch(82.76% 0.105 75));
+    --color-warning-600:          light-dark(oklch(58.00% 0.135 70), oklch(82.76% 0.105 75));
+    --color-warning-700:          light-dark(oklch(45.00% 0.110 68), oklch(91.38% 0.070 75));
+
+    --color-success:              light-dark(oklch(51.00% 0.115 150), oklch(82.76% 0.090 150));
+    --color-on-success:           light-dark(oklch(100.00% 0.000 150), oklch(31.03% 0.075 152));
+    --color-success-container:    light-dark(oklch(91.38% 0.060 150), oklch(39.66% 0.085 152));
+    --color-on-success-container: light-dark(oklch(22.41% 0.065 150), oklch(91.38% 0.060 150));
+    --color-success-50:           light-dark(oklch(95.69% 0.030 150), oklch(24.14% 0.050 152));
+    --color-success-100:          light-dark(oklch(91.38% 0.060 150), oklch(31.03% 0.065 152));
+    --color-success-500:          light-dark(oklch(60.00% 0.125 150), oklch(82.76% 0.090 150));
+    --color-success-600:          light-dark(oklch(51.00% 0.115 150), oklch(82.76% 0.090 150));
+    --color-success-700:          light-dark(oklch(40.00% 0.095 152), oklch(91.38% 0.060 150));
+
+    --color-steel-50:        light-dark(var(--md-ref-primary-95), var(--md-ref-primary-20));
+    --color-steel-200:       light-dark(var(--md-ref-primary-90), var(--md-ref-primary-30));
+    --color-steel-900:       light-dark(var(--md-ref-primary-10), var(--md-ref-primary-90));
+
+    --color-iron-300:        light-dark(var(--md-ref-neutral-variant-80), var(--md-ref-neutral-variant-30));
+    --color-iron-400:        light-dark(var(--md-ref-neutral-variant-50), var(--md-ref-neutral-variant-60));
+
+    --radius-control: var(--radius-sm);
+    --radius-surface: var(--radius-md);
+    --radius-pill:    var(--radius-full);
+
+    --shadow-raised:  var(--shadow-elevation-1);
+    --shadow-overlay: var(--shadow-elevation-3);
+
+    --text-2xs: var(--text-label-small);
+    --text-2xs--line-height: 1rem;
+    --text-2xs--letter-spacing: 0.03125rem;
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| Scheme selection
+|--------------------------------------------------------------------------
+|
+| light-dark() resolves against the element's color-scheme, so this is the
+| entire theme switch. `only light` / `only dark` pin the scheme regardless
+| of the OS setting, and also make form controls, scrollbars and the
+| caret follow — which a class-based dark mode never does.
+|
+*/
+:root {
+    color-scheme: light dark;
+}
+
+:root[data-theme="light"] { color-scheme: only light; }
+:root[data-theme="dark"]  { color-scheme: only dark; }
+
+/*
+|--------------------------------------------------------------------------
+| State layers
+|--------------------------------------------------------------------------
+|
+| MD3 expresses interaction as a translucent layer of the *content* colour
+| over the container, not as a second background colour. One set of
+| opacities covers every component, which is why a hovered filled button
+| and a hovered text button read as the same gesture at different weights.
+|
+| `md-state` paints the layer from the element's own `currentColor`, so a
+| component states its content colour once and its hover, focus and
+| pressed states follow. Composed as a pseudo-element rather than a
+| background so it never fights the component's own background.
+|
+| Usage: md-state on any positioned element with a content colour.
+|
+*/
+@utility md-state {
+    position: relative;
+    isolation: isolate;
+
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background-color: currentColor;
+        opacity: 0;
+        pointer-events: none;
+        z-index: -1;
+        transition: opacity var(--transition-duration-short-2) var(--ease-standard);
+    }
+
+    &:hover:not(:disabled):not([aria-disabled="true"])::after {
+        opacity: var(--md-state-hover);
+    }
+
+    &:focus-visible::after {
+        opacity: var(--md-state-focus);
+    }
+
+    &:active:not(:disabled):not([aria-disabled="true"])::after {
+        opacity: var(--md-state-pressed);
+    }
+}
+
+/*
+| Disabled treatment. MD3 disables by opacity on the content (38%) and on
+| the container (12%), not by swapping in a grey — so a disabled control
+| keeps its shape and its relationship to the surface beneath it.
+*/
+@utility md-disabled {
+    &:disabled,
+    &[aria-disabled="true"] {
+        cursor: not-allowed;
+        color: color-mix(in oklab, var(--color-on-surface) calc(var(--md-state-disabled-content) * 100%), transparent);
+        background-color: color-mix(in oklab, var(--color-on-surface) calc(var(--md-state-disabled-container) * 100%), transparent);
+        border-color: color-mix(in oklab, var(--color-on-surface) calc(var(--md-state-disabled-container) * 100%), transparent);
+        box-shadow: none;
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| Elevation
+|--------------------------------------------------------------------------
+|
+| A level is a (tonal surface + shadow) pair. The shadow alone is not
+| elevation — pair `md-elevation-2` with `bg-surface-container-high`, not
+| with `bg-surface`, or the card will cast a shadow while sitting at the
+| same tonal depth as the page behind it.
+|
+*/
+@utility md-elevation-0 { box-shadow: var(--shadow-elevation-0); }
+@utility md-elevation-1 { box-shadow: var(--shadow-elevation-1); }
+@utility md-elevation-2 { box-shadow: var(--shadow-elevation-2); }
+@utility md-elevation-3 { box-shadow: var(--shadow-elevation-3); }
+@utility md-elevation-4 { box-shadow: var(--shadow-elevation-4); }
+@utility md-elevation-5 { box-shadow: var(--shadow-elevation-5); }
+
+/*
+|--------------------------------------------------------------------------
+| Shared interaction utilities
+|--------------------------------------------------------------------------
+|
+| Retained from the pre-MD3 stubs so existing components keep working, now
+| implemented to MD3 specification.
+|
+*/
+
+/*
+| MD3's focus indicator is a 3px outline in `secondary` with a 2px offset,
+| sitting outside the component's own border. Defined once here; changing
+| the focus treatment across the whole application is a one-line edit.
+*/
+@utility anvil-focusable {
+    &:focus-visible {
+        outline: 3px solid var(--color-secondary);
+        outline-offset: 2px;
+    }
+}
+
+/*
+| MD3 outlined text field.
+|
+| The 1px -> 2px outline change on focus is the spec's own affordance, and
+| it is drawn with `outline` rather than `border` so the width change does
+| not reflow the control by a pixel on focus. Error state uses the `error`
+| role on both outline and caret; `aria-invalid` drives it, so the visual
+| state and the assistive-technology state cannot drift apart.
+*/
+@utility anvil-field-frame {
+    width: 100%;
+    border: 0;
+    outline: 1px solid var(--color-outline);
+    outline-offset: -1px;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface-container-lowest);
+    color: var(--color-on-surface);
+    caret-color: var(--color-primary);
+    font-size: var(--text-body-large);
+    line-height: var(--text-body-large--line-height);
+    letter-spacing: var(--text-body-large--letter-spacing);
+    transition: outline-color var(--transition-duration-short-2) var(--ease-standard),
+                outline-width var(--transition-duration-short-2) var(--ease-standard);
+
+    &::placeholder {
+        color: var(--color-on-surface-variant);
+        opacity: 1;
+    }
+
+    &:hover:not(:disabled):not([aria-invalid="true"]) {
+        outline-color: var(--color-on-surface);
+    }
+
+    &:focus,
+    &:focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: -2px;
+    }
+
+    &[aria-invalid="true"] {
+        outline-color: var(--color-error);
+        caret-color: var(--color-error);
+
+        &:focus,
+        &:focus-visible {
+            outline: 2px solid var(--color-error);
+            outline-offset: -2px;
+        }
+    }
+
+    &:disabled {
+        cursor: not-allowed;
+        color: color-mix(in oklab, var(--color-on-surface) 38%, transparent);
+        outline-color: color-mix(in oklab, var(--color-on-surface) 12%, transparent);
+        background-color: transparent;
+
+        &::placeholder {
+            color: color-mix(in oklab, var(--color-on-surface) 38%, transparent);
+        }
+    }
+}
+
+/*
+| The dropdown indicator for <x-select>.
+|
+| A native select cannot style its own arrow, so appearance:none removes it
+| and this paints a replacement as a background image.
+|
+| Two encoded SVGs rather than one tinted with currentColor, because neither
+| mechanism for tinting works on a select: a data URI cannot read
+| currentColor, and mask-image would mask the element's own text along with
+| the arrow. The scheme switch below is the whole cost of that, and it keeps
+| the arrow visible in dark mode — the alternative is a hard-coded dark
+| stroke that disappears at night, which is the usual bug here.
+*/
+@utility anvil-select-caret {
+    background-image: var(--anvil-caret);
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 1rem 1rem;
+
+    &::-ms-expand {
+        display: none;
+    }
+}
+
+:root {
+    /* stroke: on-surface-variant, light scheme */
+    --anvil-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2345484f' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        /* stroke: on-surface-variant, dark scheme */
+        --anvil-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23c4c6cf' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+    }
+}
+
+:root[data-theme="dark"] {
+    --anvil-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23c4c6cf' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+}
+
+/*
+|--------------------------------------------------------------------------
+| Reduced motion
+|--------------------------------------------------------------------------
+|
+| MD3 motion is expressive by design, which makes honouring this setting
+| more important here than in a flatter system, not less.
+|
+*/
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

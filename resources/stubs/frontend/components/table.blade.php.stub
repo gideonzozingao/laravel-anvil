@@ -1,0 +1,29 @@
+{{--
+    <x-table> — data table shell.
+
+    Scrolls horizontally inside its own container so a wide table never makes
+    the whole page scroll sideways on a phone.
+
+    Slots: $head (a <tr> of <x-th>), default slot (<tr> rows), $footer.
+--}}
+@props(['caption' => null])
+
+<div class="overflow-x-auto rounded-md border border-outline-variant bg-surface">
+    <table {{ $attributes->class(['w-full border-collapse text-left']) }}>
+        @if ($caption)
+            <caption class="sr-only">{{ $caption }}</caption>
+        @endif
+
+        <thead class="border-b border-outline-variant bg-surface-container-low">
+            {{ $head }}
+        </thead>
+
+        <tbody class="divide-y divide-outline-variant">
+            {{ $slot }}
+        </tbody>
+
+        @isset ($footer)
+            <tfoot class="border-t border-outline-variant bg-surface-container-low">{{ $footer }}</tfoot>
+        @endisset
+    </table>
+</div>

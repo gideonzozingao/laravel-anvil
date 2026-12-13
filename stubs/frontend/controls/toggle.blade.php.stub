@@ -1,0 +1,8 @@
+{{-- boolean column — the bound property must default to false, not null. --}}
+<x-field name="%FIELD_NAME%">
+    <x-toggle
+        name="%FIELD_NAME%"
+        label="%FIELD_LABEL%"%HINT_PROP%
+        %BINDING%
+    />
+</x-field>

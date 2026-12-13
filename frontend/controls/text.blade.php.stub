@@ -1,0 +1,7 @@
+<x-field name="%FIELD_NAME%" label="%FIELD_LABEL%"%REQUIRED_ATTR%%HINT_ATTR%>
+    <x-input
+        name="%FIELD_NAME%"
+        type="%INPUT_TYPE%"
+        %BINDING%%MAXLENGTH_ATTR%%AUTOCOMPLETE_ATTR%%REQUIRED_ATTR%
+    />
+</x-field>

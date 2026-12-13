@@ -1,0 +1,22 @@
+{{--
+    <x-empty-state>
+
+    An empty screen is an invitation to act, so the default copy names the
+    next action rather than reporting absence.
+--}}
+@props([
+    'title' => 'Nothing here yet',
+    'description' => null,
+])
+
+<div {{ $attributes->class(['px-6 py-14 text-center']) }}>
+    <p class="text-title-medium text-on-surface">{{ $title }}</p>
+
+    @if ($description)
+        <p class="mx-auto mt-1 max-w-sm text-body-medium text-on-surface-variant">{{ $description }}</p>
+    @endif
+
+    @isset ($action)
+        <div class="mt-6 flex justify-center">{{ $action }}</div>
+    @endisset
+</div>

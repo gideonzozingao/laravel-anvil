@@ -1,0 +1,6 @@
+@props(['align' => 'left', 'numeric' => false])
+
+<th scope="col" {{ $attributes->class([
+    'px-4 py-3 text-label-large text-on-surface-variant',
+    $numeric || $align === 'right' ? 'text-right' : 'text-left',
+]) }}>{{ $slot }}</th>

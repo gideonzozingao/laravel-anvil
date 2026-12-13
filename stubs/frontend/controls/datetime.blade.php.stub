@@ -1,0 +1,8 @@
+{{--
+    timestamptz column. The control submits a wall-clock value with no zone;
+    the bound property is responsible for interpreting it in the application
+    timezone before it reaches the database.
+--}}
+<x-field name="%FIELD_NAME%" label="%FIELD_LABEL%"%REQUIRED_ATTR%%HINT_ATTR%>
+    <x-input name="%FIELD_NAME%" type="datetime-local" %BINDING%%REQUIRED_ATTR% />
+</x-field>

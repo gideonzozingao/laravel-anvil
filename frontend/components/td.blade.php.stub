@@ -1,0 +1,6 @@
+@props(['align' => 'left', 'numeric' => false])
+
+<td {{ $attributes->class([
+    'px-4 py-3 text-body-medium text-on-surface',
+    $numeric || $align === 'right' ? 'text-right tabular-nums' : 'text-left',
+]) }}>{{ $slot }}</td>

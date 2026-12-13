@@ -1,0 +1,63 @@
+{{--
+    <x-button> — the five MD3 button variants.
+
+    filled    highest emphasis; one per screen, the primary action
+    tonal     secondary emphasis; the "second button in a dialog" case
+    outlined  medium emphasis; actions that are important but not primary
+    text      lowest emphasis; dismissals, tertiary links
+    danger    destructive; not an MD3 variant, but every CRUD app needs one
+
+    Variant and size strings are written out in full on purpose. Tailwind
+    scans this file as text; a composed name like "bg-{$tone}" is never seen
+    by the scanner and silently produces an unstyled button.
+
+    md-state paints the MD3 hover/focus/pressed layer from currentColor, so
+    each variant states its content colour once and its interaction states
+    follow.
+--}}
+@props([
+    'variant' => 'filled',
+    'size' => 'md',
+    'type' => 'button',
+    'href' => null,
+    'icon' => null,
+])
+
+@php
+    $classes = [
+        'inline-flex items-center justify-center gap-2 whitespace-nowrap',
+        'rounded-full anvil-focusable md-state md-disabled',
+        'text-label-large transition-colors duration-short-2 ease-standard',
+        'disabled:pointer-events-none aria-disabled:pointer-events-none',
+
+        match ($variant) {
+            'filled'   => 'bg-primary text-on-primary md-elevation-0 hover:md-elevation-1',
+            'tonal'    => 'bg-secondary-container text-on-secondary-container',
+            'outlined' => 'border border-outline text-primary',
+            'text'     => 'text-primary',
+            'danger'   => 'bg-error text-on-error md-elevation-0 hover:md-elevation-1',
+            default    => 'border border-outline text-primary',
+        },
+
+        // MD3 pads text buttons less, because they have no container edge to
+        // sit inside. Icon-only sizing is left to the caller.
+        match ($size) {
+            'sm'    => $variant === 'text' ? 'h-8 px-3' : 'h-8 px-4',
+            'md'    => $variant === 'text' ? 'h-10 px-3' : 'h-10 px-6',
+            'lg'    => $variant === 'text' ? 'h-12 px-4' : 'h-12 px-8',
+            default => $variant === 'text' ? 'h-10 px-3' : 'h-10 px-6',
+        },
+    ];
+@endphp
+
+@if ($href)
+    <a href="{{ $href }}" {{ $attributes->class($classes) }}>
+        @if ($icon){!! $icon !!}@endif
+        {{ $slot }}
+    </a>
+@else
+    <button type="{{ $type }}" {{ $attributes->class($classes) }}>
+        @if ($icon){!! $icon !!}@endif
+        {{ $slot }}
+    </button>
+@endif

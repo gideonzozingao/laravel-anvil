@@ -1,0 +1,20 @@
+{{--
+    numeric(%PRECISION%,%SCALE%)
+
+    Bound as a string, never a float. Casting a numeric column to a PHP float
+    loses exactness at the edges of the precision, and the loss only shows up
+    in money totals after the data is already written.
+
+    type="text" with inputmode="decimal" rather than type="number": a number
+    input silently discards a value the browser considers malformed, so a
+    paste with a thousands separator empties the field with no error.
+--}}
+<x-field name="%FIELD_NAME%" label="%FIELD_LABEL%"%REQUIRED_ATTR%%HINT_ATTR%>
+    <x-input
+        name="%FIELD_NAME%"
+        type="text"
+        inputmode="decimal"
+        %BINDING%%REQUIRED_ATTR%
+        class="text-right tabular-nums"
+    />
+</x-field>
